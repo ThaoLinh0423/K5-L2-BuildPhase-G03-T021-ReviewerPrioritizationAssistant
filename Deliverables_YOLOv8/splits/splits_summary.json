@@ -1,0 +1,88 @@
+{
+  "config": {
+    "seed": 42,
+    "subset_size": 10000,
+    "n_folds": 3,
+    "split_ratios": {
+      "clean_train": 0.5,
+      "meta_train": 0.25,
+      "val": 0.1,
+      "test": 0.15
+    },
+    "model_name": "yolov8n.pt",
+    "epochs": 30,
+    "imgsz": 640,
+    "batch_size": 32,
+    "patience": 10,
+    "workers": 4,
+    "infer_conf": 0.15,
+    "infer_iou": 0.6,
+    "infer_batch": 32,
+    "ensemble_iou_thresh": 0.5,
+    "work_dir": "/kaggle/working/yolo_workspace",
+    "output_dir": "/kaggle/working/tv1_deliverables"
+  },
+  "classes": [
+    "person",
+    "rider",
+    "bicycle",
+    "motorcycle",
+    "car",
+    "bus",
+    "truck",
+    "train",
+    "traffic light",
+    "traffic sign"
+  ],
+  "total_images": 10001,
+  "splits": [
+    {
+      "split": "clean_train",
+      "fold": 0,
+      "num_images": 1677,
+      "num_sessions": 1013,
+      "total_boxes": 31167,
+      "pct_images": 16.77
+    },
+    {
+      "split": "clean_train",
+      "fold": 1,
+      "num_images": 1677,
+      "num_sessions": 1013,
+      "total_boxes": 32046,
+      "pct_images": 16.77
+    },
+    {
+      "split": "clean_train",
+      "fold": 2,
+      "num_images": 1676,
+      "num_sessions": 1013,
+      "total_boxes": 31064,
+      "pct_images": 16.76
+    },
+    {
+      "split": "meta_train",
+      "fold": -1,
+      "num_images": 2527,
+      "num_sessions": 1520,
+      "total_boxes": 46290,
+      "pct_images": 25.27
+    },
+    {
+      "split": "test",
+      "fold": -1,
+      "num_images": 1438,
+      "num_sessions": 912,
+      "total_boxes": 26420,
+      "pct_images": 14.38
+    },
+    {
+      "split": "val",
+      "fold": -1,
+      "num_images": 1006,
+      "num_sessions": 608,
+      "total_boxes": 18564,
+      "pct_images": 10.06
+    }
+  ]
+}
