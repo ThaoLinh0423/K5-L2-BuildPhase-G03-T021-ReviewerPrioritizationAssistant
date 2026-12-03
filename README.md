@@ -283,11 +283,57 @@ Nhóm gồm 5 thành viên:
 ```text
 .
 ├── README.md
-├── ban-phac-thao-de-tai-ket-hop-v2.md
-└── phan-cong-cong-viec-nhom-5.md
+├── docs/                                                 # Tài liệu đề tài, phân công & kế hoạch chi tiết
+│   ├── ban-phac-thao-de-tai-ket-hop-v2.md                # Bản phác thảo kỹ thuật phiên bản 2
+│   ├── phan-cong-cong-viec-nhom-5.md                     # Ma trận RACI, lộ trình 10 ngày & Data Contract
+│   └── ke-hoach-phat-trien-tv2.md                        # Kế hoạch triển khai tiêm lỗi & ghép cặp (TV2)
+├── data/                                                 # Toàn bộ dữ liệu trung gian & bàn giao (không trùng lặp)
+│   ├── splits/                                           # Phân vùng cố định theo session_id / video_id (TV1)
+│   │   ├── splits_video_mapping.csv                      # Ánh xạ 10.001 ảnh -> split (4 tập) & fold (K=3)
+│   │   └── splits_summary.json                           # Thống kê & cấu hình phân chia tập
+│   ├── annotations/                                      # Nhãn gốc BDD100K 2D đã chuẩn hóa 10 lớp (TV1)
+│   │   └── gt_annotations_10k.json
+│   ├── predictions/                                      # Dự đoán OOF & Ensemble từ YOLOv8n (TV1 → TV2)
+│   │   ├── predictions_clean_train_oof.json
+│   │   ├── predictions_meta_train_ensemble.json
+│   │   ├── predictions_val_ensemble.json
+│   │   ├── predictions_test_ensemble.json
+│   │   └── predictions_test_single_model_fold0.json      # Phục vụ Baseline 3 (confidence đơn mô hình)
+│   └── injected/                                         # Dữ liệu tiêm lỗi Bộ A (meta_train) & Bộ B (test) (TV2)
+│       ├── meta_train_noisy.json
+│       ├── meta_train_error_truth.json
+│       ├── test_noisy.json
+│       └── test_error_truth.json
+├── models/                                               # Trọng số & chỉ số huấn luyện mô hình
+│   └── yolov8n/                                          # 3 mô hình YOLOv8n xoay vòng trên clean_train (TV1)
+│       ├── yolov8n_fold0_best.pt
+│       ├── yolov8n_fold1_best.pt
+│       ├── yolov8n_fold2_best.pt
+│       └── yolov8n_3fold_metrics.csv
+├── notebooks/                                            # Notebook huấn luyện & thử nghiệm trên Kaggle/Colab
+│   └── tv1_bdd100k_split_and_train_yolov8n.ipynb         # Chia tập 10k ảnh, train 3-fold YOLOv8n & xuất OOF/Ensemble
+└── src/                                                  # Mã nguồn các module xử lý
+    └── injection/
+        └── inject_errors.py                              # Script tiêm lỗi tự động Bộ A & Bộ B (TV2)
 ```
 
-Khi triển khai mã nguồn, repository có thể được mở rộng bằng các thư mục `data`, `src`, `models`, `app`, `notebooks`, `scripts` và `results`.
+### Quy ước mở rộng tiếp theo cho các thành viên
+
+| Thư mục dự kiến | Thành viên phụ trách | Nội dung |
+| --- | --- | --- |
+| `src/matching/` | **TV2** | Thuật toán ghép cặp IoU, gán mã lỗi (`MISSING`, `EXTRA`, `CLASS`, `LOOSE`, `OK`) và xuất bảng ghép |
+| `src/ranking/` | **TV3** | Trích đặc trưng Nhóm A & D, huấn luyện LightGBM, calibration, Noisy-OR/Max & Impact Weight |
+| `models/lightgbm/` | **TV3** | Trọng số mô hình Meta-Ranker LightGBM và calibrator |
+| `app/` | **TV4** | Ứng dụng web kiểm duyệt (hàng đợi ưu tiên, overlay, phím tắt, Budget Slider, tổng kết phiên) |
+| `results/` | **TV5** | Tập audit lỗi thật, log pilot, biểu đồ Recall@k, Lift Chart, bảng kinh tế & slide báo cáo |
+
+### Chạy nhanh các module đã có
+
+- **TV1 (Kaggle GPU):** Upload [notebooks/tv1_bdd100k_split_and_train_yolov8n.ipynb](notebooks/tv1_bdd100k_split_and_train_yolov8n.ipynb), gắn dataset `solesensei/solesensei_bdd100k` và chạy toàn bộ để tái tạo `data/splits/`, `data/annotations/`, `data/predictions/` và `models/yolov8n/`.
+- **TV2 (Tái tạo dữ liệu tiêm lỗi Bộ A & B):**
+  ```bash
+  python src/injection/inject_errors.py
+  ```
 
 ## Tiêu chí nghiệm thu
 

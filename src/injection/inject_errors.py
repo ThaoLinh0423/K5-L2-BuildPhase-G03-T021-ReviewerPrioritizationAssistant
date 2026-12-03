@@ -1,4 +1,4 @@
-"""Sinh nhãn lỗi tổng hợp cho TV2. Chạy: python inject_errors.py"""
+"""Sinh nhãn lỗi tổng hợp cho TV2. Chạy: python src/injection/inject_errors.py"""
 
 import csv
 import json
@@ -7,8 +7,11 @@ from collections import Counter
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parent
-OUTPUT = ROOT / "injected"
+ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = ROOT / "data"
+SPLITS_PATH = DATA_DIR / "splits" / "splits_video_mapping.csv"
+GT_PATH = DATA_DIR / "annotations" / "gt_annotations_10k.json"
+OUTPUT = DATA_DIR / "injected"
 TYPES = ("MISSING", "EXTRA", "CLASS", "LOOSE")
 # Xác suất chọn loại lỗi theo thứ tự TYPES, trên các ảnh được chọn.
 PROFILES = {
@@ -73,9 +76,9 @@ def save_json(path, data):
 
 
 def main():
-    with (ROOT / "splits_video_mapping.csv").open(encoding="utf-8-sig", newline="") as stream:
+    with SPLITS_PATH.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    with (ROOT / "gt_annotations_10k.json").open(encoding="utf-8-sig") as stream:
+    with GT_PATH.open(encoding="utf-8-sig") as stream:
         gt = json.load(stream)
     ids = [row["image_id"] for row in rows]
     if len(ids) != len(set(ids)) or set(ids) != set(gt):

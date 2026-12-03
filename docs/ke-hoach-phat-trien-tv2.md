@@ -4,7 +4,7 @@
 
 ## Điểm xuất phát
 
-[Script tiêm lỗi](../inject_errors.py) đã sinh nhãn và nhật ký trong [thư mục injected](../injected/). Hai tệp đầu vào khớp 10.001 `image_id`. Cột `split` quyết định ảnh thuộc bộ nào. Cột `fold` phục vụ huấn luyện YOLO trong `clean_train`.
+[Script tiêm lỗi](../src/injection/inject_errors.py) đã sinh nhãn và nhật ký trong [thư mục data/injected](../data/injected/). Hai tệp đầu vào khớp 10.001 `image_id`. Cột `split` quyết định ảnh thuộc bộ nào. Cột `fold` phục vụ huấn luyện YOLO trong `clean_train`.
 
 | Bộ | Split | Seed | Ảnh có lỗi tiêm / tổng ảnh | MISSING | EXTRA | CLASS | LOOSE |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -20,7 +20,7 @@ Bốn cột cuối đếm sự kiện theo box. Mỗi ảnh được chọn nh�
 | Ngày | Công việc của TV2 | Bàn giao hoặc cách xác nhận |
 | --- | --- | --- |
 | 1 | Thống nhất với TV1 khóa ảnh, hệ tọa độ và cách biểu diễn ảnh có 0 dự đoán. Cùng TV3 chốt khóa từng box. Gửi TV4 một ảnh mẫu hoặc dữ liệu giả minh họa đủ năm trạng thái. | TV3 đọc được hàng thiếu một phía. TV4 vẽ đúng cả vị trí lẫn màu khi đổi kích thước ảnh. |
-| 2 | Dùng kết quả A/B đã có. Chạy lại `python inject_errors.py` từ thư mục gốc khi cần tái tạo. Đối chiếu số ảnh, số sự kiện và trường trước/sau với bảng trên. | Cùng seed cho cùng nhãn. Áp nhật ký lên nhãn ban đầu khôi phục đúng nhãn sau tiêm. |
+| 2 | Dùng kết quả A/B đã có. Chạy lại `python src/injection/inject_errors.py` từ thư mục gốc khi cần tái tạo. Đối chiếu số ảnh, số sự kiện và trường trước/sau với bảng trên. | Cùng seed cho cùng nhãn. Áp nhật ký lên nhãn ban đầu khôi phục đúng nhãn sau tiêm. |
 | 3 | Cài ghép Greedy một-một và bộ sinh mã lý do. Kiểm thử bằng ví dụ tính tay, sau đó chạy với ensemble TV1 trên nhãn A, Val gốc và B. | Giao TV3 bảng ghép đầu tiên cùng mô tả các cột. Nếu dự đoán thật đến muộn, giao bảng ví dụ trước và ghi rõ nguồn dữ liệu. |
 | 4 | Cùng TV3 kiểm tra cách nối đáp án A vào từng ứng viên và thống kê lỗi bị bỏ sót. Cùng TV4 đối chiếu overlay với nhãn trên ảnh. | TV3 sử dụng được box chỉ có dự đoán. TV4 hiển thị đúng box của cả `MISSING` và `EXTRA`. |
 | 5 | Theo một ảnh thật từ đầu ra TV1 qua bảng ghép, hàng đợi của TV3 tới màn hình TV4. Chuẩn bị thêm ca thiếu nhãn người đi bộ cho demo. | Chạy trọn một phiên review trên dữ liệu thật, overlay được tính trước. |
@@ -61,4 +61,4 @@ Các trạng thái trên là lý do nghi vấn. Ví dụ, YOLO có thể bỏ s�
 4. Đối soát theo ảnh: số cặp + số nhãn dư bằng tổng số nhãn, số cặp + số dự đoán dư bằng tổng số dự đoán. Sai lệch phải truy được về `image_id`.
 5. Cùng TV4 mở một ảnh thật có chiều rộng khác chiều cao, đổi kích thước hiển thị và kiểm tra box vẫn bám đúng vật thể. Cùng TV5 xác nhận nguồn nhãn gốc cho mọi ảnh audit.
 
-**Tài liệu đối chiếu.** [Phân công nhóm, mục 3–5](../phan-cong-cong-viec-nhom-5.md) · [Phác thảo đề tài, mục 3, 4.1, 5 và 7](../ban-phac-thao-de-tai-ket-hop-v2.md) · [README, kiến trúc và hợp đồng dữ liệu](../README.md).
+**Tài liệu đối chiếu.** [Phân công nhóm, mục 3–5](./phan-cong-cong-viec-nhom-5.md) · [Phác thảo đề tài, mục 3, 4.1, 5 và 7](./ban-phac-thao-de-tai-ket-hop-v2.md) · [README, kiến trúc và hợp đồng dữ liệu](../README.md).

@@ -1,0 +1,91 @@
+# ==============================================================================
+# Python & Virtual Environments
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+.venv/
+venv/
+env/
+ENV/
+.conda/
+
+# Test & linter caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ==============================================================================
+# Jupyter & Notebooks
+# ==============================================================================
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# ==============================================================================
+# Raw Datasets, Archives & Training Temp Outputs (tránh đẩy file >100MB lên GitHub)
+# ==============================================================================
+# Lưu ý: KHÔNG ignore *.pt, *.json, *.csv toàn cục để vẫn giữ được
+# models/yolov8n/*.pt và data/{splits,annotations,predictions,injected}/
+data/raw/
+data/images/
+bdd100k/
+solesensei_bdd100k/
+yolo_workspace/
+runs/
+weights/last.pt
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
+
+# ==============================================================================
+# Web UI (TV4 - React / Vite / Streamlit)
+# ==============================================================================
+node_modules/
+app/**/node_modules/
+app/**/dist/
+app/**/build/
+.next/
+.streamlit/secrets.toml
+
+# ==============================================================================
+# Environment Secrets & Logs
+# ==============================================================================
+.env
+.env.*
+!.env.example
+*.log
+logs/
+
+# ==============================================================================
+# IDE & OS
+# ==============================================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
