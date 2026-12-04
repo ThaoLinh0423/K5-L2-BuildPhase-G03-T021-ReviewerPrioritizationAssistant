@@ -1,0 +1,126 @@
+{
+  "valid": true,
+  "splits": {
+    "meta_train": {
+      "images": 2527,
+      "rows": 79528,
+      "usable_candidates": 79525,
+      "label_boxes": 45755,
+      "prediction_boxes": 67882,
+      "excluded_candidates": 3,
+      "positive_targets": 854,
+      "negative_targets": 78671,
+      "calibration_labels_available": null,
+      "unconfirmed_image_ids": [
+        "23ef1ac8-2c4b1a6d"
+      ],
+      "candidate_inference_counts": {
+        "observed": 79525,
+        "unconfirmed": 3
+      },
+      "null_counts": {
+        "candidate_index": 0,
+        "confidence": 11646,
+        "inference": 0,
+        "iou": 45419,
+        "label_bbox": 33773,
+        "label_class": 33773,
+        "label_index": 33773,
+        "model_variance": 11646,
+        "num_models_agreed": 11646,
+        "pred_bbox": 11646,
+        "pred_class": 11646,
+        "pred_index": 11646,
+        "status": 3
+      },
+      "event_count": 1245,
+      "event_outcomes": {
+        "correct": 688,
+        "unlinked": 391,
+        "wrong_status": 166
+      },
+      "errors": []
+    },
+    "val": {
+      "images": 1006,
+      "rows": 31848,
+      "usable_candidates": 31832,
+      "label_boxes": 18564,
+      "prediction_boxes": 27126,
+      "excluded_candidates": 16,
+      "positive_targets": 0,
+      "negative_targets": 0,
+      "calibration_labels_available": false,
+      "unconfirmed_image_ids": [
+        "24642aa6-8c90af76",
+        "24642aa6-f4e80450"
+      ],
+      "candidate_inference_counts": {
+        "observed": 31832,
+        "unconfirmed": 16
+      },
+      "null_counts": {
+        "candidate_index": 0,
+        "confidence": 4722,
+        "inference": 0,
+        "iou": 18006,
+        "label_bbox": 13284,
+        "label_class": 13284,
+        "label_index": 13284,
+        "model_variance": 4722,
+        "num_models_agreed": 4722,
+        "pred_bbox": 4722,
+        "pred_class": 4722,
+        "pred_index": 4722,
+        "status": 16
+      },
+      "event_count": 0,
+      "event_outcomes": {},
+      "errors": []
+    },
+    "test": {
+      "images": 1438,
+      "rows": 45036,
+      "usable_candidates": 45036,
+      "label_boxes": 26202,
+      "prediction_boxes": 38493,
+      "excluded_candidates": 0,
+      "positive_targets": 506,
+      "negative_targets": 44530,
+      "calibration_labels_available": null,
+      "unconfirmed_image_ids": [],
+      "candidate_inference_counts": {
+        "observed": 45036
+      },
+      "null_counts": {
+        "candidate_index": 0,
+        "confidence": 6543,
+        "inference": 0,
+        "iou": 25377,
+        "label_bbox": 18834,
+        "label_class": 18834,
+        "label_index": 18834,
+        "model_variance": 6543,
+        "num_models_agreed": 6543,
+        "pred_bbox": 6543,
+        "pred_class": 6543,
+        "pred_index": 6543,
+        "status": 0
+      },
+      "event_count": 646,
+      "event_outcomes": {
+        "unlinked": 140,
+        "correct": 403,
+        "wrong_status": 103
+      },
+      "errors": []
+    }
+  },
+  "errors": [],
+  "notes": [
+    "Unconfirmed candidates are excluded from usable counts.",
+    "Val has original annotations and no supervised calibration labels.",
+    "A negative target means no linked known injected event; real label errors may still exist.",
+    "Unlinked events remain in event totals for downstream evaluation."
+  ]
+}
