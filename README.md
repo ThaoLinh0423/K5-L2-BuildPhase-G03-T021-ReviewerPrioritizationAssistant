@@ -286,7 +286,8 @@ Nhóm gồm 5 thành viên:
 ├── docs/                                                 # Tài liệu đề tài, phân công & kế hoạch chi tiết
 │   ├── ban-phac-thao-de-tai-ket-hop-v2.md                # Bản phác thảo kỹ thuật phiên bản 2
 │   ├── phan-cong-cong-viec-nhom-5.md                     # Ma trận RACI, lộ trình 10 ngày & Data Contract
-│   └── ke-hoach-phat-trien-tv2.md                        # Kế hoạch triển khai tiêm lỗi & ghép cặp (TV2)
+│   ├── ke-hoach-phat-trien-tv2.md                        # Kế hoạch triển khai tiêm lỗi & ghép cặp (TV2)
+│   └── ban-giao-ghep.md                                  # Hướng dẫn chạy & cấu trúc bảng ghép IoU (TV2)
 ├── data/                                                 # Toàn bộ dữ liệu trung gian & bàn giao (không trùng lặp)
 │   ├── splits/                                           # Phân vùng cố định theo session_id / video_id (TV1)
 │   │   ├── splits_video_mapping.csv                      # Ánh xạ 10.001 ảnh -> split (4 tập) & fold (K=3)
@@ -299,11 +300,20 @@ Nhóm gồm 5 thành viên:
 │   │   ├── predictions_val_ensemble.json
 │   │   ├── predictions_test_ensemble.json
 │   │   └── predictions_test_single_model_fold0.json      # Phục vụ Baseline 3 (confidence đơn mô hình)
-│   └── injected/                                         # Dữ liệu tiêm lỗi Bộ A (meta_train) & Bộ B (test) (TV2)
-│       ├── meta_train_noisy.json
-│       ├── meta_train_error_truth.json
-│       ├── test_noisy.json
-│       └── test_error_truth.json
+│   ├── injected/                                         # Dữ liệu tiêm lỗi Bộ A (meta_train) & Bộ B (test) (TV2)
+│   │   ├── meta_train_noisy.json
+│   │   ├── meta_train_error_truth.json
+│   │   ├── test_noisy.json
+│   │   └── test_error_truth.json
+│   └── matching/                                         # Bảng ghép IoU, overlay, đáp án và kiểm tra ngưỡng (TV2 → TV3/TV4/TV5)
+│       ├── meta_train/                                   # candidates, targets, events, overlays, images, summary
+│       ├── val/
+│       ├── test/
+│       ├── run_config.json
+│       ├── overlay_examples.json
+│       ├── val_threshold_report.json
+│       ├── val_review_samples.json
+│       └── unconfirmed_images.json
 ├── models/                                               # Trọng số & chỉ số huấn luyện mô hình
 │   └── yolov8n/                                          # 3 mô hình YOLOv8n xoay vòng trên clean_train (TV1)
 │       ├── yolov8n_fold0_best.pt
@@ -313,15 +323,19 @@ Nhóm gồm 5 thành viên:
 ├── notebooks/                                            # Notebook huấn luyện & thử nghiệm trên Kaggle/Colab
 │   └── tv1_bdd100k_split_and_train_yolov8n.ipynb         # Chia tập 10k ảnh, train 3-fold YOLOv8n & xuất OOF/Ensemble
 └── src/                                                  # Mã nguồn các module xử lý
-    └── injection/
-        └── inject_errors.py                              # Script tiêm lỗi tự động Bộ A & Bộ B (TV2)
+    ├── injection/
+    │   └── inject_errors.py                              # Script tiêm lỗi tự động Bộ A & Bộ B (TV2)
+    └── matching/                                         # Ghép cặp IoU, kiểm tra ngưỡng Val & unit tests (TV2)
+        ├── match.py
+        ├── test_match.py
+        └── analyze_val_thresholds.py
 ```
 
 ### Quy ước mở rộng tiếp theo cho các thành viên
 
 | Thư mục dự kiến | Thành viên phụ trách | Nội dung |
 | --- | --- | --- |
-| `src/matching/` | **TV2** | Thuật toán ghép cặp IoU, gán mã lỗi (`MISSING`, `EXTRA`, `CLASS`, `LOOSE`, `OK`) và xuất bảng ghép |
+| `src/matching/` | **TV2** | Thuật toán ghép cặp IoU, gán mã lỗi (`MISSING`, `EXTRA`, `CLASS`, `LOOSE`, `OK`) và xuất bảng ghép (đã triển khai) |
 | `src/ranking/` | **TV3** | Trích đặc trưng Nhóm A & D, huấn luyện LightGBM, calibration, Noisy-OR/Max & Impact Weight |
 | `models/lightgbm/` | **TV3** | Trọng số mô hình Meta-Ranker LightGBM và calibrator |
 | `app/` | **TV4** | Ứng dụng web kiểm duyệt (hàng đợi ưu tiên, overlay, phím tắt, Budget Slider, tổng kết phiên) |
@@ -333,6 +347,12 @@ Nhóm gồm 5 thành viên:
 - **TV2 (Tái tạo dữ liệu tiêm lỗi Bộ A & B):**
   ```bash
   python src/injection/inject_errors.py
+  ```
+- **TV2 (Kiểm thử, ghép cặp IoU & kiểm tra ngưỡng Val):**
+  ```bash
+  python -B src/matching/test_match.py
+  python src/matching/match.py
+  python src/matching/analyze_val_thresholds.py
   ```
 
 ## Tiêu chí nghiệm thu

@@ -1,0 +1,45 @@
+{
+  "images": 2527,
+  "label_boxes": 45755,
+  "prediction_boxes": 67882,
+  "rows": 79528,
+  "usable_candidates": 79525,
+  "unconfirmed": [
+    "23ef1ac8-2c4b1a6d"
+  ],
+  "config": {
+    "match_iou": 0.5,
+    "weak_iou": 0.3,
+    "tight_iou": 0.75,
+    "eval_iou": 0.5
+  },
+  "by_type": {
+    "MISSING": {
+      "alerts": 33773,
+      "correct": 327,
+      "unlinked": 391,
+      "precision": 0.00968229058715542
+    },
+    "EXTRA": {
+      "alerts": 11643,
+      "correct": 132,
+      "wrong_status": 51,
+      "precision": 0.011337284205101777
+    },
+    "CLASS": {
+      "alerts": 1446,
+      "correct": 113,
+      "wrong_status": 45,
+      "precision": 0.07814661134163209
+    },
+    "LOOSE": {
+      "alerts": 17375,
+      "correct": 116,
+      "wrong_status": 70,
+      "precision": 0.006676258992805755
+    }
+  },
+  "alerts": 64237,
+  "correct": 688,
+  "explanation_precision": 0.0107103382785622
+}

@@ -1,0 +1,17 @@
+{
+  "images": 1006,
+  "label_boxes": 18564,
+  "prediction_boxes": 27126,
+  "rows": 31848,
+  "usable_candidates": 31832,
+  "unconfirmed": [
+    "24642aa6-8c90af76",
+    "24642aa6-f4e80450"
+  ],
+  "config": {
+    "match_iou": 0.5,
+    "weak_iou": 0.3,
+    "tight_iou": 0.75,
+    "eval_iou": 0.5
+  }
+}
