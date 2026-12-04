@@ -1,0 +1,77 @@
+{
+  "OK": {
+    "image_id": "0001542f-5ce3cf52",
+    "split": "meta_train",
+    "annotation_source": "injected",
+    "candidate_index": 0,
+    "status": "OK",
+    "coordinates": [
+      0.448737,
+      0.472653,
+      0.494196,
+      0.533265
+    ],
+    "color_code": "#008000",
+    "description": "Khung và lớp phù hợp."
+  },
+  "CLASS": {
+    "image_id": "0001542f-5ce3cf52",
+    "split": "meta_train",
+    "annotation_source": "injected",
+    "candidate_index": 1,
+    "status": "CLASS",
+    "coordinates": [
+      0.204295,
+      0.458265,
+      0.254158,
+      0.48949
+    ],
+    "color_code": "#FFD700",
+    "description": "Vị trí khớp nhưng khác lớp. Nhãn bus, dự đoán car."
+  },
+  "LOOSE": {
+    "image_id": "0001542f-5ce3cf52",
+    "split": "meta_train",
+    "annotation_source": "injected",
+    "candidate_index": 3,
+    "status": "LOOSE",
+    "coordinates": [
+      0.383303,
+      0.474796,
+      0.400867,
+      0.493163
+    ],
+    "color_code": "#800080",
+    "description": "Cùng lớp nhưng hai khung lệch nhau."
+  },
+  "EXTRA": {
+    "image_id": "0001542f-5ce3cf52",
+    "split": "meta_train",
+    "annotation_source": "injected",
+    "candidate_index": 10,
+    "status": "EXTRA",
+    "coordinates": [
+      0.435306,
+      0.437755,
+      0.444604,
+      0.454286
+    ],
+    "color_code": "#FF8C00",
+    "description": "Nhãn chưa có dự đoán tương ứng."
+  },
+  "MISSING": {
+    "image_id": "0001542f-5ce3cf52",
+    "split": "meta_train",
+    "annotation_source": "injected",
+    "candidate_index": 13,
+    "status": "MISSING",
+    "coordinates": [
+      0.434505,
+      0.476615,
+      0.455317,
+      0.514439
+    ],
+    "color_code": "#FF0000",
+    "description": "Có dự đoán nhưng thiếu nhãn tương ứng."
+  }
+}
