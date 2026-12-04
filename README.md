@@ -283,6 +283,7 @@ Nhóm gồm 5 thành viên:
 ```text
 .
 ├── README.md
+├── .gitignore
 ├── docs/                                                 # Tài liệu đề tài, phân công & kế hoạch chi tiết
 │   ├── ban-phac-thao-de-tai-ket-hop-v2.md                # Bản phác thảo kỹ thuật phiên bản 2
 │   ├── phan-cong-cong-viec-nhom-5.md                     # Ma trận RACI, lộ trình 10 ngày & Data Contract
@@ -305,41 +306,69 @@ Nhóm gồm 5 thành viên:
 │   │   ├── meta_train_error_truth.json
 │   │   ├── test_noisy.json
 │   │   └── test_error_truth.json
-│   └── matching/                                         # Bảng ghép IoU, overlay, đáp án và kiểm tra ngưỡng (TV2 → TV3/TV4/TV5)
-│       ├── meta_train/                                   # candidates, targets, events, overlays, images, summary
-│       ├── val/
-│       ├── test/
-│       ├── run_config.json
-│       ├── overlay_examples.json
-│       ├── val_threshold_report.json
-│       ├── val_review_samples.json
-│       └── unconfirmed_images.json
+│   ├── matching/                                         # Bảng ghép IoU, overlay, đáp án và kiểm tra ngưỡng (TV2 → TV3/TV4/TV5)
+│   │   ├── meta_train/                                   # candidates, targets, events, overlays, images, summary
+│   │   ├── val/
+│   │   ├── test/
+│   │   ├── run_config.json
+│   │   ├── overlay_examples.json
+│   │   ├── val_threshold_report.json
+│   │   ├── val_review_samples.json
+│   │   └── unconfirmed_images.json
+│   └── queue/                                            # Hàng đợi JSON đầu ra cho Web App đọc (TV3 → TV4)
 ├── models/                                               # Trọng số & chỉ số huấn luyện mô hình
-│   └── yolov8n/                                          # 3 mô hình YOLOv8n xoay vòng trên clean_train (TV1)
-│       ├── yolov8n_fold0_best.pt
-│       ├── yolov8n_fold1_best.pt
-│       ├── yolov8n_fold2_best.pt
-│       └── yolov8n_3fold_metrics.csv
+│   ├── yolov8n/                                          # 3 mô hình YOLOv8n xoay vòng trên clean_train (TV1)
+│   │   ├── yolov8n_fold0_best.pt
+│   │   ├── yolov8n_fold1_best.pt
+│   │   ├── yolov8n_fold2_best.pt
+│   │   └── yolov8n_3fold_metrics.csv
+│   └── lightgbm/                                         # Trọng số Meta-Ranker LightGBM & calibrator (TV3)
 ├── notebooks/                                            # Notebook huấn luyện & thử nghiệm trên Kaggle/Colab
 │   └── tv1_bdd100k_split_and_train_yolov8n.ipynb         # Chia tập 10k ảnh, train 3-fold YOLOv8n & xuất OOF/Ensemble
-└── src/                                                  # Mã nguồn các module xử lý
-    ├── injection/
-    │   └── inject_errors.py                              # Script tiêm lỗi tự động Bộ A & Bộ B (TV2)
-    └── matching/                                         # Ghép cặp IoU, kiểm tra ngưỡng Val & unit tests (TV2)
-        ├── match.py
-        ├── test_match.py
-        └── analyze_val_thresholds.py
+├── src/                                                  # Mã nguồn Offline ML Pipeline (Python)
+│   ├── injection/
+│   │   └── inject_errors.py                              # Script tiêm lỗi tự động Bộ A & Bộ B (TV2)
+│   ├── matching/                                         # Ghép cặp IoU, kiểm tra ngưỡng Val & unit tests (TV2)
+│   │   ├── match.py
+│   │   ├── test_match.py
+│   │   └── analyze_val_thresholds.py
+│   └── ranking/                                          # Đặc trưng Nhóm A/D, LightGBM, Noisy-OR & Impact Weight (TV3)
+├── app/                                                  # Ứng dụng Web kiểm duyệt: FastAPI + React/Vite (TV4)
+│   ├── README.md                                         # Hướng dẫn chạy server Backend & Frontend
+│   ├── backend/                                          # FastAPI Server (đọc data/queue/, phục vụ data/images/)
+│   │   ├── requirements.txt
+│   │   ├── .env.example
+│   │   └── app/
+│   │       ├── main.py
+│   │       ├── config.py
+│   │       ├── schemas.py
+│   │       ├── routers/
+│   │       └── services/
+│   └── frontend/                                         # React + Vite (src/ nằm gọn trong app/frontend/src/)
+│       ├── package.json
+│       ├── vite.config.js                                # Proxy /api và /images -> http://127.0.0.1:8000
+│       ├── index.html
+│       ├── .env.example
+│       └── src/
+│           ├── main.jsx
+│           ├── App.jsx
+│           ├── api/
+│           ├── components/
+│           ├── hooks/
+│           └── styles/
+└── results/                                              # Kết quả thực nghiệm, audit & báo cáo (TV5)
+    └── pilot_logs/                                       # Log bấm giờ phiên kiểm duyệt Pilot
 ```
 
-### Quy ước mở rộng tiếp theo cho các thành viên
+### Quy ước phân trách nhiệm theo thư mục
 
-| Thư mục dự kiến | Thành viên phụ trách | Nội dung |
+| Thư mục | Thành viên phụ trách | Nội dung |
 | --- | --- | --- |
-| `src/matching/` | **TV2** | Thuật toán ghép cặp IoU, gán mã lỗi (`MISSING`, `EXTRA`, `CLASS`, `LOOSE`, `OK`) và xuất bảng ghép (đã triển khai) |
-| `src/ranking/` | **TV3** | Trích đặc trưng Nhóm A & D, huấn luyện LightGBM, calibration, Noisy-OR/Max & Impact Weight |
-| `models/lightgbm/` | **TV3** | Trọng số mô hình Meta-Ranker LightGBM và calibrator |
-| `app/` | **TV4** | Ứng dụng web kiểm duyệt (hàng đợi ưu tiên, overlay, phím tắt, Budget Slider, tổng kết phiên) |
-| `results/` | **TV5** | Tập audit lỗi thật, log pilot, biểu đồ Recall@k, Lift Chart, bảng kinh tế & slide báo cáo |
+| `notebooks/`, `data/splits/`, `data/annotations/`, `data/predictions/`, `models/yolov8n/` | **TV1** | Chia tập 10k ảnh theo session, train 3-fold YOLOv8n, xuất OOF & Ensemble |
+| `src/injection/`, `src/matching/`, `data/injected/`, `data/matching/` | **TV2** | Tiêm lỗi Bộ A/B, thuật toán ghép cặp IoU, mã lý do & overlay |
+| `src/ranking/`, `models/lightgbm/`, `data/queue/` | **TV3** | Trích đặc trưng Nhóm A & D, huấn luyện LightGBM, calibration, Noisy-OR/Max & Impact Weight |
+| `app/backend/`, `app/frontend/` | **TV4** | Ứng dụng web FastAPI + React (hàng đợi ưu tiên, overlay, phím tắt, Budget Slider, tổng kết phiên) |
+| `results/` | **TV5** | Tập audit lỗi thật, log pilot (`results/pilot_logs/`), biểu đồ Recall@k, Lift Chart, bảng kinh tế & slide |
 
 ### Chạy nhanh các module đã có
 
@@ -353,6 +382,18 @@ Nhóm gồm 5 thành viên:
   python -B src/matching/test_match.py
   python src/matching/match.py
   python src/matching/analyze_val_thresholds.py
+  ```
+- **TV4 (Chạy Web App FastAPI + React — xem chi tiết tại [app/README.md](app/README.md)):**
+  ```bash
+  # Terminal 1 — Backend (http://127.0.0.1:8000)
+  cd app/backend
+  pip install -r requirements.txt
+  uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+
+  # Terminal 2 — Frontend (http://localhost:5173)
+  cd app/frontend
+  npm install
+  npm run dev
   ```
 
 ## Tiêu chí nghiệm thu
