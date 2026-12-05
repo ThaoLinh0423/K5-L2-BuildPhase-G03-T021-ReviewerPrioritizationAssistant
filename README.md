@@ -1,36 +1,5 @@
 # Reviewer Prioritization Assistant
 
-### TV3: calibration và queue JSON
-
-Chạy từ thư mục gốc repo:
-
-```powershell
-python -m pip install -r src/ranking/requirements.txt
-python src/ranking/score_queue.py
-python -m unittest discover -s src/ranking -p "test_*.py"
-```
-
-Pipeline dùng model và reference đặc trưng đã lưu, fit Isotonic Regression trên nhãn
-lỗi tiêm Val, rồi chấm Test mà không dùng nhãn Test để fit. `models/lightgbm/calibrator.json`
-lưu các ngưỡng nội suy tuyến tính (clip ngoài miền) và hash nguồn; cấu hình model gốc
-vẫn mang trạng thái uncalibrated vì calibration là bước riêng.
-
-Đầu ra: `data/queue/test_risk.json` và `data/queue/test_safety.json` là các mảng theo
-schema TV4, sắp giảm dần theo điểm tương ứng; hòa điểm theo image_id. Điểm rủi ro
-mặc định là Max xác suất box; dùng `--aggregation noisy_or` để đổi cách gộp.
-Điểm ảnh chưa được hiệu chỉnh riêng. Điểm an toàn là tổng `p * impact`, có thể lớn hơn 1.
-Impact dùng trọng số 3 cho person/pedestrian/rider, 1 cho lớp khác, nhân
-`0.5 + 0.5 * near`; `near = (sqrt(diện tích box chuẩn hóa) + y đáy chuẩn hóa) / 2`.
-Đây là xấp xỉ hình học, không phải khoảng cách đo được.
-
-Box dùng tọa độ XYXY chuẩn hóa; màu và mô tả giữ từ matching. Đường dẫn ảnh tương đối
-với `data/images`, lấy từ split mapping. Ảnh inference chưa xác nhận bị loại; ảnh
-đã xác nhận nhưng không có ứng viên có điểm 0. Báo cáo trong
-`results/ranking/queue_report.json` ghi số lượng, ảnh thiếu và Brier trên Val.
-Brier này là chẩn đoán trên tập fit calibration, không phải đánh giá độc lập.
-Xác suất phản ánh lỗi tiêm, chưa xác nhận độ tin cậy với lỗi tự nhiên của reviewer.
-
-
 **Hàng đợi kiểm duyệt thông minh cho nhãn xe tự hành — BDD100K**
 
 Hàng đợi ưu tiên giúp reviewer tập trung vào các ảnh có khả năng chứa lỗi nhãn cao, thay vì duyệt toàn bộ dữ liệu theo thứ tự tệp. Dự án kết hợp YOLOv8n, LightGBM và giao diện kiểm duyệt trực quan để đưa ra thứ tự review hợp lý, overlay nhiều màu, mã lý do và ước lượng ngân sách giờ công.
