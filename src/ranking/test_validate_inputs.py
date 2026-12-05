@@ -38,9 +38,9 @@ class InputValidationTests(unittest.TestCase):
                 "extra": [dict(error_type="EXTRA", noisy_index=0)],
                 "unknown": [dict(error_type="CLASS", noisy_index=0)],
             }
-            summary = process(split, images, predictions, None if split == "val" else truth,
+            summary = process(split, images, predictions, truth,
                               {"extra"}, self.root, {})
-            config["splits"][split] = dict(annotation_source="original" if split == "val" else "injected",
+            config["splits"][split] = dict(annotation_source="injected",
                                             unconfirmed=summary["unconfirmed"])
         (self.root / "run_config.json").write_text(json.dumps(config), encoding="utf-8")
 
@@ -64,7 +64,7 @@ class InputValidationTests(unittest.TestCase):
         self.assertEqual(train["positive_targets"], 3)
         self.assertEqual(train["event_outcomes"], {"correct": 2, "unlinked": 1,
                                                    "wrong_status": 1, "unconfirmed": 1})
-        self.assertFalse(report["splits"]["val"]["calibration_labels_available"])
+        self.assertTrue(report["splits"]["val"]["calibration_labels_available"])
 
     def test_duplicate_key(self):
         self.mutate("candidates", lambda rows: rows.append(rows[0].copy()))

@@ -108,7 +108,7 @@ def process(name, images, predictions, truth, confirmed, out, examples, config=N
     folder = out / name
     folder.mkdir(exist_ok=True, parents=True)
     audit = name == "audit"
-    source = "original" if name in ("val", "audit") else "injected"
+    source = "original" if audit else "injected"
     stats = Counter()
     pending = []
     by_type = {s: Counter() for s in COLORS if s != "OK"}
@@ -229,15 +229,13 @@ def main():
             if key not in original or key in confirmed:
                 raise ValueError(f"Unexpected prediction for {key}")
             predictions[key].append(p)
-        images, truth = original, None
-        if name != "val":
-            images = read(injected/f"{name}_noisy.json")
-            truth = read(injected/f"{name}_error_truth.json")
-            if images.keys() != original.keys() or truth.keys() != original.keys():
-                raise ValueError(f"Image IDs differ for {name}")
+        images = read(injected/f"{name}_noisy.json")
+        truth = read(injected/f"{name}_error_truth.json")
+        if images.keys() != original.keys() or truth.keys() != original.keys():
+            raise ValueError(f"Image IDs differ for {name}")
         summary = process(name, images, predictions, truth, confirmed, args.output,
                           examples, config=run_thresholds)
-        splits_run[name] = dict(annotation_source="original" if name == "val" else "injected",
+        splits_run[name] = dict(annotation_source="injected",
                                 predictions=pred_path.relative_to(ROOT).as_posix(),
                                 unconfirmed=summary["unconfirmed"])
         print(name, summary["rows"], summary["unconfirmed"])

@@ -301,9 +301,11 @@ Nhóm gồm 5 thành viên:
 │   │   ├── predictions_val_ensemble.json
 │   │   ├── predictions_test_ensemble.json
 │   │   └── predictions_test_single_model_fold0.json      # Phục vụ Baseline 3 (confidence đơn mô hình)
-│   ├── injected/                                         # Dữ liệu tiêm lỗi Bộ A (meta_train) & Bộ B (test) (TV2)
+│   ├── injected/                                         # Dữ liệu tiêm lỗi Bộ A (meta_train), Bộ V (val) & Bộ B (test) (TV2)
 │   │   ├── meta_train_noisy.json
 │   │   ├── meta_train_error_truth.json
+│   │   ├── val_noisy.json
+│   │   ├── val_error_truth.json
 │   │   ├── test_noisy.json
 │   │   └── test_error_truth.json
 │   ├── matching/                                         # Bảng ghép IoU, overlay, đáp án và kiểm tra ngưỡng (TV2 → TV3/TV4/TV5)

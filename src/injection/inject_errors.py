@@ -17,6 +17,8 @@ TYPES = ("MISSING", "EXTRA", "CLASS", "LOOSE")
 PROFILES = {
     "meta_train": dict(seed=42, fraction=0.35, weights=(4, 2, 2, 2),
                        missing=0.10, loose=(0.15, 0.25)),
+    "val": dict(seed=999, fraction=0.25, weights=(3, 2, 3, 2),
+                missing=0.15, loose=(0.20, 0.30)),
     "test": dict(seed=2026, fraction=0.30, weights=(2, 2, 3, 3),
                  missing=0.20, loose=(0.25, 0.35)),
 }
