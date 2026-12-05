@@ -1,0 +1,40 @@
+{
+  "images": 2527,
+  "rows": 79528,
+  "usable_candidates": 79525,
+  "label_boxes": 45755,
+  "prediction_boxes": 67882,
+  "excluded_candidates": 3,
+  "positive_targets": 854,
+  "negative_targets": 78671,
+  "calibration_labels_available": null,
+  "unconfirmed_image_ids": [
+    "23ef1ac8-2c4b1a6d"
+  ],
+  "candidate_inference_counts": {
+    "observed": 79525,
+    "unconfirmed": 3
+  },
+  "null_counts": {
+    "candidate_index": 0,
+    "confidence": 11646,
+    "inference": 0,
+    "iou": 45419,
+    "label_bbox": 33773,
+    "label_class": 33773,
+    "label_index": 33773,
+    "model_variance": 11646,
+    "num_models_agreed": 11646,
+    "pred_bbox": 11646,
+    "pred_class": 11646,
+    "pred_index": 11646,
+    "status": 3
+  },
+  "event_count": 1245,
+  "event_outcomes": {
+    "correct": 688,
+    "unlinked": 391,
+    "wrong_status": 166
+  },
+  "errors": []
+}
