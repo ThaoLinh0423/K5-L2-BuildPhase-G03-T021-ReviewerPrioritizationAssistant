@@ -8,7 +8,7 @@ python src/matching/match.py
 python src/matching/analyze_val_thresholds.py
 ```
 
-Ba tệp trong `data/predictions/` lấy từ [bản bàn giao ensemble của TV1](../data/predictions). Nhãn gốc và bốn tệp tiêm khớp với bản trên `main`. A và B dùng nhãn sau tiêm. Val và chế độ audit dùng nhãn gốc.
+Ba tệp trong `data/predictions/` lấy từ [bản bàn giao ensemble của TV1](../data/predictions). Nhãn gốc và sáu tệp tiêm khớp với bản trên `main`. A (`meta_train`), V (`val`) và B (`test`) dùng nhãn sau tiêm. Chế độ audit dùng nhãn gốc.
 
 ## Đọc kết quả
 
@@ -18,10 +18,10 @@ Mỗi thư mục split trong [data/matching](../data/matching/) chứa JSON Line
 | --- | --- | --- |
 | `images.jsonl` | Cả nhóm | Một dòng cho mỗi ảnh, kể cả ảnh rỗng. Kiểm tra số box và trạng thái suy luận trước khi dùng. |
 | `candidates.jsonl` | TV3 | Một hàng cho mỗi cặp hoặc mỗi box dư. Chỉ số, lớp và box vắng ở một phía nhận giá trị null. Chọn các hàng có trạng thái suy luận đã xác định. |
-| `targets.jsonl` | TV3, TV5 | Với A, nối cột `is_injected` làm nhãn đích. Với B, dùng để đánh giá sau khi chốt mô hình. Giá trị 0 biểu thị ứng viên không nối với sự kiện tiêm đã biết. |
+| `targets.jsonl` | TV3, TV5 | Với A và V, nối cột `is_injected` làm nhãn đích (train và calibrate/tune). Với B, dùng để đánh giá sau khi chốt mô hình. Giá trị 0 biểu thị ứng viên không nối với sự kiện tiêm đã biết. |
 | `events.jsonl` | TV3, TV5 | Một dòng cho mỗi sự kiện tiêm hoặc lỗi audit. Tra ngược `event_index` trong danh sách đáp án của ảnh. `unlinked` là sự kiện chưa nối được, `wrong_status` là có ứng viên nhưng sai mã. |
 | `overlays.jsonl` | TV4 | Một dòng cho mỗi ảnh. `coordinates` là XYXY chuẩn hóa, nhân với kích thước ảnh hiển thị ở bước vẽ. Ví dụ thật của đủ năm trạng thái ở [overlay_examples.json](../data/matching/overlay_examples.json). |
-| `summary.json` | TV5 | Tổng số ảnh, box, cảnh báo đã đối chiếu, số đúng, precision theo loại và toàn bộ kèm `config` ngưỡng lần chạy. Val chỉ có thống kê bao phủ. |
+| `summary.json` | TV5 | Tổng số ảnh, box, cảnh báo đã đối chiếu, số đúng, precision theo loại và toàn bộ kèm `config` ngưỡng lần chạy. |
 | `run_config.json` | Cả nhóm | Cấu hình ngưỡng (`match_iou`, `weak_iou`, `tight_iou`, `eval_iou`), đường dẫn đầu vào và danh sách ảnh `unconfirmed` cho lần chạy. |
 | `val_threshold_report.json` | TV2, TV3, TV5 | Kết quả kiểm tra ngưỡng `0,30` / `0,75` trên Val (cả cảnh đông vật thể) và đối chiếu chéo `meta_train` (giữ Test độc lập). |
 | `val_review_samples.json` | TV2, Reviewer | 25 mẫu Val (5 mẫu/nhóm) ở hai phía `0,30`, `0,75` và ca chồng lấp cảnh đông vật thể để reviewer đối chiếu trực tiếp. |

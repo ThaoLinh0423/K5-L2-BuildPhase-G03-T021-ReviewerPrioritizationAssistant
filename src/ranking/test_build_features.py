@@ -83,9 +83,9 @@ class DatasetTests(unittest.TestCase):
             image_id = f"{split}_known"
             unknown = f"{split}_unknown"
             images = {image_id: dict(split=split, boxes=[box]), unknown: dict(split=split, boxes=[box])}
-            truth = {image_id: [], unknown: []} if split != "val" else None
+            truth = {image_id: [], unknown: []}
             summary = process(split, images, {image_id: [box]}, truth, set(), self.input_dir, {})
-            config["splits"][split] = dict(annotation_source="original" if split == "val" else "injected",
+            config["splits"][split] = dict(annotation_source="injected",
                                             unconfirmed=summary["unconfirmed"])
             for name in images:
                 mapping_rows.append(dict(image_id=name, split=split, session_id=split, video_id=name))
@@ -101,7 +101,7 @@ class DatasetTests(unittest.TestCase):
             self.assertEqual(connection.execute("PRAGMA integrity_check").fetchone()[0], "ok")
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM images").fetchone()[0], 6)
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM meta_train").fetchone()[0], 1)
-            self.assertIsNone(connection.execute("SELECT is_injected FROM val").fetchone()[0])
+            self.assertEqual(connection.execute("SELECT is_injected FROM val").fetchone()[0], 0)
             self.assertEqual(connection.execute("SELECT is_injected FROM meta_train").fetchone()[0], 0)
             stored = json.loads(connection.execute("SELECT value FROM metadata WHERE key='manifest'").fetchone()[0])
             self.assertEqual(stored, manifest)

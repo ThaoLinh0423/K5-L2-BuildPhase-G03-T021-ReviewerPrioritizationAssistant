@@ -43,39 +43,43 @@
     },
     "val": {
       "images": 1006,
-      "rows": 31848,
-      "usable_candidates": 31832,
-      "label_boxes": 18564,
+      "rows": 31808,
+      "usable_candidates": 31792,
+      "label_boxes": 18371,
       "prediction_boxes": 27126,
       "excluded_candidates": 16,
-      "positive_targets": 0,
-      "negative_targets": 0,
-      "calibration_labels_available": false,
+      "positive_targets": 283,
+      "negative_targets": 31509,
+      "calibration_labels_available": true,
       "unconfirmed_image_ids": [
         "24642aa6-8c90af76",
         "24642aa6-f4e80450"
       ],
       "candidate_inference_counts": {
-        "observed": 31832,
+        "observed": 31792,
         "unconfirmed": 16
       },
       "null_counts": {
         "candidate_index": 0,
-        "confidence": 4722,
+        "confidence": 4682,
         "inference": 0,
-        "iou": 18006,
-        "label_bbox": 13284,
-        "label_class": 13284,
-        "label_index": 13284,
-        "model_variance": 4722,
-        "num_models_agreed": 4722,
-        "pred_bbox": 4722,
-        "pred_class": 4722,
-        "pred_index": 4722,
+        "iou": 18119,
+        "label_bbox": 13437,
+        "label_class": 13437,
+        "label_index": 13437,
+        "model_variance": 4682,
+        "num_models_agreed": 4682,
+        "pred_bbox": 4682,
+        "pred_class": 4682,
+        "pred_index": 4682,
         "status": 16
       },
-      "event_count": 0,
-      "event_outcomes": {},
+      "event_count": 413,
+      "event_outcomes": {
+        "wrong_status": 42,
+        "unlinked": 130,
+        "correct": 241
+      },
       "errors": []
     },
     "test": {
@@ -119,7 +123,7 @@
   "errors": [],
   "notes": [
     "Unconfirmed candidates are excluded from usable counts.",
-    "Val has original annotations and no supervised calibration labels.",
+    "Val has injected annotations (Profile V) and supervised calibration labels.",
     "A negative target means no linked known injected event; real label errors may still exist.",
     "Unlinked events remain in event totals for downstream evaluation."
   ]

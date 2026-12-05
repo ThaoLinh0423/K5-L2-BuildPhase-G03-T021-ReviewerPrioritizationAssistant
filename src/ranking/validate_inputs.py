@@ -48,7 +48,7 @@ def read_object(path):
 
 def read_rows(path, kind, split, errors):
     rows = {}
-    source = "original" if split == "val" else "injected"
+    source = "injected"
     required = FIELDS[kind] | {"image_id", "split", "annotation_source"}
     with path.open(encoding="utf-8-sig") as stream:
         for line_number, line in enumerate(stream, 1):
@@ -197,12 +197,8 @@ def validate_split(folder, split, run_config):
             if (event is None or event[0]["candidate_index"] != key[1]
                     or event[0]["error_type"] != row["injected_error"]):
                 errors.append(f"{location}: positive target/event link mismatch")
-    if split == "val":
-        if targets or events:
-            errors.append(f"{folder}: original Val must not contain injected targets/events")
-    else:
-        for key in sorted(usable - targets.keys()):
-            errors.append(f"{candidates[key][1]}: usable candidate missing target")
+    for key in sorted(usable - targets.keys()):
+        errors.append(f"{candidates[key][1]}: usable candidate missing target")
 
     outcomes = Counter()
     linked_candidates = set()
@@ -249,7 +245,7 @@ def validate_split(folder, split, run_config):
                              (folder.parent / "run_config.json", config_split.get("unconfirmed"))):
         if not isinstance(configured, list) or sorted(configured) != sorted(unconfirmed):
             errors.append(f"{path}: {split} unconfirmed IDs mismatch")
-    if config_split.get("annotation_source") != ("original" if split == "val" else "injected"):
+    if config_split.get("annotation_source") != "injected":
         errors.append(f"{folder.parent / 'run_config.json'}: {split} annotation_source mismatch")
     if summary.get("config") != run_config.get("thresholds"):
         errors.append(f"{folder / 'summary.json'}: thresholds differ from run_config")
@@ -264,7 +260,7 @@ def validate_split(folder, split, run_config):
 def validate_inputs(input_dir):
     report = {"valid": False, "splits": {}, "errors": [], "notes": [
         "Unconfirmed candidates are excluded from usable counts.",
-        "Val has original annotations and no supervised calibration labels.",
+        "Val has injected annotations (Profile V) and supervised calibration labels.",
         "A negative target means no linked known injected event; real label errors may still exist.",
         "Unlinked events remain in event totals for downstream evaluation.",
     ]}

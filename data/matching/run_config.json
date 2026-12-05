@@ -19,7 +19,7 @@
       ]
     },
     "val": {
-      "annotation_source": "original",
+      "annotation_source": "injected",
       "predictions": "data/predictions/predictions_val_ensemble.json",
       "unconfirmed": [
         "24642aa6-8c90af76",

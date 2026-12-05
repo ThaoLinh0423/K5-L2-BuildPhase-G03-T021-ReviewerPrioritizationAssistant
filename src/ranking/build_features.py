@@ -165,7 +165,7 @@ def build_dataset(input_dir, mapping_path, output, fit_ids=None):
                                  "log_ratios": "log(label geometry / prediction geometry)",
                                  "zscore": "signed population z-score of log geometry by side and class; global side fallback for absent/singleton class; NULL for zero variance",
                                  "reference_fit": "Meta-Train only; refit using --fit-image-ids for each internal validation fold",
-                                 "val_target": "NULL because Val has no supervised target labels"})
+                                 "val_target": "is_injected from Val Profile V for probability calibration and tuning"})
     output.parent.mkdir(parents=True, exist_ok=True)
     handle, temporary_name = tempfile.mkstemp(dir=output.parent, suffix=".sqlite.tmp")
     os.close(handle)
