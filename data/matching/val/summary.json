@@ -1,13 +1,10 @@
 {
   "images": 1006,
   "label_boxes": 18371,
-  "prediction_boxes": 27126,
-  "rows": 31808,
-  "usable_candidates": 31792,
-  "unconfirmed": [
-    "24642aa6-8c90af76",
-    "24642aa6-f4e80450"
-  ],
+  "prediction_boxes": 22079,
+  "rows": 25577,
+  "usable_candidates": 25577,
+  "unconfirmed": [],
   "config": {
     "match_iou": 0.5,
     "weak_iou": 0.3,
@@ -16,31 +13,31 @@
   },
   "by_type": {
     "MISSING": {
-      "alerts": 13437,
-      "unlinked": 130,
-      "correct": 117,
-      "precision": 0.008707300736771601
+      "alerts": 7206,
+      "unlinked": 100,
+      "correct": 147,
+      "precision": 0.020399666944213156
     },
     "EXTRA": {
-      "alerts": 4666,
-      "wrong_status": 13,
-      "correct": 41,
-      "precision": 0.008786969567081011
+      "alerts": 3498,
+      "wrong_status": 5,
+      "correct": 49,
+      "precision": 0.01400800457404231
     },
     "CLASS": {
-      "alerts": 569,
-      "wrong_status": 17,
-      "correct": 52,
-      "precision": 0.0913884007029877
+      "alerts": 449,
+      "correct": 55,
+      "wrong_status": 14,
+      "precision": 0.12249443207126949
     },
     "LOOSE": {
-      "alerts": 6862,
-      "correct": 31,
-      "wrong_status": 12,
-      "precision": 0.004517633343048674
+      "alerts": 6516,
+      "wrong_status": 8,
+      "correct": 35,
+      "precision": 0.005371393492940454
     }
   },
-  "alerts": 25534,
-  "correct": 241,
-  "explanation_precision": 0.009438395864337746
+  "alerts": 17669,
+  "correct": 286,
+  "explanation_precision": 0.016186541400192427
 }

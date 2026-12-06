@@ -1,8 +1,8 @@
 {
   "images": 1438,
-  "candidates": 45036,
-  "calibration_rows": 31792,
-  "calibration_positives": 283,
+  "candidates": 36402,
+  "calibration_rows": 25577,
+  "calibration_positives": 313,
   "aggregation": "max",
   "risk_semantics": "aggregate of calibrated box probabilities; image probability not separately calibrated",
   "safety_formula": "sum(p * class_weight * (0.5 + 0.5 * near))",
@@ -14,10 +14,10 @@
     "rider": 3,
     "default": 1
   },
-  "val_brier_raw": 0.00812799990513371,
-  "val_brier_calibrated": 0.007844506717216355,
+  "val_brier_raw": 0.010664883470618999,
+  "val_brier_calibrated": 0.010205235967675823,
   "metric_scope": "Val calibration-fit diagnostics, not independent evaluation",
   "excluded_unconfirmed": 0,
   "missing_local_images": 1438,
-  "test_candidates_sha256": "e9ab84a76c61d18cacb0f03fc65d7d4c93e2165958bd4a11800db0732e595ada"
+  "test_candidates_sha256": "aded4c8bfc198a95512259b2b18912d5080870a6227b2943b07912a8874f0d0d"
 }

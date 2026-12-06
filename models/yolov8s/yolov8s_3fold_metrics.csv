@@ -1,0 +1,4 @@
+fold,weights_path,mAP50,mAP50_95,precision,recall,best_epoch,time_min
+0,/kaggle/working/tv1_yolov8s_v2_deliverables/models/yolov8s_fold0_best.pt,0.43725,0.23331,0.6318,0.42392,32,52.13
+1,/kaggle/working/tv1_yolov8s_v2_deliverables/models/yolov8s_fold1_best.pt,0.44764,0.23771,0.64761,0.42396,29,45.83
+2,/kaggle/working/tv1_yolov8s_v2_deliverables/models/yolov8s_fold2_best.pt,0.4597,0.25148,0.66699,0.42663,35,51.77

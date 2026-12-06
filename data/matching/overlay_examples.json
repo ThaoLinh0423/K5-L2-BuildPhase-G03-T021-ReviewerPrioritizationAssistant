@@ -18,7 +18,7 @@
     "image_id": "0001542f-5ce3cf52",
     "split": "meta_train",
     "annotation_source": "injected",
-    "candidate_index": 1,
+    "candidate_index": 2,
     "status": "CLASS",
     "coordinates": [
       0.204295,
@@ -48,13 +48,13 @@
     "image_id": "0001542f-5ce3cf52",
     "split": "meta_train",
     "annotation_source": "injected",
-    "candidate_index": 10,
+    "candidate_index": 9,
     "status": "EXTRA",
     "coordinates": [
-      0.435306,
-      0.437755,
-      0.444604,
-      0.454286
+      0.347487,
+      0.463469,
+      0.370217,
+      0.481837
     ],
     "color_code": "#FF8C00",
     "description": "Nhãn chưa có dự đoán tương ứng."
@@ -66,10 +66,10 @@
     "candidate_index": 13,
     "status": "MISSING",
     "coordinates": [
-      0.434505,
-      0.476615,
-      0.455317,
-      0.514439
+      0.413244,
+      0.478656,
+      0.42713,
+      0.503084
     ],
     "color_code": "#FF0000",
     "description": "Có dự đoán nhưng thiếu nhãn tương ứng."

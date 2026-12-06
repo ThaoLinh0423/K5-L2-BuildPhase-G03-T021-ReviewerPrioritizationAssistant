@@ -7,24 +7,23 @@
   },
   "gt_path": "data/annotations/gt_annotations_10k.json",
   "injected_dir": "data/injected",
-  "confirmed_empty": [],
+  "confirmed_empty": [
+    "006bb043-fe4bbaf6",
+    "23ef1ac8-2c4b1a6d",
+    "24642aa6-f4e80450"
+  ],
   "audit_ids": null,
   "audit_truth": null,
   "splits": {
     "meta_train": {
       "annotation_source": "injected",
       "predictions": "data/predictions/predictions_meta_train_ensemble.json",
-      "unconfirmed": [
-        "23ef1ac8-2c4b1a6d"
-      ]
+      "unconfirmed": []
     },
     "val": {
       "annotation_source": "injected",
       "predictions": "data/predictions/predictions_val_ensemble.json",
-      "unconfirmed": [
-        "24642aa6-8c90af76",
-        "24642aa6-f4e80450"
-      ]
+      "unconfirmed": []
     },
     "test": {
       "annotation_source": "injected",

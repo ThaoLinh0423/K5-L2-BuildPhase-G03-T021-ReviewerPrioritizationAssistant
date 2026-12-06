@@ -1,0 +1,21 @@
+{
+  "seed": 42,
+  "n_folds": 3,
+  "model_name": "yolov8s.pt",
+  "model_tag": "yolov8s",
+  "epochs": 50,
+  "patience": 15,
+  "imgsz": 960,
+  "batch_size": 32,
+  "workers": 4,
+  "cos_lr": true,
+  "close_mosaic": 10,
+  "infer_imgsz": 960,
+  "infer_conf": 0.25,
+  "infer_iou": 0.6,
+  "infer_batch": 16,
+  "ensemble_iou_thresh": 0.5,
+  "github_splits_url": "https://raw.githubusercontent.com/ThaoLinh0423/K5-L2-BuildPhase-G03-T021-ReviewerPrioritizationAssistant/main/data/splits/splits_video_mapping.csv",
+  "work_dir": "/kaggle/working/yolo_v2_workspace",
+  "output_dir": "/kaggle/working/tv1_yolov8s_v2_deliverables"
+}
