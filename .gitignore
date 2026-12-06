@@ -89,3 +89,31 @@ logs/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+
+
+# ====================
+# TV4 - Backend
+# ====================
+backend/target/
+backend/.idea/
+backend/*.iml
+backend/*.db
+backend/*.db-*
+backend/*.sqlite
+backend/*.sqlite-*
+backend/*.log
+
+# ====================
+# TV4 - Frontend
+# ====================
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.env.local
+frontend/.env.*.local
+
+# ====================
+# Dataset images
+# ====================
+data/images/
