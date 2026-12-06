@@ -1,0 +1,16 @@
+package com.reviewer.service;
+import com.reviewer.repository.*;
+import com.reviewer.enums.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.*;
+@Service @RequiredArgsConstructor @Transactional(readOnly=true)
+public class AnalyticsService {
+ private final ReviewSessionService sessions;private final ReviewWorkspaceService workspace;private final ReviewResultRepository results;private final ReviewLogRepository logs;private final DatasetService dataset;
+ public Map<String,Object> dashboard(){var d=dataset.dataset();Map<String,Long> reasons=new TreeMap<>();for(var i:d.images())for(var b:i.boxes())if(b.status()!=ErrorType.OK)reasons.merge(b.status().name(),1L,Long::sum);return Map.of("dataset",d.dataset(),"split",d.split(),"total_images",d.totalImages(),"suspected_boxes",reasons,"dataset_version",dataset.version(),"available_images",d.images().stream().filter(i->dataset.available(i.imageId())).count(),"total_boxes",d.images().stream().mapToLong(i->i.boxes().size()).sum());}
+ public Map<String,Object> summary(long id){var s=sessions.get(id);var rows=results.findBySessionIdOrderByIdAsc(id);var reviewed=rows.stream().filter(r->r.getReviewStatus()!=ReviewStatus.SKIPPED).toList();long[] times=reviewed.stream().mapToLong(r->r.getDurationMs()).sorted().toArray();double median=times.length==0?0:((double)times[(times.length-1)/2]+times[times.length/2])/2;Map<String,Long> errors=new TreeMap<>();long errorImages=0;for(var r:reviewed){var list=(List<?>)dataset.parse(r.getConfirmedErrors());if(!list.isEmpty())errorImages++;for(var e:list)errors.merge(e.toString(),1L,Long::sum);}Map<String,Object> m=new LinkedHashMap<>();m.put("session",sessions.detail(id));m.put("reviewed",reviewed.size());m.put("skipped",rows.size()-reviewed.size());m.put("processed",rows.size());m.put("confirmed_error_images",errorImages);m.put("confirmed_reason_counts",errors);m.put("active_duration_ms",rows.stream().mapToLong(r->r.getDurationMs()).sum());m.put("average_ms",Arrays.stream(times).average().orElse(0));m.put("median_ms",median);if(s.getDatasetVersion().equals(dataset.version()))m.put("budget",workspace.budget(id));return m;}
+ public Map<String,Object> export(long id){return Map.of("summary",summary(id),"results",workspace.history(id),"logs",logRows(id));}
+ public List<Map<String,Object>> logRows(long id){sessions.get(id);return logs.findBySessionIdOrderByIdAsc(id).stream().map(l->{Map<String,Object> m=new LinkedHashMap<>();m.put("session_id",id);m.put("image_id",l.getImageId());m.put("action",l.getAction());m.put("duration_ms",l.getDurationMs());m.put("created_at",l.getCreatedAt());m.put("event_data",l.getEventData());return m;}).toList();}
+ public String csv(long id){String[] cols={"session_id","image_id","action","duration_ms","created_at","event_data"};StringBuilder b=new StringBuilder(String.join(",",cols)+"\r\n");for(var row:logRows(id)){for(int k=0;k<cols.length;k++){if(k>0)b.append(',');String v=Objects.toString(row.get(cols[k]),"");if(v.matches("^[=+@-].*"))v="'"+v;b.append('"').append(v.replace("\"","\"\"")).append('"');}b.append("\r\n");}return b.toString();}
+}
