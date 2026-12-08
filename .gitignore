@@ -50,11 +50,8 @@ data/raw/
 data/images/
 
 # ==============================================================================
-# Derived tables >100MB (regenerate locally: match.py, build_features.py)
-# và backup cục bộ
+# Derived tables pushed via Git LFS (xem .gitattributes) và backup cục bộ
 # ==============================================================================
-data/features/*.sqlite
-data/matching/*/*.jsonl
 data/injected_10k_backup/
 bdd100k/
 solesensei_bdd100k/

@@ -26,12 +26,22 @@ python src/ranking/validate_inputs.py
 python src/ranking/build_features.py
 ```
 
-Bốn tệp dẫn xuất **rất lớn** không đẩy lên Git (> 100 MB) và **tái tạo được 100% – tất định** bằng hai lệnh cuối ở trên:
+Hai nhóm tệp dẫn xuất **rất lớn** được đẩy lên Git bằng **Git LFS** (nhánh `tv1_yolov8_v2`), đồng thời **tái tạo được 100% – tất định** bằng hai lệnh cuối ở trên:
 
-| Tệp | Kích thước | Tái tạo bằng |
+| Tệp | Kích thước | Lấy về |
 | --- | ---: | --- |
-| `data/matching/{meta_train,val,test}/{candidates,targets,events,images,overlays}.jsonl` | ~405 MB | `python src/matching/match.py ...` |
-| `data/features/box_features.sqlite` | 168,32 MB | `python src/ranking/build_features.py` |
+| `data/matching/{meta_train,val,test}/{candidates,targets,events,images,overlays}.jsonl` | ~405 MB (15 tệp) | `git lfs install` + `git pull` |
+| `data/features/box_features.sqlite` | 168,32 MB | `git lfs install` + `git pull` |
+
+**TV3 lấy toàn bộ dữ liệu bàn giao (bao gồm cả tệp LFS):**
+
+```powershell
+git lfs install                # chỉ cần 1 lần cho mỗi máy
+git checkout tv1_yolov8_v2
+git pull origin tv1_yolov8_v2  # tải cả 16 tệp LFS (~573 MB)
+```
+
+Nếu chưa cài Git LFS hoặc không muốn tải 573 MB, vẫn có thể tái tạo y hệt bằng `python src/matching/match.py ...` và `python src/ranking/build_features.py` như mục 1.
 
 ## 2. Đầu vào đã chốt (nguồn: TV1, model `yolov8s_da`)
 
