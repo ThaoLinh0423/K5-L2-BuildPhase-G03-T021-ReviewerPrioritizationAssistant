@@ -1,0 +1,6 @@
+split,num_images,num_sessions,hard,simple,medium,hard_pct_of_hard_simple,num_boxes,night_pct
+clean_train,22557,12775,17571,1286,3700,93.2,446420,27.4
+yolo_test,5001,2097,4001,1000,0,80.0,99892,39.4
+meta_train,11245,6386,8849,570,1826,93.9,221685,29.1
+val,4542,2554,3601,229,712,94.0,89347,30.0
+test,6655,3827,5216,365,1074,93.5,133415,27.0

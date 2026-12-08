@@ -48,6 +48,14 @@ htmlcov/
 # models/yolov8n/*.pt và data/{splits,annotations,predictions,injected}/
 data/raw/
 data/images/
+
+# ==============================================================================
+# Derived tables >100MB (regenerate locally: match.py, build_features.py)
+# và backup cục bộ
+# ==============================================================================
+data/features/*.sqlite
+data/matching/*/*.jsonl
+data/injected_10k_backup/
 bdd100k/
 solesensei_bdd100k/
 yolo_workspace/

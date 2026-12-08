@@ -1,0 +1,6 @@
+{
+  "use_rfs": true,
+  "use_copypaste": false,
+  "use_fda": true,
+  "criterion": "fda accepted only if delta map50 > 0.002"
+}
