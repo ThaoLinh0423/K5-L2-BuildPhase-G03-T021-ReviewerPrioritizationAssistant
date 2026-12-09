@@ -1,4 +1,3 @@
 package com.reviewer.repository;
-import com.reviewer.entity.ReviewSession;
-import org.springframework.data.jpa.repository.JpaRepository;
-public interface ReviewSessionRepository extends JpaRepository<ReviewSession,Long> {  }
+import com.reviewer.entity.ReviewSession; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*;
+public interface ReviewSessionRepository extends JpaRepository<ReviewSession,Long> { org.springframework.data.domain.Page<ReviewSession> findByUserId(Long userId,org.springframework.data.domain.Pageable pageable); Optional<ReviewSession> findByActiveTaskId(Long taskId); Optional<ReviewSession> findFirstByTaskIdOrderByIdDesc(Long taskId); Optional<ReviewSession> findByIdAndUserId(Long id,Long userId); @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE) @org.springframework.data.jpa.repository.Query("select s from ReviewSession s where s.id = :id and s.userId = :userId") Optional<ReviewSession> lockById(@org.springframework.data.repository.query.Param("id") Long id,@org.springframework.data.repository.query.Param("userId") Long userId); }

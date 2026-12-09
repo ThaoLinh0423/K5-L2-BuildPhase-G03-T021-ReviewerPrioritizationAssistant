@@ -1,9 +1,5 @@
-import {createApp} from 'vue'
-import {createPinia} from 'pinia'
-import ElementPlus from 'element-plus'
-import VueKonva from 'vue-konva'
-import 'element-plus/dist/index.css'
-import './styles/base.css'
-import App from './App.vue'
-import router from './router/index.js'
-createApp(App).use(createPinia()).use(router).use(ElementPlus).use(VueKonva).mount('#app')
+import {createApp} from 'vue';import {createPinia} from 'pinia';import {createRouter,createWebHistory} from 'vue-router';import ElementPlus from 'element-plus';import VueKonva from 'vue-konva';import 'element-plus/dist/index.css';import './style.css';import App from './App.vue';import Dashboard from './pages/Dashboard.vue';import Workspace from './pages/Workspace.vue';import History from './pages/History.vue';import Summary from './pages/Summary.vue';import Landing from './pages/Landing.vue';import Auth from './pages/Auth.vue';import Admin from './pages/Admin.vue';import {useAuth} from './store/auth';import {useReview} from './store/review';
+const pinia=createPinia();const router=createRouter({history:createWebHistory(),scrollBehavior(to){if(to.hash)return {el:to.hash,behavior:'smooth',top:70};return {top:0}},routes:[{path:'/admin',component:Admin,meta:{auth:true,admin:true}},{path:'/',component:Landing},{path:'/login',component:Auth,props:{register:false}},{path:'/register',component:Auth,props:{register:true}},...[[ '/dashboard',Dashboard],['/review/:id',Workspace],['/history',History],['/summary/:id',Summary]].map(([path,component])=>({path,component,meta:{auth:true}}))]});
+router.beforeEach(async to=>{const auth=useAuth(pinia);if(to.meta.auth&&!auth.token)return '/login';if(to.meta.auth){try{await auth.refresh()}catch{auth.logout();return '/login'}}if(to.meta.admin&&auth.role!=='ADMIN')return '/dashboard';if(['/login','/register'].includes(to.path)&&auth.token)return '/dashboard'});
+window.addEventListener('reviewlab:unauthorized',()=>{useAuth(pinia).logout();useReview(pinia).$reset();router.replace('/login')});
+createApp(App).use(pinia).use(router).use(ElementPlus).use(VueKonva).mount('#app');
