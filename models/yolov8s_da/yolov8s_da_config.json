@@ -1,0 +1,122 @@
+{
+  "dataset_config": {
+    "seed": 42,
+    "target_bdd_size": 50000,
+    "n_folds": 3,
+    "yolo_test_ratio": 0.1,
+    "yolo_test_hard_ratio": 0.8,
+    "hard_keep_rare_classes": [
+      "train",
+      "motorcycle",
+      "rider",
+      "bicycle",
+      "bus"
+    ],
+    "rare_min_side_px": 24,
+    "rare_img_freq_thresh": 0.04,
+    "rare_box_cnt_thresh": 3000,
+    "phase1_max_fraction": 0.65,
+    "yolo_test_min_rare_boxes": 50,
+    "rfs_threshold": 0.04,
+    "rfs_max_repeat": 3,
+    "rider_min_repeat": 2,
+    "coco_bank_classes": [
+      "train",
+      "motorcycle",
+      "bicycle",
+      "bus"
+    ],
+    "coco_bank_max_per_class": {
+      "train": 600,
+      "motorcycle": 600,
+      "bicycle": 600,
+      "bus": 500
+    },
+    "coco_bank_min_side_px": 28,
+    "coco_bank_area_ratio_range": [
+      0.004,
+      0.45
+    ],
+    "coco_bank_cc_ratio_min": 0.85,
+    "copypaste_max_img_fraction": 0.2,
+    "copypaste_max_instances_per_img": 2,
+    "copypaste_max_iou": 0.02,
+    "copypaste_max_tries": 25,
+    "copypaste_road_y_range": [
+      0.5,
+      0.92
+    ],
+    "fda_beta": 0.02,
+    "fda_gain_threshold": 0.002,
+    "output_dir": "/kaggle/working/bdd100k_coco_da_50k"
+  },
+  "train_config": {
+    "model_name": "yolov8s.pt",
+    "model_tag": "yolov8s_da",
+    "folds_to_train": [
+      0,
+      1,
+      2
+    ],
+    "run_ablation": true,
+    "ablation_epochs": 15,
+    "full_epochs": 30,
+    "patience": 10,
+    "imgsz": 640,
+    "batch_size": 64,
+    "workers": 4,
+    "cos_lr": true,
+    "close_mosaic": 8,
+    "infer_imgsz": 640,
+    "infer_conf": 0.25,
+    "infer_iou": 0.6,
+    "infer_batch": 32,
+    "infer_tta": false,
+    "ensemble_iou_thresh": 0.5,
+    "seeds": [
+      42,
+      142,
+      242
+    ]
+  },
+  "best_config_decision": {
+    "use_rfs": true,
+    "use_copypaste": false,
+    "use_fda": true
+  },
+  "classes": [
+    "person",
+    "rider",
+    "bicycle",
+    "motorcycle",
+    "car",
+    "bus",
+    "truck",
+    "train",
+    "traffic light",
+    "traffic sign"
+  ],
+  "class_to_id": {
+    "person": 0,
+    "rider": 1,
+    "bicycle": 2,
+    "motorcycle": 3,
+    "car": 4,
+    "bus": 5,
+    "truck": 6,
+    "train": 7,
+    "traffic light": 8,
+    "traffic sign": 9
+  },
+  "num_gpus": 2,
+  "torch": "2.11.0+cu130",
+  "has_coco": true,
+  "n_coco_masks": 2300,
+  "split_sizes": {
+    "clean_train": 22557,
+    "yolo_test": 5001,
+    "meta_train": 11245,
+    "val": 4542,
+    "test": 6655
+  }
+}

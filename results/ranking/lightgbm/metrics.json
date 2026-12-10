@@ -1,57 +1,55 @@
 {
-  "evaluation_dataset": "internal Meta-Train holdout",
+  "evaluation_dataset": "internal Meta-Train holdout (YOLOv8s v2)",
   "box_metrics": {
-    "average_precision": 0.17667839201820523,
-    "roc_auc": 0.8215909985639994,
-    "precision_at_0_5": 0.5454545454545454,
-    "recall_at_0_5": 0.03529411764705882,
-    "positive_prevalence": 0.01071946528784917,
-    "candidate_count": 15859,
-    "positive_count": 170
+    "average_precision": 0.23094413685901127,
+    "roc_auc": 0.8744473008614906,
+    "precision_at_0_5": 0.5555555555555556,
+    "recall_at_0_5": 0.08241758241758242,
+    "positive_prevalence": 0.014332965821389196,
+    "candidate_count": 12698,
+    "positive_count": 182
   },
   "image_metrics": [
     {
       "budget": 0.1,
       "selected_images": 50,
-      "total_images": 499,
-      "reviewed_fraction": 0.10020040080160321,
-      "events_in_selected_images": 48,
+      "total_images": 500,
+      "reviewed_fraction": 0.1,
+      "events_in_selected_images": 52,
       "total_injected_events": 226,
-      "event_recall_if_fully_reviewed": 0.21238938053097345,
-      "random_expected_event_recall": 0.10020040080160321,
-      "lift_over_random_expectation": 2.119646017699115
+      "event_recall_if_fully_reviewed": 0.23008849557522124,
+      "random_expected_event_recall": 0.1,
+      "lift_over_random_expectation": 2.3008849557522124
     },
     {
       "budget": 0.2,
       "selected_images": 100,
-      "total_images": 499,
-      "reviewed_fraction": 0.20040080160320642,
-      "events_in_selected_images": 79,
+      "total_images": 500,
+      "reviewed_fraction": 0.2,
+      "events_in_selected_images": 91,
       "total_injected_events": 226,
-      "event_recall_if_fully_reviewed": 0.3495575221238938,
-      "random_expected_event_recall": 0.20040080160320642,
-      "lift_over_random_expectation": 1.74429203539823
+      "event_recall_if_fully_reviewed": 0.4026548672566372,
+      "random_expected_event_recall": 0.2,
+      "lift_over_random_expectation": 2.0132743362831858
     },
     {
       "budget": 0.3,
       "selected_images": 150,
-      "total_images": 499,
-      "reviewed_fraction": 0.30060120240480964,
-      "events_in_selected_images": 108,
+      "total_images": 500,
+      "reviewed_fraction": 0.3,
+      "events_in_selected_images": 127,
       "total_injected_events": 226,
-      "event_recall_if_fully_reviewed": 0.4778761061946903,
-      "random_expected_event_recall": 0.30060120240480964,
-      "lift_over_random_expectation": 1.5897345132743361
+      "event_recall_if_fully_reviewed": 0.5619469026548672,
+      "random_expected_event_recall": 0.3,
+      "lift_over_random_expectation": 1.873156342182891
     }
   ],
   "event_outcomes": {
-    "correct": 134,
-    "unlinked": 56,
-    "wrong_status": 36
+    "correct": 162,
+    "unlinked": 44,
+    "wrong_status": 20
   },
-  "excluded_images": [
-    "23ef1ac8-2c4b1a6d"
-  ],
+  "excluded_images": [],
   "excluded_events": 0,
   "image_recall_assumption": "All injected events in each selected image are found by a full human review.",
   "ranking_method": "top_k_sum",
@@ -62,34 +60,34 @@
       "selected_images": 56,
       "total_images": 556,
       "reviewed_fraction": 0.10071942446043165,
-      "events_in_selected_images": 55,
+      "events_in_selected_images": 67,
       "total_injected_events": 283,
-      "event_recall_if_fully_reviewed": 0.19434628975265017,
+      "event_recall_if_fully_reviewed": 0.23674911660777384,
       "random_expected_event_recall": 0.10071942446043165,
-      "lift_over_random_expectation": 1.9295810196870267
+      "lift_over_random_expectation": 2.350580514891469
     },
     {
       "budget": 0.2,
       "selected_images": 112,
       "total_images": 556,
       "reviewed_fraction": 0.2014388489208633,
-      "events_in_selected_images": 86,
+      "events_in_selected_images": 113,
       "total_injected_events": 283,
-      "event_recall_if_fully_reviewed": 0.303886925795053,
+      "event_recall_if_fully_reviewed": 0.3992932862190813,
       "random_expected_event_recall": 0.2014388489208633,
-      "lift_over_random_expectation": 1.5085815244825846
+      "lift_over_random_expectation": 1.982205956587582
     },
     {
       "budget": 0.3,
       "selected_images": 167,
       "total_images": 556,
       "reviewed_fraction": 0.30035971223021585,
-      "events_in_selected_images": 122,
+      "events_in_selected_images": 153,
       "total_injected_events": 283,
-      "event_recall_if_fully_reviewed": 0.43109540636042404,
+      "event_recall_if_fully_reviewed": 0.5406360424028268,
       "random_expected_event_recall": 0.30035971223021585,
-      "lift_over_random_expectation": 1.4352637481221302
+      "lift_over_random_expectation": 1.799961913628573
     }
   ],
-  "holdout_status": "exploratory; previously inspected"
+  "holdout_status": "exploratory; YOLOv8s v2 synced"
 }

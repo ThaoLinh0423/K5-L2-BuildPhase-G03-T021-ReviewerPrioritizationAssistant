@@ -1,4 +1,8 @@
 {
+  "gt_path": "data/annotations/gt_annotations_50k.json",
+  "confirmed_empty": [
+    "9b395867-4457889a"
+  ],
   "baseline_thresholds": {
     "weak_iou": 0.3,
     "match_iou": 0.5,
@@ -6,230 +10,234 @@
   },
   "val_summary": {
     "counts": {
-      "OK": 6342,
-      "LOOSE": 6974,
-      "CLASS": 526,
-      "EXTRA": 4706,
-      "MISSING": 13284
+      "OK": 36288,
+      "LOOSE": 30073,
+      "EXTRA": 20834,
+      "MISSING": 26673,
+      "CLASS": 2148
     },
-    "total_alerts": 25490,
+    "total_alerts": 79728,
     "alerts_per_image": {
-      "confirmed_images": 1004,
-      "min": 1,
-      "p10": 9,
-      "p25": 15,
-      "median": 24,
-      "mean": 25.388,
-      "p75": 33,
-      "p90": 44,
-      "max": 99
+      "confirmed_images": 4541,
+      "min": 0,
+      "p10": 6,
+      "p25": 10,
+      "median": 16,
+      "mean": 17.557,
+      "p75": 23,
+      "p90": 30,
+      "max": 71
     }
   },
   "val_weak_sweep": [
     {
       "weak_iou": 0.25,
       "counts": {
-        "OK": 6342,
-        "LOOSE": 7240,
-        "CLASS": 526,
-        "EXTRA": 4440,
-        "MISSING": 13018
+        "OK": 36288,
+        "LOOSE": 30667,
+        "EXTRA": 20240,
+        "MISSING": 26079,
+        "CLASS": 2148
       },
-      "total_alerts": 25224,
-      "mean_alerts_per_image": 25.124
+      "total_alerts": 79134,
+      "mean_alerts_per_image": 17.427
     },
     {
       "weak_iou": 0.3,
       "counts": {
-        "OK": 6342,
-        "LOOSE": 6974,
-        "CLASS": 526,
-        "EXTRA": 4706,
-        "MISSING": 13284
+        "OK": 36288,
+        "LOOSE": 30073,
+        "EXTRA": 20834,
+        "MISSING": 26673,
+        "CLASS": 2148
       },
-      "total_alerts": 25490,
-      "mean_alerts_per_image": 25.388
+      "total_alerts": 79728,
+      "mean_alerts_per_image": 17.557
     },
     {
       "weak_iou": 0.35,
       "counts": {
-        "OK": 6342,
-        "LOOSE": 6685,
-        "CLASS": 526,
-        "EXTRA": 4995,
-        "MISSING": 13573
+        "OK": 36288,
+        "LOOSE": 29285,
+        "EXTRA": 21622,
+        "MISSING": 27461,
+        "CLASS": 2148
       },
-      "total_alerts": 25779,
-      "mean_alerts_per_image": 25.676
+      "total_alerts": 80516,
+      "mean_alerts_per_image": 17.731
     },
     {
       "weak_iou": 0.4,
       "counts": {
-        "OK": 6342,
-        "LOOSE": 6270,
-        "CLASS": 526,
-        "EXTRA": 5410,
-        "MISSING": 13988
+        "OK": 36288,
+        "LOOSE": 28107,
+        "EXTRA": 22800,
+        "MISSING": 28639,
+        "CLASS": 2148
       },
-      "total_alerts": 26194,
-      "mean_alerts_per_image": 26.09
+      "total_alerts": 81694,
+      "mean_alerts_per_image": 17.99
     },
     {
       "weak_iou": 0.5,
       "counts": {
-        "OK": 6342,
-        "LOOSE": 5129,
-        "CLASS": 526,
-        "EXTRA": 6551,
-        "MISSING": 15129
+        "OK": 36288,
+        "LOOSE": 24126,
+        "EXTRA": 26781,
+        "MISSING": 32620,
+        "CLASS": 2148
       },
-      "total_alerts": 27335,
-      "mean_alerts_per_image": 27.226
+      "total_alerts": 85675,
+      "mean_alerts_per_image": 18.867
     }
   ],
   "val_tight_sweep": [
     {
       "tight_iou": 0.65,
       "counts": {
-        "OK": 8815,
-        "CLASS": 526,
-        "EXTRA": 4706,
-        "MISSING": 13284,
-        "LOOSE": 4501
+        "OK": 48624,
+        "LOOSE": 17737,
+        "EXTRA": 20834,
+        "MISSING": 26673,
+        "CLASS": 2148
       },
-      "total_alerts": 23017,
-      "mean_alerts_per_image": 22.925
+      "total_alerts": 67392,
+      "mean_alerts_per_image": 14.841
     },
     {
       "tight_iou": 0.7,
       "counts": {
-        "OK": 7647,
-        "CLASS": 526,
-        "EXTRA": 4706,
-        "MISSING": 13284,
-        "LOOSE": 5669
+        "OK": 42847,
+        "LOOSE": 23514,
+        "EXTRA": 20834,
+        "MISSING": 26673,
+        "CLASS": 2148
       },
-      "total_alerts": 24185,
-      "mean_alerts_per_image": 24.089
+      "total_alerts": 73169,
+      "mean_alerts_per_image": 16.113
     },
     {
       "tight_iou": 0.75,
       "counts": {
-        "OK": 6342,
-        "LOOSE": 6974,
-        "CLASS": 526,
-        "EXTRA": 4706,
-        "MISSING": 13284
+        "OK": 36288,
+        "LOOSE": 30073,
+        "EXTRA": 20834,
+        "MISSING": 26673,
+        "CLASS": 2148
       },
-      "total_alerts": 25490,
-      "mean_alerts_per_image": 25.388
+      "total_alerts": 79728,
+      "mean_alerts_per_image": 17.557
     },
     {
       "tight_iou": 0.8,
       "counts": {
-        "OK": 4939,
-        "LOOSE": 8377,
-        "CLASS": 526,
-        "EXTRA": 4706,
-        "MISSING": 13284
+        "OK": 28784,
+        "LOOSE": 37577,
+        "EXTRA": 20834,
+        "MISSING": 26673,
+        "CLASS": 2148
       },
-      "total_alerts": 26893,
-      "mean_alerts_per_image": 26.786
+      "total_alerts": 87232,
+      "mean_alerts_per_image": 19.21
     }
   ],
   "val_boundaries": {
     "below_030_residual_same_class": {
-      "count": 296,
-      "agreed_1": 102,
-      "agreed_3": 135,
-      "conf_lt_025": 198,
-      "conf_ge_050": 13,
-      "crowded_ge_25": 137,
+      "count": 636,
+      "agreed_1": 216,
+      "agreed_3": 280,
+      "conf_lt_025": 0,
+      "conf_ge_050": 55,
+      "crowded_ge_25": 330,
       "by_class": {
-        "car": 218,
-        "truck": 1,
-        "traffic light": 42,
-        "traffic sign": 24,
-        "person": 8,
-        "motorcycle": 1,
-        "bus": 1,
-        "bicycle": 1
+        "traffic light": 96,
+        "car": 399,
+        "traffic sign": 61,
+        "person": 65,
+        "bicycle": 9,
+        "bus": 2,
+        "motorcycle": 2,
+        "rider": 1,
+        "truck": 1
       }
     },
     "above_030_weak_loose": {
-      "count": 289,
-      "agreed_1": 77,
-      "agreed_3": 148,
-      "conf_lt_025": 182,
-      "conf_ge_050": 17,
-      "crowded_ge_25": 128,
+      "count": 788,
+      "agreed_1": 261,
+      "agreed_3": 385,
+      "conf_lt_025": 0,
+      "conf_ge_050": 78,
+      "crowded_ge_25": 402,
       "by_class": {
-        "car": 176,
-        "traffic sign": 37,
-        "traffic light": 61,
-        "person": 11,
-        "bicycle": 2,
-        "truck": 2
+        "car": 461,
+        "bicycle": 6,
+        "traffic sign": 85,
+        "traffic light": 166,
+        "person": 55,
+        "truck": 10,
+        "motorcycle": 1,
+        "rider": 2,
+        "bus": 2
       }
     },
     "below_075_loose": {
-      "count": 1305,
-      "agreed_1": 130,
-      "agreed_3": 1021,
-      "conf_lt_025": 330,
-      "conf_ge_050": 502,
-      "crowded_ge_25": 521,
+      "count": 6559,
+      "agreed_1": 591,
+      "agreed_3": 5313,
+      "conf_lt_025": 0,
+      "conf_ge_050": 3529,
+      "crowded_ge_25": 3114,
       "by_class": {
-        "traffic sign": 264,
-        "car": 723,
-        "traffic light": 197,
-        "person": 98,
-        "bus": 2,
-        "bicycle": 4,
-        "motorcycle": 2,
-        "rider": 2,
-        "truck": 13
+        "person": 762,
+        "car": 3011,
+        "traffic light": 1335,
+        "truck": 92,
+        "traffic sign": 1252,
+        "bus": 24,
+        "bicycle": 43,
+        "motorcycle": 21,
+        "rider": 19
       }
     },
     "above_075_ok": {
-      "count": 1403,
-      "agreed_1": 119,
-      "agreed_3": 1163,
-      "conf_lt_025": 262,
-      "conf_ge_050": 688,
-      "crowded_ge_25": 555,
+      "count": 7504,
+      "agreed_1": 567,
+      "agreed_3": 6367,
+      "conf_lt_025": 0,
+      "conf_ge_050": 4935,
+      "crowded_ge_25": 3472,
       "by_class": {
-        "car": 807,
-        "traffic sign": 275,
-        "traffic light": 184,
-        "person": 104,
-        "bus": 8,
-        "rider": 2,
-        "truck": 17,
-        "motorcycle": 3,
-        "bicycle": 3
+        "person": 815,
+        "car": 3615,
+        "motorcycle": 21,
+        "rider": 25,
+        "traffic light": 1187,
+        "traffic sign": 1607,
+        "truck": 154,
+        "bus": 31,
+        "bicycle": 49
       }
     }
   },
   "val_crowded_analysis": {
     "crowded_ge_25": {
-      "images": 238,
-      "OK": 2212,
-      "LOOSE": 2906,
-      "EXTRA": 2260,
-      "MISSING": 4697,
-      "CLASS": 191
+      "images": 1283,
+      "OK": 15001,
+      "LOOSE": 14598,
+      "EXTRA": 10669,
+      "MISSING": 10832,
+      "CLASS": 839
     },
     "non_crowded_lt_25": {
-      "images": 766,
-      "OK": 4130,
-      "LOOSE": 4068,
-      "CLASS": 335,
-      "EXTRA": 2446,
-      "MISSING": 8587
+      "images": 3258,
+      "OK": 21287,
+      "LOOSE": 15475,
+      "EXTRA": 10165,
+      "MISSING": 15841,
+      "CLASS": 1309
     },
-    "weak_matched_total": 1845,
-    "weak_matched_overlaps_other_gt_ge_015": 800
+    "weak_matched_total": 5947,
+    "weak_matched_overlaps_other_gt_ge_015": 2251
   },
   "meta_train_crosscheck": [
     {
@@ -237,174 +245,174 @@
       "tight_iou": 0.7,
       "by_type": {
         "MISSING": {
-          "alerts": 33773,
-          "correct": 327,
-          "unlinked": 391
+          "alerts": 67795,
+          "correct": 1716,
+          "unlinked": 1368
         },
         "EXTRA": {
-          "alerts": 11643,
-          "correct": 132,
-          "wrong_status": 51
+          "correct": 844,
+          "alerts": 51404,
+          "wrong_status": 85
         },
         "CLASS": {
-          "alerts": 1446,
-          "correct": 113,
-          "wrong_status": 45
+          "alerts": 5920,
+          "correct": 829,
+          "wrong_status": 355
         },
         "LOOSE": {
-          "alerts": 14155,
-          "correct": 103,
-          "wrong_status": 83
+          "alerts": 57457,
+          "correct": 607,
+          "wrong_status": 270
         }
       },
-      "correct": 675,
-      "alerts": 61017,
-      "precision": 0.011062
+      "correct": 3996,
+      "alerts": 182576,
+      "precision": 0.021887
     },
     {
       "weak_iou": 0.3,
       "tight_iou": 0.75,
       "by_type": {
         "MISSING": {
-          "alerts": 33773,
-          "correct": 327,
-          "unlinked": 391
+          "alerts": 67795,
+          "correct": 1716,
+          "unlinked": 1368
         },
         "EXTRA": {
-          "alerts": 11643,
-          "correct": 132,
-          "wrong_status": 51
+          "correct": 844,
+          "alerts": 51404,
+          "wrong_status": 85
         },
         "CLASS": {
-          "alerts": 1446,
-          "correct": 113,
-          "wrong_status": 45
+          "alerts": 5920,
+          "correct": 829,
+          "wrong_status": 355
         },
         "LOOSE": {
-          "alerts": 17375,
-          "correct": 116,
-          "wrong_status": 70
+          "alerts": 73727,
+          "correct": 627,
+          "wrong_status": 250
         }
       },
-      "correct": 688,
-      "alerts": 64237,
-      "precision": 0.01071
+      "correct": 4016,
+      "alerts": 198846,
+      "precision": 0.020197
     },
     {
       "weak_iou": 0.3,
       "tight_iou": 0.8,
       "by_type": {
         "MISSING": {
-          "alerts": 33773,
-          "correct": 327,
-          "unlinked": 391
+          "alerts": 67795,
+          "correct": 1716,
+          "unlinked": 1368
         },
         "EXTRA": {
-          "alerts": 11643,
-          "correct": 132,
-          "wrong_status": 51
+          "correct": 844,
+          "alerts": 51404,
+          "wrong_status": 85
         },
         "CLASS": {
-          "alerts": 1446,
-          "correct": 113,
-          "wrong_status": 45
+          "alerts": 5920,
+          "correct": 829,
+          "wrong_status": 355
         },
         "LOOSE": {
-          "alerts": 20804,
-          "correct": 124,
-          "wrong_status": 62
+          "alerts": 91868,
+          "correct": 635,
+          "wrong_status": 242
         }
       },
-      "correct": 696,
-      "alerts": 67666,
-      "precision": 0.010286
+      "correct": 4024,
+      "alerts": 216987,
+      "precision": 0.018545
     },
     {
       "weak_iou": 0.25,
       "tight_iou": 0.75,
       "by_type": {
         "MISSING": {
-          "alerts": 33186,
-          "correct": 326,
-          "unlinked": 392
+          "alerts": 66356,
+          "correct": 1705,
+          "unlinked": 1379
         },
         "EXTRA": {
-          "alerts": 11056,
-          "correct": 129,
-          "wrong_status": 54
+          "correct": 838,
+          "alerts": 49965,
+          "wrong_status": 91
         },
         "CLASS": {
-          "alerts": 1446,
-          "correct": 113,
-          "wrong_status": 45
+          "alerts": 5920,
+          "correct": 829,
+          "wrong_status": 355
         },
         "LOOSE": {
-          "alerts": 17962,
-          "correct": 118,
-          "wrong_status": 68
+          "alerts": 75166,
+          "correct": 650,
+          "wrong_status": 227
         }
       },
-      "correct": 686,
-      "alerts": 63650,
-      "precision": 0.010778
+      "correct": 4022,
+      "alerts": 197407,
+      "precision": 0.020374
     },
     {
       "weak_iou": 0.35,
       "tight_iou": 0.75,
       "by_type": {
         "MISSING": {
-          "alerts": 34529,
-          "correct": 327,
-          "unlinked": 391
+          "alerts": 69873,
+          "correct": 1721,
+          "unlinked": 1363
         },
         "EXTRA": {
-          "alerts": 12399,
-          "correct": 142,
-          "wrong_status": 41
+          "correct": 849,
+          "alerts": 53482,
+          "wrong_status": 80
         },
         "CLASS": {
-          "alerts": 1446,
-          "correct": 113,
-          "wrong_status": 45
+          "alerts": 5920,
+          "correct": 829,
+          "wrong_status": 355
         },
         "LOOSE": {
-          "alerts": 16619,
-          "wrong_status": 75,
-          "correct": 111
+          "alerts": 71649,
+          "correct": 591,
+          "wrong_status": 286
         }
       },
-      "correct": 693,
-      "alerts": 64993,
-      "precision": 0.010663
+      "correct": 3990,
+      "alerts": 200924,
+      "precision": 0.019858
     },
     {
       "weak_iou": 0.5,
       "tight_iou": 0.75,
       "by_type": {
         "MISSING": {
-          "alerts": 38240,
-          "correct": 328,
-          "unlinked": 390
+          "alerts": 82960,
+          "correct": 1736,
+          "unlinked": 1348
         },
         "EXTRA": {
-          "alerts": 16110,
-          "correct": 160,
-          "wrong_status": 23
+          "correct": 881,
+          "alerts": 66569,
+          "wrong_status": 48
         },
         "CLASS": {
-          "alerts": 1446,
-          "correct": 113,
-          "wrong_status": 45
+          "alerts": 5920,
+          "correct": 829,
+          "wrong_status": 355
         },
         "LOOSE": {
-          "alerts": 12908,
-          "wrong_status": 99,
-          "correct": 87
+          "alerts": 58562,
+          "wrong_status": 571,
+          "correct": 306
         }
       },
-      "correct": 688,
-      "alerts": 68704,
-      "precision": 0.010014
+      "correct": 3752,
+      "alerts": 214011,
+      "precision": 0.017532
     }
   ],
   "decision": {

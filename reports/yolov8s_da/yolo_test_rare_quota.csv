@@ -1,0 +1,5 @@
+class,tier,min_required,boxes_in_yolo_test,images_with_good_box,pass
+train,ultra_rare,22,27,6,True
+rider,ultra_rare,50,1694,111,True
+motorcycle,mid_rare,50,884,123,True
+bicycle,mid_rare,50,1816,159,True

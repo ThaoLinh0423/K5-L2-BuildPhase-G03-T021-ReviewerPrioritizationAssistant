@@ -191,9 +191,26 @@ def process(name, images, predictions, truth, confirmed, out, examples, config=N
     return summary
 
 
+def resolve_gt(explicit=None):
+    """Tìm tệp GT: ưu tiên --gt, sau đó bộ 50k, cuối cùng bộ 10k."""
+    if explicit:
+        path = Path(explicit)
+        if not path.is_absolute():
+            path = ROOT / path
+        if not path.exists():
+            raise SystemExit(f"Không tìm thấy GT: {path}")
+        return path
+    for name in ("gt_annotations_50k.json", "gt_annotations_10k.json"):
+        for candidate in (ROOT / name, ROOT / "data/annotations" / name):
+            if candidate.exists():
+                return candidate
+    raise SystemExit("Không tìm thấy gt_annotations_*.json (đã thử 50k và 10k).")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT/"data"/"matching")
+    parser.add_argument("--gt", default=None, help="Đường dẫn gt_annotations_*.json (mặc định tự dò 50k rồi 10k)")
     parser.add_argument("--confirmed-empty", type=Path, help="JSON list of IDs confirmed empty by TV1")
     parser.add_argument("--audit-ids", type=Path, help="JSON list of test image IDs")
     parser.add_argument("--audit-truth", type=Path, help="Adjudicated image_id -> [{error_type,bbox}]")
@@ -206,8 +223,7 @@ def main():
         parser.error("Thresholds must satisfy 0 <= weak_iou <= match_iou <= tight_iou <= 1")
     if not (0.0 <= args.eval_iou <= 1.0):
         parser.error("eval_iou must be in [0, 1]")
-    gt_file = ROOT/"gt_annotations_10k.json"
-    gt_path = gt_file if gt_file.exists() else ROOT/"data/annotations"/gt_file.name
+    gt_path = resolve_gt(args.gt)
     gt = read(gt_path)
     injected = ROOT/"injected" if (ROOT/"injected").is_dir() else ROOT/"data/injected"
     confirmed = set(read(args.confirmed_empty)) if args.confirmed_empty else set()

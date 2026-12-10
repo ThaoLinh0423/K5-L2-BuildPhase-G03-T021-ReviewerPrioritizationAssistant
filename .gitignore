@@ -48,6 +48,11 @@ htmlcov/
 # models/yolov8n/*.pt và data/{splits,annotations,predictions,injected}/
 data/raw/
 data/images/
+
+# ==============================================================================
+# Derived tables pushed via Git LFS (xem .gitattributes) và backup cục bộ
+# ==============================================================================
+data/injected_10k_backup/
 bdd100k/
 solesensei_bdd100k/
 yolo_workspace/

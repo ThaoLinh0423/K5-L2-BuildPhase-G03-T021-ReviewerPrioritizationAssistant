@@ -1,0 +1,11 @@
+class,total_images,daytime_pct,night_pct,dawn/dusk_pct,undefined_pct
+person,25296,67.0,25.4,7.5,0.1
+rider,4101,72.4,20.7,6.8,0.0
+bicycle,4921,71.8,21.9,6.3,0.0
+motorcycle,2618,67.9,24.8,7.2,0.1
+car,78951,52.7,39.8,7.3,0.2
+bus,10235,70.4,20.8,8.6,0.2
+truck,21579,70.7,21.3,7.9,0.1
+train,119,67.2,24.4,8.4,0.0
+traffic light,44890,46.3,46.8,6.9,0.1
+traffic sign,65375,53.2,39.6,7.2,0.1
