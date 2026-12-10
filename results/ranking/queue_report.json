@@ -1,23 +1,19 @@
 {
-  "images": 1438,
-  "candidates": 45036,
-  "calibration_rows": 31792,
-  "calibration_positives": 283,
-  "aggregation": "max",
-  "risk_semantics": "aggregate of calibrated box probabilities; image probability not separately calibrated",
-  "safety_formula": "sum(p * class_weight * (0.5 + 0.5 * near))",
-  "proximity": "near = (sqrt(normalized area) + normalized bottom_y) / 2",
-  "coordinates": "normalized XYXY",
-  "class_weights": {
-    "person": 3,
-    "pedestrian": 3,
-    "rider": 3,
-    "default": 1
+  "images": 6655,
+  "candidates": 172971,
+  "aggregation": "tail_risk",
+  "aggregation_parameters": {
+    "top_k": 5,
+    "tail_k": 20,
+    "tail_weight": 0.5
   },
-  "val_brier_raw": 0.00812799990513371,
-  "val_brier_calibrated": 0.007844506717216355,
-  "metric_scope": "Val calibration-fit diagnostics, not independent evaluation",
+  "calibration": "identity",
+  "score_status": "raw_model_probability",
+  "risk_semantics": "Tail Risk divided by fixed maximum weight sum to preserve ranking in [0,1]; not an image probability",
+  "safety_formula": "sum(p * class_weight * (0.5 + 0.5 * near))",
   "excluded_unconfirmed": 0,
-  "missing_local_images": 1438,
-  "test_candidates_sha256": "e9ab84a76c61d18cacb0f03fc65d7d4c93e2165958bd4a11800db0732e595ada"
+  "missing_local_images": 6655,
+  "model_sha256": "38d5473a5c7c4a2b8f100db401d5e1d89c1103f838546d71afbbd635de790f4c",
+  "feature_config_sha256": "2dceddadadb56d1e0784554ac070451e53b48e067506599a681a1729945ee4c2",
+  "test_candidates_sha256": "6b4151da6e3564f8709e5990b32640a3aed9e4d7dd331fe1c9fa55b1364794f6"
 }
