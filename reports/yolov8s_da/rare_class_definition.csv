@@ -1,0 +1,11 @@
+class,raw_images,good_images,dropped_%,good_img_pct,total_boxes,good_boxes,in_hard_list,in_rare_auto
+train,119,23,80.7,0.03,151,24,True,True
+rider,4101,314,92.3,0.39,5165,348,True,True
+motorcycle,2618,624,76.2,0.78,3454,664,True,True
+bicycle,4921,886,82.0,1.11,8216,1008,True,True
+bus,10235,4046,60.5,5.07,13269,4305,True,False
+truck,21579,9718,55.0,12.17,34213,11099,False,False
+person,25296,12384,51.0,15.51,104602,22615,False,False
+traffic light,44890,13271,70.4,16.62,212981,24302,False,False
+traffic sign,65375,36491,44.2,45.69,274579,66385,False,False
+car,78951,73873,6.4,92.5,815670,207515,False,False

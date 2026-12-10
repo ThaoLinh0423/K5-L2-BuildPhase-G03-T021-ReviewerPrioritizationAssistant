@@ -1,26 +1,92 @@
 {
+  "dataset_version": "50k_coco_da_yolov8s",
+  "gt_path": "data/annotations/gt_annotations_50k.json",
   "config": {
-    "seed": 42,
-    "subset_size": 10000,
-    "n_folds": 3,
-    "split_ratios": {
-      "clean_train": 0.5,
-      "meta_train": 0.25,
-      "val": 0.1,
-      "test": 0.15
+    "dataset_config": {
+      "seed": 42,
+      "target_bdd_size": 50000,
+      "n_folds": 3,
+      "yolo_test_ratio": 0.1,
+      "yolo_test_hard_ratio": 0.8,
+      "hard_keep_rare_classes": [
+        "train",
+        "motorcycle",
+        "rider",
+        "bicycle",
+        "bus"
+      ],
+      "rare_min_side_px": 24,
+      "rare_img_freq_thresh": 0.04,
+      "rare_box_cnt_thresh": 3000,
+      "phase1_max_fraction": 0.65,
+      "yolo_test_min_rare_boxes": 50,
+      "rfs_threshold": 0.04,
+      "rfs_max_repeat": 3,
+      "rider_min_repeat": 2,
+      "coco_bank_classes": [
+        "train",
+        "motorcycle",
+        "bicycle",
+        "bus"
+      ],
+      "coco_bank_max_per_class": {
+        "train": 600,
+        "motorcycle": 600,
+        "bicycle": 600,
+        "bus": 500
+      },
+      "coco_bank_min_side_px": 28,
+      "coco_bank_area_ratio_range": [
+        0.004,
+        0.45
+      ],
+      "coco_bank_cc_ratio_min": 0.85,
+      "copypaste_max_img_fraction": 0.2,
+      "copypaste_max_instances_per_img": 2,
+      "copypaste_max_iou": 0.02,
+      "copypaste_max_tries": 25,
+      "copypaste_road_y_range": [
+        0.5,
+        0.92
+      ],
+      "fda_beta": 0.02,
+      "fda_gain_threshold": 0.002,
+      "output_dir": "/kaggle/working/bdd100k_coco_da_50k"
     },
-    "model_name": "yolov8n.pt",
-    "epochs": 30,
-    "imgsz": 640,
-    "batch_size": 32,
-    "patience": 10,
-    "workers": 4,
-    "infer_conf": 0.15,
-    "infer_iou": 0.6,
-    "infer_batch": 32,
-    "ensemble_iou_thresh": 0.5,
-    "work_dir": "/kaggle/working/yolo_workspace",
-    "output_dir": "/kaggle/working/tv1_deliverables"
+    "train_config": {
+      "model_name": "yolov8s.pt",
+      "model_tag": "yolov8s_da",
+      "folds_to_train": [
+        0,
+        1,
+        2
+      ],
+      "run_ablation": true,
+      "ablation_epochs": 15,
+      "full_epochs": 30,
+      "patience": 10,
+      "imgsz": 640,
+      "batch_size": 64,
+      "workers": 4,
+      "cos_lr": true,
+      "close_mosaic": 8,
+      "infer_imgsz": 640,
+      "infer_conf": 0.25,
+      "infer_iou": 0.6,
+      "infer_batch": 32,
+      "infer_tta": false,
+      "ensemble_iou_thresh": 0.5,
+      "seeds": [
+        42,
+        142,
+        242
+      ]
+    },
+    "best_config_decision": {
+      "use_rfs": true,
+      "use_copypaste": false,
+      "use_fda": true
+    }
   },
   "classes": [
     "person",
@@ -34,55 +100,63 @@
     "traffic light",
     "traffic sign"
   ],
-  "total_images": 10001,
+  "total_images": 50000,
   "splits": [
     {
       "split": "clean_train",
       "fold": 0,
-      "num_images": 1677,
-      "num_sessions": 1013,
-      "total_boxes": 31167,
-      "pct_images": 16.77
+      "num_images": 7555,
+      "num_sessions": 4258,
+      "total_boxes": 149336,
+      "pct_images": 15.11
     },
     {
       "split": "clean_train",
       "fold": 1,
-      "num_images": 1677,
-      "num_sessions": 1013,
-      "total_boxes": 32046,
-      "pct_images": 16.77
+      "num_images": 7506,
+      "num_sessions": 4264,
+      "total_boxes": 148533,
+      "pct_images": 15.01
     },
     {
       "split": "clean_train",
       "fold": 2,
-      "num_images": 1676,
-      "num_sessions": 1013,
-      "total_boxes": 31064,
-      "pct_images": 16.76
+      "num_images": 7496,
+      "num_sessions": 4253,
+      "total_boxes": 148551,
+      "pct_images": 14.99
+    },
+    {
+      "split": "yolo_test",
+      "fold": -1,
+      "num_images": 5001,
+      "num_sessions": 2097,
+      "total_boxes": 99892,
+      "pct_images": 10.0
     },
     {
       "split": "meta_train",
       "fold": -1,
-      "num_images": 2527,
-      "num_sessions": 1520,
-      "total_boxes": 46290,
-      "pct_images": 25.27
-    },
-    {
-      "split": "test",
-      "fold": -1,
-      "num_images": 1438,
-      "num_sessions": 912,
-      "total_boxes": 26420,
-      "pct_images": 14.38
+      "num_images": 11245,
+      "num_sessions": 6386,
+      "total_boxes": 221685,
+      "pct_images": 22.49
     },
     {
       "split": "val",
       "fold": -1,
-      "num_images": 1006,
-      "num_sessions": 608,
-      "total_boxes": 18564,
-      "pct_images": 10.06
+      "num_images": 4542,
+      "num_sessions": 2554,
+      "total_boxes": 89347,
+      "pct_images": 9.08
+    },
+    {
+      "split": "test",
+      "fold": -1,
+      "num_images": 6655,
+      "num_sessions": 3827,
+      "total_boxes": 133415,
+      "pct_images": 13.31
     }
   ]
 }

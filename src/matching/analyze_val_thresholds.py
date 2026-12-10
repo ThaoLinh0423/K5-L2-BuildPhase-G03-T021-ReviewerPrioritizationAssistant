@@ -6,9 +6,19 @@ from pathlib import Path
 from match import DEFAULT_CONFIG, ROOT, iou, match, read, synthetic_links, write
 
 
-def load_split_inputs():
-    gt_file = ROOT / "gt_annotations_10k.json"
-    gt = read(gt_file if gt_file.exists() else ROOT / "data/annotations" / gt_file.name)
+def load_split_inputs(gt_path=None, confirmed=None):
+    if gt_path is None:
+        for name in ("gt_annotations_50k.json", "gt_annotations_10k.json"):
+            for candidate in (ROOT / "data/annotations" / name, ROOT / name):
+                if candidate.exists():
+                    gt_path = candidate
+                    break
+            if gt_path is not None:
+                break
+    if gt_path is None:
+        raise SystemExit("Không tìm thấy gt_annotations_*.json")
+    gt = read(gt_path)
+    confirmed = set(confirmed or ())
     injected = ROOT / "injected" if (ROOT / "injected").is_dir() else ROOT / "data/injected"
 
     def load_preds(name):
@@ -22,7 +32,7 @@ def load_split_inputs():
     mt_noisy = read(injected / "meta_train_noisy.json")
     mt_truth = read(injected / "meta_train_error_truth.json")
     mt_preds = load_preds("meta_train")
-    return gt, val_gt, val_preds, mt_noisy, mt_truth, mt_preds
+    return gt, val_gt, val_preds, mt_noisy, mt_truth, mt_preds, confirmed
 
 
 def eval_val(val_gt, val_preds, match_iou=0.50, weak_iou=0.30, tight_iou=0.75):
@@ -111,10 +121,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "data" / "matching")
     parser.add_argument("--samples-per-group", type=int, default=5)
+    parser.add_argument("--gt", type=Path, default=None,
+                        help="Đường dẫn gt_annotations_*.json (mặc định tự dò 50k rồi 10k)")
+    parser.add_argument("--confirmed-empty", type=Path, default=None,
+                        help="JSON list các ảnh TV1 xác nhận suy luận ra 0 box")
     args = parser.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
 
-    gt, val_gt, val_preds, mt_noisy, mt_truth, mt_preds = load_split_inputs()
+    confirmed = set(read(args.confirmed_empty)) if args.confirmed_empty else set()
+    gt, val_gt, val_preds, mt_noisy, mt_truth, mt_preds, confirmed = load_split_inputs(
+        args.gt, confirmed)
     base = eval_val(val_gt, val_preds, **{"match_iou": DEFAULT_CONFIG["match_iou"],
                                           "weak_iou": DEFAULT_CONFIG["weak_iou"],
                                           "tight_iou": DEFAULT_CONFIG["tight_iou"]})
@@ -200,7 +216,7 @@ def main():
     for split in ("meta_train", "val", "test"):
         split_ids = {i for i, x in gt.items() if x["split"] == split}
         pred_ids = {p["image_id"] for p in read(ROOT / "data/predictions" / f"predictions_{split}_ensemble.json")}
-        for iid in sorted(split_ids - pred_ids):
+        for iid in sorted(split_ids - pred_ids - confirmed):
             img = gt[iid]
             unconfirmed.append(dict(
                 image_id=iid, split=split, session_id=img["session_id"],
@@ -211,6 +227,8 @@ def main():
             ))
 
     report = dict(
+        gt_path=str(Path(args.gt).as_posix()) if args.gt else None,
+        confirmed_empty=sorted(confirmed),
         baseline_thresholds=dict(weak_iou=0.30, match_iou=0.50, tight_iou=0.75),
         val_summary=base,
         val_weak_sweep=weak_sweep,

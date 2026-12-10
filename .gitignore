@@ -48,6 +48,11 @@ htmlcov/
 # models/yolov8n/*.pt và data/{splits,annotations,predictions,injected}/
 data/raw/
 data/images/
+
+# ==============================================================================
+# Derived tables pushed via Git LFS (xem .gitattributes) và backup cục bộ
+# ==============================================================================
+data/injected_10k_backup/
 bdd100k/
 solesensei_bdd100k/
 yolo_workspace/
@@ -89,3 +94,31 @@ logs/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+
+
+# ====================
+# TV4 - Backend
+# ====================
+backend/target/
+backend/.idea/
+backend/*.iml
+backend/*.db
+backend/*.db-*
+backend/*.sqlite
+backend/*.sqlite-*
+backend/*.log
+
+# ====================
+# TV4 - Frontend
+# ====================
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.env.local
+frontend/.env.*.local
+
+# ====================
+# Dataset images
+# ====================
+data/images/
