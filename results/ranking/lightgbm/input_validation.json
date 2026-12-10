@@ -1,38 +1,63 @@
 {
-  "images": 2527,
-  "rows": 64055,
-  "usable_candidates": 64055,
-  "label_boxes": 45755,
-  "prediction_boxes": 55134,
-  "excluded_candidates": 0,
-  "positive_targets": 954,
-  "negative_targets": 63101,
-  "calibration_labels_available": null,
-  "unconfirmed_image_ids": [],
-  "candidate_inference_counts": {
-    "observed": 64045,
-    "confirmed_empty": 10
+  "validation_scope": "rebuilt_feature_tables",
+  "num_features": 140,
+  "feature_order_valid": true,
+  "unique_image_ids": true,
+  "session_overlap": {
+    "train_tuning": 0,
+    "train_val": 0,
+    "tuning_val": 0
   },
-  "null_counts": {
-    "candidate_index": 0,
-    "confidence": 8921,
-    "inference": 0,
-    "iou": 27221,
-    "label_bbox": 18300,
-    "label_class": 18300,
-    "label_index": 18300,
-    "model_variance": 8921,
-    "num_models_agreed": 8921,
-    "pred_bbox": 8921,
-    "pred_class": 8921,
-    "pred_index": 8921,
-    "status": 0
+  "categorical_features": [
+    "label_class_id",
+    "pred_class_id"
+  ],
+  "splits": {
+    "train": {
+      "images": 9066,
+      "candidates": 231413,
+      "positives": 3814,
+      "negatives": 227599,
+      "duplicate_candidates": 0,
+      "infinite_values": 0,
+      "categorical_dtypes": {
+        "label_class_id": "int32",
+        "pred_class_id": "int32"
+      }
+    },
+    "tuning": {
+      "images": 2179,
+      "candidates": 55912,
+      "positives": 892,
+      "negatives": 55020,
+      "duplicate_candidates": 0,
+      "infinite_values": 0,
+      "categorical_dtypes": {
+        "label_class_id": "int32",
+        "pred_class_id": "int32"
+      }
+    },
+    "val": {
+      "images": 4542,
+      "candidates": 115917,
+      "positives": 1593,
+      "negatives": 114324,
+      "duplicate_candidates": 0,
+      "infinite_values": 0,
+      "categorical_dtypes": {
+        "label_class_id": "int32",
+        "pred_class_id": "int32"
+      }
+    }
   },
-  "event_count": 1245,
-  "event_outcomes": {
-    "correct": 852,
-    "unlinked": 291,
-    "wrong_status": 102
+  "input_hashes": {
+    "train.parquet": "0c8dd8d87f3e0aaeb708426e643d59a847a873b514914a796a5240b0c7436145",
+    "tuning.parquet": "24e6b74ba232193d048a75af6390e5c6c748b6a334d7524f52360e171bd55d03",
+    "val.parquet": "18a12e2be2e98be01f0fbb71ed00322ae16686071deed07c21ebfe7da7fd1093",
+    "images.parquet": "6f0e78c7d36a4b8fd3f0c3783f8675df4081d445f49d7b7f3506fc72e3fee1de",
+    "events.parquet": "a80bfe26a36f8bea7750159e5e11095742e1af30b69e32daeb7c3594bf8813e4",
+    "feature_config.json": "2dceddadadb56d1e0784554ac070451e53b48e067506599a681a1729945ee4c2",
+    "reference.json": "b70bfed33e1fb2ab1272fe7f70b8482eb3ca20c0eada27bfa6096db2c2e98e13"
   },
-  "errors": []
+  "passed": true
 }
