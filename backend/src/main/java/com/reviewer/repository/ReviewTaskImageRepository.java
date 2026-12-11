@@ -1,0 +1,7 @@
+package com.reviewer.repository;
+import com.reviewer.entity.ReviewTaskImage; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*;
+public interface ReviewTaskImageRepository extends JpaRepository<ReviewTaskImage,Long> {
+ @org.springframework.data.jpa.repository.Query("select i.imageId from ReviewTaskImage i where i.taskId=:id") List<String> imageIds(@org.springframework.data.repository.query.Param("id") Long id);
+ boolean existsByTaskIdAndImageId(Long taskId,String imageId);
+ boolean existsByQueueVersionAndImageIdIn(String version,Collection<String> ids);
+}
