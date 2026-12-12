@@ -52,7 +52,6 @@ const statusLabels = {
   insufficient_evidence: 'Thiếu bằng chứng',
   rejected: 'Bị từ chối',
 };
-const modeLabel = computed(() => (agent.health?.mode === 'hermes' ? 'Hermes' : 'Fallback'));
 const launcherStatus = computed(() => (props.blind || !agent.health ? 'off' : agent.health.status === 'ok' ? 'ok' : 'warn'));
 const healthClass = computed(() => `dot ${launcherStatus.value}`);
 const resting = computed(() => props.blind || Boolean(agent.health && agent.health.status !== 'ok'));
@@ -194,8 +193,8 @@ async function sendFeedback(item, helpful) {
         <div class="agent-title">
           <LunaBot class="header-luna" variant="head" :mood="lunaMood" />
           <div class="agent-name">
-            <strong>Luna</strong>
-            <small><span :class="healthClass"></span> Trợ lý chất lượng · {{ modeLabel }}</small>
+            <strong>Trợ lý Luna</strong>
+            <span :class="healthClass"></span>
           </div>
         </div>
         <div class="head-actions">
@@ -213,10 +212,7 @@ async function sendFeedback(item, helpful) {
         <p v-else-if="agent.health?.status !== 'ok'" class="notice">
           Trợ lý chưa sẵn sàng. Bạn vẫn có thể duyệt thủ công bình thường.
         </p>
-        <p v-else-if="agent.health?.mode === 'hermes'" class="notice subtle">
-          Chế độ Hermes: câu trả lời được xác thực qua công cụ MCP theo phạm vi phiên.
-        </p>
-        <p v-else class="notice subtle">
+        <p v-else-if="agent.health?.mode !== 'hermes'" class="notice subtle">
           Chế độ fallback: công cụ xác định qua HTTP cục bộ, chưa bật Hermes trực tuyến.
         </p>
 
@@ -366,9 +362,8 @@ async function sendFeedback(item, helpful) {
 .agent-head { display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: linear-gradient(100deg, #7cdecf, #bdecb5); border-bottom: 1px solid #dce5ed; }
 .agent-title { display: flex; align-items: center; gap: 6px; color: #063b46; }
 .agent-title .header-luna { width: 38px; height: 40px; }
-.agent-name { display: flex; flex-direction: column; gap: 3px; }
-.agent-title small { color: #063b46; font-weight: 500; font-size: 10px; }
-.agent-title .dot { width: 6px; height: 6px; margin-right: 2px; }
+.agent-name { display: flex; align-items: center; gap: 3px; }
+.agent-title .dot { width: 6px; height: 6px; }
 .head-actions { display: flex; gap: 4px; }
 .head-actions button, .proposal-actions button, .plan-form button, .compose-actions button, .error button, .feedback-row button, .chip { border: 1px solid #c7d6e3; background: #fff; border-radius: 5px; padding: 3px 7px; cursor: pointer; color: #172b42; font-size: 11px; }
 .chip:hover { border-color: #087f8c; color: #087f8c; }

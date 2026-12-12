@@ -586,14 +586,27 @@ describe('AgentPanel', () => {
     expect(launcher.findComponent(LunaBot).props('mood')).toBe('sleep');
   });
 
+  it('renders no header subtitle or notice in healthy Hermes mode', async () => {
+    service.agentHealth.mockResolvedValueOnce({ status: 'ok', mode: 'hermes' });
+    const wrapper = mountPanel();
+    await flushPromises();
+    await wrapper.find('.agent-launcher').trigger('click');
+    expect(wrapper.find('.agent-head small').exists()).toBe(false);
+    expect(wrapper.find('.agent-head').text()).not.toContain('Trợ lý chất lượng');
+    expect(wrapper.find('.agent-title .dot').classes()).toContain('ok');
+    expect(wrapper.find('.agent-panel .notice').exists()).toBe(false);
+  });
+
   it('greets only an empty non-blind conversation and adds avatars only to assistant messages', async () => {
     const wrapper = mountPanel();
     await flushPromises();
     await wrapper.find('.agent-launcher').trigger('click');
     expect(wrapper.find('.luna-greeting').text()).toContain('Xin chào, Luna đây!');
     expect(wrapper.find('.luna-greeting').text()).toContain('Luna có thể giúp gì với ảnh này?');
-    expect(wrapper.find('.agent-title strong').text()).toBe('Luna');
-    expect(wrapper.find('.agent-title small').text()).toContain('Trợ lý chất lượng · Fallback');
+    expect(wrapper.find('.agent-title strong').text()).toBe('Trợ lý Luna');
+    expect(wrapper.find('.agent-head small').exists()).toBe(false);
+    expect(wrapper.find('.agent-head').text()).not.toContain('Trợ lý chất lượng');
+    expect(wrapper.find('.agent-title .dot').classes()).toContain('ok');
     expect(wrapper.findComponent('.header-luna').props('still')).toBe(false);
     expect(wrapper.findComponent('.greeting-luna').props('still')).toBe(false);
     expect(wrapper.findComponent('.header-luna').props('performing')).toBe(false);
