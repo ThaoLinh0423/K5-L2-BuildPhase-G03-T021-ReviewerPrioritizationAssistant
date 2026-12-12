@@ -1,0 +1,7 @@
+reviewer_id,session_order,batch,mode,blind,csv_file
+R1,1,A,SEQUENTIAL,true,R1_batchA_sequential.csv
+R1,2,B,PRIORITY,false,R1_batchB_priority.csv
+R2,1,A,PRIORITY,false,R2_batchA_priority.csv
+R2,2,B,SEQUENTIAL,true,R2_batchB_sequential.csv
+R3,1,B,SEQUENTIAL,true,R3_batchB_sequential.csv
+R3,2,A,PRIORITY,false,R3_batchA_priority.csv
