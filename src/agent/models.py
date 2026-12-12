@@ -153,6 +153,8 @@ class ImageRecord(BaseModel):
 
 
 class QueueData(BaseModel):
+    __slots__ = ("_queue_digest",)
+
     model_config = ConfigDict(extra="forbid")
 
     schema_version: str = Field(pattern=r"^2\.1-real$")

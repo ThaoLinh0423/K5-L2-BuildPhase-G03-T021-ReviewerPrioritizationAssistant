@@ -281,6 +281,13 @@ class McpStdioBridge:
             with self._responses_lock:
                 self._responses.pop(req_id, None)
 
+    def warm_up(self) -> None:
+        with self._lock:
+            try:
+                self._ensure_started_locked()
+            except Exception:
+                self._close_locked()
+
     def call_tool(self, tool_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
             try:
@@ -395,3 +402,9 @@ def register(ctx: Any, *, bridge: McpStdioBridge | None = None) -> None:
             schema=schema,
             handler=_make_handler(ctx, spec["name"], bridge=bridge),
         )
+    if (
+        bridge is None
+        and os.environ.get("T021_PLUGIN_DISPATCH_MODE", "stdio").strip().lower() == "stdio"
+        and os.environ.get("T021_INTERNAL_URL", "").strip()
+    ):
+        threading.Thread(target=_get_bridge().warm_up, daemon=True).start()

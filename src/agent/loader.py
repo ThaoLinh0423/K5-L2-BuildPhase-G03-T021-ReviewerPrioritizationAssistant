@@ -38,4 +38,8 @@ def load_queue(path: str | None = None) -> QueueData:
 
 
 def queue_digest(queue: QueueData) -> str:
-    return stable_hash(queue.model_dump())
+    digest = getattr(queue, "_queue_digest", None)
+    if digest is None:
+        digest = stable_hash(queue.model_dump())
+        object.__setattr__(queue, "_queue_digest", digest)
+    return digest

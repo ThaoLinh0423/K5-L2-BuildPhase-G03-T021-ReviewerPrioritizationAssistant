@@ -15,7 +15,7 @@ from .context import (
     build_demo_context,
     fetch_java_snapshot,
 )
-from .loader import QueueData, QueueLoadError, load_queue
+from .loader import QueueData, QueueLoadError, load_queue, queue_digest
 from .tools import AgentTools, ToolInputError
 from .tracing import report_tool
 
@@ -145,6 +145,10 @@ def generate_report(
 
 
 def main() -> None:
+    try:
+        queue_digest(_queue())
+    except QueueLoadError:
+        pass
     mcp.run(transport="stdio")
 
 

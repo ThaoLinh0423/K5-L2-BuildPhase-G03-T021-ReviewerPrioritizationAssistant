@@ -5,6 +5,9 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 PLUGIN_PATH = ROOT / "src" / "agent" / "hermes" / "plugins" / "t021_quality" / "__init__.py"
@@ -162,3 +165,144 @@ def test_plugin_uses_sdk_dispatch_when_explicitly_enabled_with_prefix(monkeypatc
     assert result["status"] == "ok"
     assert result["dispatched"] == "mcp-t021_generate_report"
     assert dispatched == [("mcp-t021_generate_report", {"context_token": VALID_TOKEN, "budget_percent": 20})]
+
+
+def test_plugin_warms_default_bridge_without_blocking_or_duplicate_process(monkeypatch):
+    plugin = _load_plugin()
+    bridge = plugin.McpStdioBridge(repo_root=ROOT)
+    monkeypatch.setattr(plugin, "_default_bridge", bridge)
+    monkeypatch.setenv("T021_INTERNAL_URL", "http://internal")
+    monkeypatch.delenv("T021_PLUGIN_DISPATCH_MODE", raising=False)
+    proc = Mock(stdout=())
+    proc.poll.return_value = None
+    popen = Mock(return_value=proc)
+    monkeypatch.setattr(plugin.subprocess, "Popen", popen)
+    entered, release, registered, calling = (threading.Event() for _ in range(4))
+    threads, results = [], []
+    thread_type = threading.Thread
+
+    def make_thread(*args, **kwargs):
+        thread = thread_type(*args, **kwargs)
+        threads.append(thread)
+        return thread
+
+    def rpc(method, params):
+        if method == "initialize":
+            entered.set()
+            assert release.wait(5)
+            return {}
+        return {"result": {"content": [{"text": '{"status": "ok"}'}]}}
+
+    def register():
+        plugin.register(_FakeCtx())
+        registered.set()
+
+    def call_tool():
+        calling.set()
+        results.append(bridge.call_tool("audit_dataset", {"context_token": VALID_TOKEN}))
+
+    monkeypatch.setattr(plugin.threading, "Thread", make_thread)
+    monkeypatch.setattr(bridge, "_rpc_locked", rpc)
+    try:
+        make_thread(target=register).start()
+        assert entered.wait(2)
+        assert registered.wait(2)
+        assert bridge._lock.locked()
+        assert any(thread.daemon and thread.is_alive() for thread in threads)
+        plugin.register(_FakeCtx())
+        make_thread(target=call_tool).start()
+        assert calling.wait(2)
+        assert results == []
+        release.set()
+        for thread in threads:
+            thread.join(5)
+            assert not thread.is_alive()
+        assert results == [{"status": "ok"}]
+        assert popen.call_count == 1
+        assert bridge._initialized
+    finally:
+        release.set()
+        for thread in threads:
+            thread.join(5)
+        bridge.close()
+
+
+@pytest.mark.parametrize(
+    "url,mode,explicit",
+    [(None, "stdio", False), (" ", "stdio", False), ("http://internal", "sdk", False), ("http://internal", "stdio", True)],
+)
+def test_plugin_skips_warm_up(monkeypatch, url, mode, explicit):
+    def unexpected(*args, **kwargs):
+        pytest.fail("unexpected warm-up")
+
+    monkeypatch.setattr(threading, "Thread", unexpected)
+    monkeypatch.setattr("subprocess.Popen", unexpected)
+    monkeypatch.setenv("T021_PLUGIN_DISPATCH_MODE", mode)
+    if url is None:
+        monkeypatch.delenv("T021_INTERNAL_URL", raising=False)
+    else:
+        monkeypatch.setenv("T021_INTERNAL_URL", url)
+    plugin = _load_plugin()
+    monkeypatch.setattr(plugin, "_get_bridge", unexpected)
+    plugin.register(_FakeCtx(), bridge=Mock() if explicit else None)
+
+
+@pytest.mark.parametrize("fails_at", ["spawn", "initialize"])
+def test_bridge_warm_up_cleans_up_failure_and_allows_retry(monkeypatch, capsys, fails_at):
+    plugin = _load_plugin()
+    bridge = plugin.McpStdioBridge(repo_root=ROOT)
+    proc = Mock(stdout=())
+    proc.poll.return_value = None
+    failed_proc = Mock(stdout=())
+    starts = [OSError("start failed"), proc] if fails_at == "spawn" else [failed_proc, proc]
+    responses = [{}, {"result": {"content": [{"text": '{"status": "ok"}'}]}}]
+    if fails_at == "initialize":
+        responses.insert(0, {"error": {"code": -32603}})
+    monkeypatch.setattr(plugin.subprocess, "Popen", Mock(side_effect=starts))
+    monkeypatch.setattr(bridge, "_rpc_locked", Mock(side_effect=responses))
+    try:
+        bridge.warm_up()
+        assert bridge._process is None
+        assert not bridge._initialized
+        if fails_at == "initialize":
+            failed_proc.terminate.assert_called_once_with()
+            bridge._reader_thread.join(5)
+        assert bridge.call_tool("audit_dataset", {}) == {"status": "ok"}
+        assert capsys.readouterr() == ("", "")
+    finally:
+        bridge.close()
+        if bridge._reader_thread is not None:
+            bridge._reader_thread.join(5)
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_mcp_main_preloads_queue_and_survives_load_error(monkeypatch, fixture_queue, fails):
+    from agent import mcp_server
+
+    cached = fixture_queue
+    digest = Mock(wraps=mcp_server.queue_digest)
+    monkeypatch.setattr(mcp_server, "queue_digest", digest)
+    load = Mock(side_effect=mcp_server.QueueLoadError("queue_not_found")) if fails else Mock(return_value=cached)
+    monkeypatch.setattr(mcp_server, "_cached_queue", None)
+    monkeypatch.setattr(mcp_server, "load_queue", load)
+
+    def run(*, transport):
+        load.assert_called_once_with()
+        assert transport == "stdio"
+        assert mcp_server._cached_queue is (None if fails else cached)
+        if fails:
+            digest.assert_not_called()
+        else:
+            digest.assert_called_once_with(cached)
+            assert cached._queue_digest
+
+    monkeypatch.setattr(mcp_server.mcp, "run", run)
+    mcp_server.main()
+    if fails:
+        monkeypatch.setattr(mcp_server, "_resolve_mcp_context", lambda token: object())
+        assert mcp_server.audit_dataset(VALID_TOKEN) == {
+            "status": "unavailable", "code": "queue_not_found", "tool": "audit_dataset",
+        }
+    else:
+        assert mcp_server._queue() is cached
+        load.assert_called_once_with()
