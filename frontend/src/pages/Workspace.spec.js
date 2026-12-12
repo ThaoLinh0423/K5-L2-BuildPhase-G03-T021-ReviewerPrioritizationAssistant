@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { ElMessageBox } from 'element-plus';
@@ -30,6 +30,7 @@ vi.mock('../services/agent', () => ({
 }));
 
 import * as agentService from '../services/agent';
+import { api } from '../services/api';
 import { useAuth } from '../store/auth';
 import { useReview } from '../store/review';
 import { useAgent } from '../store/agent';
@@ -46,10 +47,20 @@ function deferred() {
 }
 
 describe('Workspace agent mutation race protection', () => {
+  const wrappers = [];
+
   beforeEach(() => {
     vi.clearAllMocks();
     agentService.agentHealth.mockResolvedValue({ status: 'ok', mode: 'fallback' });
     agentService.agentProposals.mockResolvedValue([]);
+  });
+
+  afterEach(() => {
+    while (wrappers.length) {
+      const wrapper = wrappers.pop();
+      if (wrapper.exists()) wrapper.unmount();
+    }
+    vi.restoreAllMocks();
   });
 
   async function mountWorkspace(imageIds = ['img-1']) {
@@ -85,14 +96,16 @@ describe('Workspace agent mutation race protection', () => {
     ]);
     review.event = vi.fn(() => Promise.resolve());
     review.resetQueue = vi.fn(() => Promise.resolve());
+    review.save = vi.fn(() => Promise.resolve());
 
     const wrapper = mount(Workspace, {
+      attachTo: document.body,
       global: {
         plugins: [pinia],
         stubs: {
           AnnotationCanvas: {
             props: ['item', 'labels', 'editing', 'proposal'],
-            emits: ['loaded'],
+            emits: ['loaded', 'change', 'select'],
             watch: {
               item(val) {
                 if (val) Promise.resolve().then(() => this.$emit('loaded', 5));
@@ -103,7 +116,7 @@ describe('Workspace agent mutation race protection', () => {
           AgentPanel: {
             props: ['dirty', 'busy'],
             emits: ['accept', 'apply-plan'],
-            template: '<div class="stub-panel" :data-busy="String(busy)" :data-dirty="String(dirty)"><button class="trigger-accept" @click="$emit(\'accept\', { id: 9, image_id: \'img-1\', box_id: \'0\' })">accept</button><button class="trigger-plan" @click="$emit(\'apply-plan\', { id: 3, status: \'PENDING\' })">apply</button></div>',
+            template: '<div class="stub-panel agent-widget" :data-busy="String(busy)" :data-dirty="String(dirty)" @keydown.stop><textarea /><button class="trigger-accept" @click="$emit(\'accept\', { id: 9, image_id: \'img-1\', box_id: \'0\' })">accept</button><button class="trigger-plan" @click="$emit(\'apply-plan\', { id: 3, status: \'PENDING\' })">apply</button></div>',
           },
           'el-radio-group': { template: '<div><slot /></div>' },
           'el-radio-button': { template: '<button><slot /></button>' },
@@ -111,10 +124,11 @@ describe('Workspace agent mutation race protection', () => {
           'el-checkbox': { template: '<input type="checkbox" />' },
           'el-select': { template: '<select><slot /></select>' },
           'el-option': { template: '<option />' },
-          'el-slider': { template: '<div />' },
+          'el-dialog': { template: '<div />' },
         },
       },
     });
+    wrappers.push(wrapper);
     await flushPromises();
     return { wrapper, review, agent: useAgent() };
   }
@@ -154,8 +168,8 @@ describe('Workspace agent mutation race protection', () => {
     const { wrapper } = await mountWorkspace();
 
     await wrapper.find('.trigger-accept').trigger('click');
-    const editBtn = wrapper.findAll('button').find((b) => b.text().includes('E · Sửa'));
-    await editBtn.trigger('click');
+    wrapper.findComponent('.stub-canvas').vm.$emit('change', '0', [0.2, 0.2, 0.3, 0.3]);
+    await flushPromises();
     expect(wrapper.find('.stub-panel').attributes('data-dirty')).toBe('true');
 
     confirmDeferred.resolve('confirm');
@@ -173,9 +187,10 @@ describe('Workspace agent mutation race protection', () => {
     await flushPromises();
     expect(wrapper.find('.stub-panel').attributes('data-busy')).toBe('true');
 
-    const editBtn = wrapper.findAll('button').find((b) => b.text().includes('E · Sửa'));
-    await editBtn.trigger('click');
+    wrapper.findComponent('.stub-canvas').vm.$emit('change', '0', [0.2, 0.2, 0.3, 0.3]);
+    await flushPromises();
     expect(wrapper.find('.stub-canvas').attributes('data-editing')).toBe('false');
+    expect(wrapper.findComponent('.stub-canvas').props('labels')[0].coordinates).toEqual([0.1, 0.1, 0.2, 0.2]);
 
     review.session.id = 99;
     await agent.bind(99);
@@ -198,10 +213,53 @@ describe('Workspace agent mutation race protection', () => {
     await flushPromises();
     expect(wrapper.find('.stub-panel').attributes('data-busy')).toBe('true');
 
+    wrapper.findComponent('.stub-canvas').vm.$emit('change', '0', [0.2, 0.2, 0.3, 0.3]);
+    await flushPromises();
+    expect(wrapper.find('.stub-canvas').attributes('data-editing')).toBe('false');
+    expect(wrapper.findComponent('.stub-canvas').props('labels')[0].coordinates).toEqual([0.1, 0.1, 0.2, 0.2]);
+
     review.session.id = 77;
     await agent.bind(77);
     planDeferred.resolve({ status: 'ok' });
     await flushPromises();
     expect(review.resetQueue).not.toHaveBeenCalled();
+  });
+
+  it('reports dirty only after the canvas changes a box', async () => {
+    const { wrapper } = await mountWorkspace();
+    expect(wrapper.find('.stub-panel').attributes('data-dirty')).toBe('false');
+
+    wrapper.findComponent('.stub-canvas').vm.$emit('change', '0', [0.2, 0.2, 0.3, 0.3]);
+    await flushPromises();
+    expect(wrapper.find('.stub-panel').attributes('data-dirty')).toBe('true');
+  });
+
+  it('leaves chat shortcuts alone and saves with Ctrl+S outside the agent widget', async () => {
+    const { wrapper, review } = await mountWorkspace();
+    const canvas = wrapper.findComponent('.stub-canvas');
+    canvas.vm.$emit('select', '0');
+    canvas.vm.$emit('change', '0', [0.2, 0.2, 0.3, 0.3]);
+    await flushPromises();
+    const labels = JSON.stringify(canvas.props('labels'));
+    review.event.mockClear();
+
+    for (const shortcut of [{ key: 'Delete' }, { key: 'z', ctrlKey: true }, { key: 's', ctrlKey: true }]) {
+      const event = new KeyboardEvent('keydown', { ...shortcut, bubbles: true, cancelable: true });
+      wrapper.find('.agent-widget textarea').element.dispatchEvent(event);
+      await flushPromises();
+      expect(event.defaultPrevented).toBe(false);
+      expect(JSON.stringify(canvas.props('labels'))).toBe(labels);
+      expect(wrapper.find('.stub-panel').attributes('data-dirty')).toBe('true');
+    }
+    expect(review.event).not.toHaveBeenCalled();
+    expect(review.save).not.toHaveBeenCalled();
+    expect(api.delete).not.toHaveBeenCalled();
+
+    const save = new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true });
+    canvas.element.dispatchEvent(save);
+    await flushPromises();
+    expect(save.defaultPrevented).toBe(true);
+    expect(review.save).toHaveBeenCalledOnce();
+    expect(review.save).toHaveBeenCalledWith(expect.objectContaining({ image_id: 'img-1', review_status: 'edited' }));
   });
 });

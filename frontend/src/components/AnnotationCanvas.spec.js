@@ -39,6 +39,7 @@ describe('AnnotationCanvas proposal overlay', () => {
         tool: 'select',
         showClean: true,
         blind: false,
+        resolvedAi: new Set(),
         proposal: { box_id: 'agent-0', category: 'person', coordinates: [0.2, 0.2, 0.21, 0.22] },
       },
       global: {
@@ -63,7 +64,7 @@ describe('AnnotationCanvas proposal overlay', () => {
     expect(wrapper.text()).toContain('Đề xuất person');
     const [labelText, proposalText] = wrapper.findAllComponents('.stub-text').map((node) => node.props('config'));
     const scale = Math.min(800 / 1280, 500 / 720) * 0.94;
-    expect(labelText).toMatchObject({ x: 128, y: 72 - 15 / scale, text: 'traffic light' });
+    expect(labelText).toMatchObject({ id: 'caption-0', x: 128, y: 72 - 15 / scale, text: 'traffic light' });
     expect(labelText).not.toHaveProperty('width');
     expect(labelText).not.toHaveProperty('height');
     expect(proposalText).toMatchObject({ x: 256, y: 144 - 16 / scale, text: 'Đề xuất person' });

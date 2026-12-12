@@ -41,3 +41,12 @@ app:
     max-proposals: ${AGENT_MAX_PROPOSALS:5}
     max-traces: ${AGENT_MAX_TRACES:20}
     max-history: ${AGENT_MAX_HISTORY:50}
+logging:
+  level:
+    root: INFO
+    com.reviewer: DEBUG
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
