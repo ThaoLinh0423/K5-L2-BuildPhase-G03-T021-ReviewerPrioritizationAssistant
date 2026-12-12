@@ -108,6 +108,7 @@ backend/*.db-*
 backend/*.sqlite
 backend/*.sqlite-*
 backend/*.log
+backend/.local-demo/
 
 # ====================
 # TV4 - Frontend
@@ -122,3 +123,4 @@ frontend/.env.*.local
 # Dataset images
 # ====================
 data/images/
+graphify-out/

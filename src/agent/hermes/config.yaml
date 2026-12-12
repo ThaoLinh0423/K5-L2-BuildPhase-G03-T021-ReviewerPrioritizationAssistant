@@ -1,0 +1,22 @@
+gateway:
+  standalone: true
+platform_toolsets:
+  api_server:
+    - t021_quality
+  cli: []
+agent:
+  disabled_toolsets:
+    - terminal
+    - file
+    - web
+    - browser
+    - memory
+    - code_execution
+    - vision
+    - cronjob
+    - delegate
+plugins:
+  enabled:
+    - t021_quality
+memory:
+  enabled: false

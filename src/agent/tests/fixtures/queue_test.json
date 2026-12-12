@@ -1,0 +1,41 @@
+{
+  "schema_version": "2.1-real",
+  "dataset": "BDD100K",
+  "split": "test",
+  "coordinate_format": "xyxy_normalized",
+  "total_images": 2,
+  "images": [
+    {
+      "image_id": "aaaaaaaa-11111111",
+      "image_path": "images/aaaaaaaa-11111111.jpg",
+      "width": 1280,
+      "height": 720,
+      "original_order": 0,
+      "risk_score": 0.9,
+      "safety_score": 1.2,
+      "calibrated_probability": null,
+      "metadata": {"weather": "clear", "risk_rank": 1, "safety_rank": 2, "score_status": "test_fixture"},
+      "boxes": [
+        {"box_id": "0", "status": "MISSING", "error_probability": 0.8, "impact_weight": 3.0, "original": null, "predicted": {"category": "person", "coordinates": [0.1, 0.2, 0.3, 0.6], "confidence": 0.9}, "description": "test-only missing"},
+        {"box_id": "1", "status": "EXTRA", "error_probability": 0.6, "impact_weight": 1.0, "original": {"category": "car", "coordinates": [0.2, 0.2, 0.4, 0.5], "confidence": null}, "predicted": null, "description": "test-only extra"},
+        {"box_id": "2", "status": "CLASS", "error_probability": 0.7, "impact_weight": 1.0, "original": {"category": "car", "coordinates": [0.5, 0.5, 0.7, 0.8], "confidence": null}, "predicted": {"category": "truck", "coordinates": [0.5, 0.5, 0.7, 0.8], "confidence": 0.8}, "description": "test-only class"},
+        {"box_id": "3", "status": "LOOSE", "error_probability": 0.5, "impact_weight": 1.0, "original": {"category": "bus", "coordinates": [0.1, 0.1, 0.3, 0.4], "confidence": null}, "predicted": {"category": "bus", "coordinates": [0.12, 0.11, 0.32, 0.42], "confidence": 0.7}, "description": "test-only loose"},
+        {"box_id": "4", "status": "OK", "error_probability": 0.01, "impact_weight": 1.0, "original": {"category": "car", "coordinates": [0.6, 0.1, 0.8, 0.3], "confidence": null}, "predicted": {"category": "car", "coordinates": [0.6, 0.1, 0.8, 0.3], "confidence": 0.95}, "description": "test-only ok"}
+      ]
+    },
+    {
+      "image_id": "bbbbbbbb-22222222",
+      "image_path": "images/bbbbbbbb-22222222.jpg",
+      "width": 640,
+      "height": 480,
+      "original_order": 1,
+      "risk_score": 0.4,
+      "safety_score": 0.5,
+      "calibrated_probability": null,
+      "metadata": {"weather": "rain", "risk_rank": 2, "safety_rank": 1, "score_status": "test_fixture"},
+      "boxes": [
+        {"box_id": "0", "status": "OK", "error_probability": 0.02, "impact_weight": 1.0, "original": {"category": "bike", "coordinates": [0.2, 0.2, 0.4, 0.5], "confidence": null}, "predicted": {"category": "bike", "coordinates": [0.2, 0.2, 0.4, 0.5], "confidence": 0.9}, "description": "test-only ok"}
+      ]
+    }
+  ]
+}

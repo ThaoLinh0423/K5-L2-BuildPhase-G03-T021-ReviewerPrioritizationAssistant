@@ -7,6 +7,8 @@ import jakarta.persistence.*; import java.time.Instant; import com.reviewer.enum
  @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="task_id",insertable=false,updatable=false) private ReviewTask task;
  @Column(name="active_task_id",unique=true) public Long activeTaskId;
  @Column(columnDefinition="LONGTEXT") public String traceability; // null for legacy sessions
+ @Column(columnDefinition="LONGTEXT") public String agentPlan;
+ @Column(name="active_plan_id") public Long activePlanId;
  @Column(nullable=false,length=100) public String reviewerCode;
  @Column(nullable=false,length=100) public String datasetVersion;
  @Column(length=100) public String queueVersion;

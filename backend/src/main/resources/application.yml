@@ -3,8 +3,8 @@ server:
 spring:
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/reviewer_db?createDatabaseIfNotExist=true&connectionTimeZone=UTC}
-    username: root
-    password: "123456" # Điền mật khẩu MySQL tại đây
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:} # Điền mật khẩu MySQL tại đây
   jpa:
     open-in-view: false
     hibernate:
@@ -21,3 +21,23 @@ app:
   jwt-secret: ${JWT_SECRET:}
   data-dir: ${DATA_DIR:../data}
   frontend-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
+  agent:
+    enabled: ${AGENT_ENABLED:true}
+    mode: ${AGENT_MODE:fallback}
+    adapter-base-url: ${AGENT_ADAPTER_BASE_URL:http://127.0.0.1:8765}
+    adapter-key: ${AGENT_ADAPTER_KEY:}
+    internal-base-url: ${AGENT_INTERNAL_BASE_URL:http://127.0.0.1:8080}
+    internal-key: ${AGENT_INTERNAL_KEY:}
+    hermes-base-url: ${HERMES_BASE_URL:http://127.0.0.1:8642}
+    hermes-api-key: ${HERMES_API_KEY:}
+    hermes-model: ${HERMES_MODEL:gpt-6-sol}
+    hermes-toolset: ${HERMES_TOOLSET:t021-quality}
+    timeout-seconds: ${AGENT_TIMEOUT_SECONDS:20}
+    hermes-timeout-seconds: ${HERMES_TIMEOUT_SECONDS:180}
+    connect-timeout-seconds: ${AGENT_CONNECT_TIMEOUT_SECONDS:3}
+    max-concurrency: ${AGENT_MAX_CONCURRENCY:4}
+    capability-ttl-seconds: ${AGENT_CAPABILITY_TTL_SECONDS:240}
+    max-message-length: ${AGENT_MAX_MESSAGE_LENGTH:4000}
+    max-proposals: ${AGENT_MAX_PROPOSALS:5}
+    max-traces: ${AGENT_MAX_TRACES:20}
+    max-history: ${AGENT_MAX_HISTORY:50}
