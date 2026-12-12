@@ -172,6 +172,7 @@ public class TaskService {
         var last = sessions.findFirstByTaskIdOrderByIdDesc(t.id).orElse(null);
         long done = results.countByFinalTaskId(t.id);
         m.put("session_id", s != null ? s.id : last == null ? null : last.id);
+        m.put("session_blind", s != null ? Boolean.valueOf(s.blind) : last == null ? null : Boolean.valueOf(last.blind));
         m.put("status", s != null ? "active" : done == t.endIndex - t.startIndex + 1 ? "completed" : last == null ? "pending" : "partial");
         m.put("processed", done);
         return m;

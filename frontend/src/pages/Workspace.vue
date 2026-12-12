@@ -6,9 +6,12 @@ import { useReview } from '../store/review'
 import { useAuth } from '../store/auth'
 import { api, sessionPath, imageBlob, message } from '../services/api'
 import AnnotationCanvas from '../components/AnnotationCanvas.vue'
+import AgentPanel from '../components/AgentPanel.vue'
+import { useAgent } from '../store/agent'
 
 const auth = useAuth()
 const store = useReview()
+const agent = useAgent()
 const route = useRoute()
 const router = useRouter()
 const canvas = ref()
@@ -29,6 +32,7 @@ const ready = ref(false)
 const history = ref([])
 const lastSaved = ref(null)
 const item = ref(null)
+const agentProposal = ref(null)
 const detailLoading = ref(false)
 const classes = ['person', 'rider', 'bike', 'motor', 'train', 'car', 'truck', 'bus', 'traffic light', 'traffic sign', 'bicycle', 'motorcycle']
 const errorCodes = ['MISSING', 'EXTRA', 'CLASS', 'LOOSE']
@@ -206,6 +210,7 @@ function setErrors(id, codes) {
 }
 
 function reset(old) {
+  agentProposal.value = null
   labels.value = clone(old?.corrected_labels || item.value.original_labels || [])
   errors.value = clone(old?.confirmed_errors || [])
   resolvedAI.value = restoreAI(old)
@@ -241,6 +246,7 @@ async function go(position, force = false) {
     if (ticket !== requestId) return
     index.value = position
     item.value = null
+    agentProposal.value = null
     await nextTick()
     if (ticket !== requestId) return
     item.value = detail
@@ -334,6 +340,7 @@ function deleteSelected() {
 }
 
 function key(e) {
+  if (e.target?.closest?.('.agent-widget')) return
   const k = e.key.toLowerCase()
   const modalOpen = drawDialog.value || completing.value
   const modified = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey
@@ -372,6 +379,116 @@ function key(e) {
   }
 }
 
+async function agentApprove(proposal) {
+  const activeSessionId = store.session?.id, activeImageId = item.value?.image_id, navTicket = requestId
+  if (!activeSessionId || busy.value || detailLoading.value || agent.mutating || history.value.length) {
+    ElMessage.warning('Lưu hoặc bỏ thay đổi chỉnh sửa trước khi chấp nhận đề xuất.')
+    return
+  }
+  try {
+    await ElMessageBox.confirm('Chấp nhận đề xuất này? Kết quả sẽ được lưu như chỉnh sửa của bạn.', 'Xác nhận đề xuất')
+    if (busy.value || detailLoading.value || agent.mutating || history.value.length ||
+        store.session?.id !== activeSessionId || requestId !== navTicket) {
+      ElMessage.warning('Trạng thái ảnh hoặc phiên đã thay đổi; đã hủy áp dụng đề xuất.')
+      return
+    }
+    busy.value = true
+    const data = await agent.accept(proposal.id, activeSessionId)
+    if (!data || data.stale || store.session?.id !== activeSessionId) return
+    const result = data.result || {}
+    if (proposal.image_id === activeImageId && proposal.image_id === item.value?.image_id &&
+        requestId === navTicket && history.value.length === 0) {
+      labels.value = clone(result.corrected_labels || labels.value)
+      errors.value = clone(result.confirmed_errors || errors.value)
+      history.value = []
+      agentProposal.value = null
+    }
+    store.results = store.results.filter(r => r.image_id !== proposal.image_id)
+    store.results.push({ image_id: proposal.image_id, review_status: result.review_status || 'edited' })
+    lastSaved.value = proposal.image_id
+    ElMessage.success('Đã lưu đề xuất đã chấp nhận.')
+  } catch (error) {
+    if (error !== 'cancel' && error !== 'close') notify(error)
+  } finally {
+    busy.value = false
+  }
+}
+
+async function agentReject(proposal) {
+  const activeSessionId = store.session?.id
+  if (!activeSessionId || busy.value || detailLoading.value || agent.mutating) return
+  busy.value = true
+  try {
+    const data = await agent.reject(proposal.id, activeSessionId)
+    if (!data || data.stale || store.session?.id !== activeSessionId) return
+    ElMessage.success('Đã từ chối đề xuất.')
+  } catch (error) {
+    notify(error)
+  } finally {
+    busy.value = false
+  }
+}
+
+function agentPreview(proposal) {
+  if (proposal.image_id !== item.value?.image_id) {
+    ElMessage.warning('Đề xuất thuộc ảnh khác. Hãy mở đúng ảnh trước khi xem.')
+    return
+  }
+  const proposed = proposal.proposed_labels?.[0]
+  if (proposed) agentProposal.value = clone(proposed)
+  else {
+    const current = labels.value.find(box => box.box_id === proposal.box_id)
+    agentProposal.value = current ? { ...clone(current), category: 'REMOVE' } : null
+  }
+}
+
+async function agentApplyPlan(plan) {
+  const activeSessionId = store.session?.id, navTicket = requestId
+  if (!activeSessionId || busy.value || detailLoading.value || agent.mutating || history.value.length) {
+    ElMessage.warning('Lưu hoặc bỏ thay đổi trước khi áp dụng kế hoạch.')
+    return
+  }
+  try {
+    await ElMessageBox.confirm('Áp dụng thứ tự kế hoạch cho phiên này? Hàng đợi mặc định không đổi.', 'Xác nhận kế hoạch')
+    if (busy.value || detailLoading.value || agent.mutating || history.value.length ||
+        store.session?.id !== activeSessionId || requestId !== navTicket) {
+      ElMessage.warning('Trạng thái chỉnh sửa hoặc phiên đã thay đổi; đã hủy áp dụng kế hoạch.')
+      return
+    }
+    busy.value = true
+    const data = await agent.applyPlan(plan.id, activeSessionId)
+    if (!data || data.stale || store.session?.id !== activeSessionId) return
+    await store.resetQueue()
+    if (store.session?.id !== activeSessionId) return
+    await go(0, true)
+    ElMessage.success('Đã áp dụng kế hoạch cho phiên này.')
+  } catch (error) {
+    if (error !== 'cancel' && error !== 'close') notify(error)
+  } finally {
+    busy.value = false
+  }
+}
+
+async function agentCancelPlan(plan) {
+  const activeSessionId = store.session?.id
+  if (!activeSessionId || busy.value || detailLoading.value || agent.mutating) return
+  const wasApplied = plan.status === 'APPLIED'
+  busy.value = true
+  try {
+    const data = await agent.cancelPlan(plan.id, activeSessionId)
+    if (!data || data.stale || store.session?.id !== activeSessionId) return
+    if (wasApplied) {
+      await store.resetQueue()
+      if (store.session?.id === activeSessionId) await go(0, true)
+    }
+    ElMessage.success('Đã hủy kế hoạch.')
+  } catch (error) {
+    notify(error)
+  } finally {
+    busy.value = false
+  }
+}
+
 onMounted(async () => {
   window.addEventListener('keydown', key, true)
   try {
@@ -381,6 +498,7 @@ onMounted(async () => {
     }
     store.$reset()
     await store.load(route.params.id)
+    agent.bind(store.session.id, { blind: store.session.blind })
     if (!store.session.task_id || store.session.status !== 'active') {
       router.replace('/summary/' + store.session.id)
       return
@@ -437,7 +555,7 @@ onBeforeUnmount(() => {
           </button>
         </div>
         <AnnotationCanvas ref="canvas" :item="item" :session-id="store.session.id" :labels="labels" :resolved-ai="resolvedAI"
-          :selected="selected" :editing="canEdit" :tool="tool" :show-clean="showClean" :blind="store.session.blind"
+          :selected="selected" :proposal="agentProposal" :editing="canEdit" :tool="tool" :show-clean="showClean" :blind="store.session.blind"
           @select="id => select(id, true)" @change="change" @add="add" @loaded="loaded"/>
       </div>
     </section>
@@ -475,6 +593,9 @@ onBeforeUnmount(() => {
       </div>
     </aside>
   </div>
+  <AgentPanel :session-id="store.session.id" :image-id="item?.image_id" :box-id="selected" :blind="store.session.blind"
+    :dirty="history.length > 0" :busy="busy || detailLoading || agent.mutating"
+    @accept="agentApprove" @reject="agentReject" @preview="agentPreview" @apply-plan="agentApplyPlan" @cancel-plan="agentCancelPlan"/>
   <el-dialog v-model="drawDialog" title="Chọn nhãn để vẽ box" width="min(360px, 95vw)">
     <el-select v-model="drawClass" aria-label="Nhãn cho box mới">
       <el-option v-for="category in classes" :key="category" :label="category" :value="category"/>
@@ -489,6 +610,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.inspectscroll { padding-bottom: 124px; }
 .workgrid.queue-collapsed { grid-template-columns: 40px minmax(0, 1fr) 290px; }
 .queue-toggle { width: 100%; min-height: 42px; align-items: center; gap: 6px; cursor: pointer; }
 .queue-collapsed .queue-toggle { justify-content: center; padding-inline: 0; }
