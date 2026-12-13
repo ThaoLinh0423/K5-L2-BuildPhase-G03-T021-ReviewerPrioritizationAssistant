@@ -80,7 +80,7 @@ def _start_snapshot_server(allowed_ids: list[str]):
 
 @pytest.mark.asyncio
 async def test_mcp_discovery_and_scoped_execution():
-    allowed = ["06e4a00e-9ed56776"]
+    allowed = ["596f3a17-49eb8bab"]
     server, state = _start_snapshot_server(allowed)
     try:
         env = {
@@ -112,12 +112,12 @@ async def test_mcp_discovery_and_scoped_execution():
                 assert budget_payload["time_source"] == "median_reviewed_duration"
                 assert budget_payload["selected_image_ids"] == allowed
 
-                bad = await session.call_tool("explain_risk", {"context_token": "../bad", "image_id": "06e4a00e-9ed56776"})
+                bad = await session.call_tool("explain_risk", {"context_token": "../bad", "image_id": "596f3a17-49eb8bab"})
                 bad_payload = json.loads(bad.content[0].text)
                 assert bad_payload["status"] == "rejected"
                 assert bad_payload["code"] == "invalid_capability_token"
 
-                expired = await session.call_tool("explain_risk", {"context_token": EXPIRED_TOKEN, "image_id": "06e4a00e-9ed56776"})
+                expired = await session.call_tool("explain_risk", {"context_token": EXPIRED_TOKEN, "image_id": "596f3a17-49eb8bab"})
                 expired_payload = json.loads(expired.content[0].text)
                 assert expired_payload["status"] == "rejected"
                 assert expired_payload["code"] == "capability_invalid_or_expired"

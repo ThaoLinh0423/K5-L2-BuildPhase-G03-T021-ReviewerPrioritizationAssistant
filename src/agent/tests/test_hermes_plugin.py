@@ -99,7 +99,7 @@ def _start_mock_java(allowed_ids: list[str]):
 
 def test_plugin_registers_exact_five_tools_and_dispatches_real_mcp_stdio(monkeypatch):
     plugin = _load_plugin()
-    allowed = ["06e4a00e-9ed56776"]
+    allowed = ["596f3a17-49eb8bab"]
     server, state = _start_mock_java(allowed)
     bridge = None
     try:
@@ -123,12 +123,12 @@ def test_plugin_registers_exact_five_tools_and_dispatches_real_mcp_stdio(monkeyp
         assert audit["scope"] == "session"
         assert audit["total_images"] == 1
 
-        explain_raw = ctx.registered["explain_risk"]["handler"]({"context_token": VALID_TOKEN, "image_id": "06e4a00e-9ed56776"})
+        explain_raw = ctx.registered["explain_risk"]["handler"]({"context_token": VALID_TOKEN, "image_id": "596f3a17-49eb8bab"})
         explain = json.loads(explain_raw)
         assert explain["status"] == "ok"
-        assert explain["image_id"] == "06e4a00e-9ed56776"
+        assert explain["image_id"] == "596f3a17-49eb8bab"
 
-        expired_raw = ctx.registered["explain_risk"]["handler"]({"context_token": EXPIRED_TOKEN, "image_id": "06e4a00e-9ed56776"})
+        expired_raw = ctx.registered["explain_risk"]["handler"]({"context_token": EXPIRED_TOKEN, "image_id": "596f3a17-49eb8bab"})
         expired = json.loads(expired_raw)
         assert expired["status"] == "rejected"
         assert expired["code"] == "capability_invalid_or_expired"

@@ -172,12 +172,12 @@ def test_real_queue_audit_and_budget_regressions():
     first_id = sorted(queue.images, key=lambda img: (-img.risk_score, img.original_order, img.image_id))[0].image_id
     audit = tools.audit_dataset(reviewed=False, reviewed_image_ids=[first_id], limit=5)
     assert audit["status"] == "ok"
-    assert audit["inspected_images"] == 1437
+    assert audit["inspected_images"] == 6654
     assert audit["images_with_matches"] > 0
     assert all(row["image_id"] != first_id for row in audit["top_images"])
     budget = tools.optimize_budget(percent=20)
-    assert budget["selected_count"] == 288
-    assert len(budget["selected_image_ids"]) == 288
+    assert budget["selected_count"] == 1331
+    assert len(budget["selected_image_ids"]) == 1331
     assert budget["truncated"] is False
     person_missing = tools.optimize_budget(
         budget_minutes=30,

@@ -108,14 +108,14 @@ def run() -> dict[str, Any]:
             "real_queue_smoke",
             "ok",
             lambda: {"status": "ok", "images": len(queue.images), "boxes": sum(len(item.boxes) for item in queue.images)},
-            assertion=lambda r: r["images"] == 1438 and r["boxes"] == 36402,
+            assertion=lambda r: r["images"] == 6655 and r["boxes"] == 172971,
         ),
         evaluate_case(
             "real_audit_all",
             "real_queue_smoke",
             "ok",
             lambda: tools.audit_dataset(limit=5),
-            assertion=lambda r: r["total_images"] == 1438 and r["candidate_box_count"] == 36402 and r["original_annotation_count"] < r["candidate_box_count"] and r["review_status_available"] is False and r["provenance"]["human_audit_ground_truth"] is False,
+            assertion=lambda r: r["total_images"] == 6655 and r["candidate_box_count"] == 172971 and r["original_annotation_count"] < r["candidate_box_count"] and r["review_status_available"] is False and r["provenance"]["human_audit_ground_truth"] is False,
         ),
         evaluate_case(
             "real_audit_person_missing",
@@ -129,7 +129,7 @@ def run() -> dict[str, Any]:
             "real_queue_smoke",
             "ok",
             lambda: tools.audit_dataset(reviewed=False, reviewed_image_ids=[first.image_id], limit=5),
-            assertion=lambda r: r["inspected_images"] == 1437 and r["images_with_matches"] > 0 and all(row["image_id"] != first.image_id for row in r["top_images"]),
+            assertion=lambda r: r["inspected_images"] == 6654 and r["images_with_matches"] > 0 and all(row["image_id"] != first.image_id for row in r["top_images"]),
         ),
         evaluate_case(
             "real_audit_unknown_review_status",
@@ -165,7 +165,7 @@ def run() -> dict[str, Any]:
             "real_queue_smoke",
             "ok",
             lambda: tools.optimize_budget(percent=20),
-            assertion=lambda r: r["selected_count"] == 288 and len(r["selected_image_ids"]) == 288 and r["truncated"] is False and r["time_source"] == "unavailable" and r["time_seconds"] is None,
+            assertion=lambda r: r["selected_count"] == 1331 and len(r["selected_image_ids"]) == 1331 and r["truncated"] is False and r["time_source"] == "unavailable" and r["time_seconds"] is None,
         ),
         evaluate_case(
             "real_budget_minutes_missing_assumption",
