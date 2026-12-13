@@ -3,6 +3,9 @@ package com.reviewer.agent;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface AgentProposalRepository extends JpaRepository<AgentProposal, Long> {
  Optional<AgentProposal> findByIdAndUserId(Long id, Long userId);
@@ -14,4 +17,7 @@ public interface AgentProposalRepository extends JpaRepository<AgentProposal, Lo
   String status
  );
  List<AgentProposal> findTop20BySessionIdAndUserIdOrderByIdDesc(Long sessionId, Long userId);
+ @Modifying(flushAutomatically = true, clearAutomatically = true)
+ @Query("delete from AgentProposal r where r.sessionId in (select s.id from ReviewSession s where s.taskId=:taskId)")
+ void deleteByTaskId(@Param("taskId") Long taskId);
 }

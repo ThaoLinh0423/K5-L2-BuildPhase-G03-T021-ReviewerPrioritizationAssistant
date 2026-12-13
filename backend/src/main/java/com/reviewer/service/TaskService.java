@@ -2,6 +2,7 @@ package com.reviewer.service;
 
 import com.reviewer.entity.*;
 import com.reviewer.repository.*;
+import com.reviewer.agent.*;
 import com.reviewer.enums.*;
 import com.fasterxml.jackson.databind.*;
 import org.springframework.stereotype.Service;
@@ -19,16 +20,26 @@ public class TaskService {
     private final ReviewTaskImageRepository images;
     private final ReviewSessionRepository sessions;
     private final ReviewResultRepository results;
+    private final ReviewLogRepository logs;
+    private final AgentAuditRepository audits;
+    private final AgentFeedbackRepository feedback;
+    private final AgentPlanRepository plans;
+    private final AgentProposalRepository proposals;
     private final UserRepository users;
     private final AuthService auth;
     private final QueueService queue;
     private final ObjectMapper mapper;
 
-    public TaskService(ReviewTaskRepository tasks, ReviewTaskImageRepository images, ReviewSessionRepository sessions, ReviewResultRepository results, UserRepository users, AuthService auth, QueueService queue, ObjectMapper mapper) {
+    public TaskService(ReviewTaskRepository tasks, ReviewTaskImageRepository images, ReviewSessionRepository sessions, ReviewResultRepository results, ReviewLogRepository logs, AgentAuditRepository audits, AgentFeedbackRepository feedback, AgentPlanRepository plans, AgentProposalRepository proposals, UserRepository users, AuthService auth, QueueService queue, ObjectMapper mapper) {
         this.tasks = tasks;
         this.images = images;
         this.sessions = sessions;
         this.results = results;
+        this.logs = logs;
+        this.audits = audits;
+        this.feedback = feedback;
+        this.plans = plans;
+        this.proposals = proposals;
         this.users = users;
         this.auth = auth;
         this.queue = queue;
@@ -37,6 +48,26 @@ public class TaskService {
 
     public void admin() {
         if (!"ADMIN".equals(auth.current().role)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Admin only");
+    }
+
+    @Transactional
+    public void delete(Long id, String confirmName) {
+        admin();
+        var task = tasks.lock(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Task not found"));
+        var taskSessions = sessions.lockByTaskId(id);
+        if (queue.version().equals(task.queueVersion) && !taskSessions.isEmpty()
+                && (confirmName == null || !task.name.equals(confirmName.trim())))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Nhiệm vụ đã có phiên kiểm duyệt. Vui lòng tải lại trang và nhập đúng tên nhiệm vụ để xóa.");
+        audits.deleteByTaskId(id);
+        feedback.deleteByTaskId(id);
+        plans.deleteByTaskId(id);
+        proposals.deleteByTaskId(id);
+        logs.deleteByTaskId(id);
+        results.deleteByTaskId(id);
+        sessions.deleteByTaskId(id);
+        images.deleteByTaskId(id);
+        tasks.deleteTaskById(id);
     }
 
     public record Create(String name, Long assignedTo, Integer startIndex, Integer endIndex, String datasetVersion,
