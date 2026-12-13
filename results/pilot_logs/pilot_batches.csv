@@ -1,0 +1,61 @@
+batch,image_id,image_path,priority_order,sequential_order,global_risk_rank,risk_score,has_injected_error,num_injected_errors,timeofday,weather
+A,2d0bc026-0515f960,2d0bc026-0515f960.jpg,1,8,311,0.129575,1,2,night,clear
+A,15204b23-f88a70b4,15204b23-f88a70b4.jpg,2,3,323,0.128411,1,1,daytime,clear
+A,b112e05e-7458effb,b112e05e-7458effb.jpg,3,27,408,0.118724,1,1,night,clear
+A,28ad955f-39c38977,28ad955f-39c38977.jpg,4,7,728,0.095418,1,4,daytime,clear
+A,9adb9c78-f8c5d035,9adb9c78-f8c5d035.jpg,5,23,785,0.092708,0,0,daytime,undefined
+A,14b824f6-0a4e0592,14b824f6-0a4e0592.jpg,6,2,941,0.08617,1,3,night,clear
+A,bb9071ac-4a15cb23,bb9071ac-4a15cb23.jpg,7,29,1133,0.079254,0,0,daytime,snowy
+A,6bdcd794-54a38069,6bdcd794-54a38069.jpg,8,16,1776,0.059933,0,0,daytime,partly cloudy
+A,5bad77f9-bb5371e1,5bad77f9-bb5371e1.jpg,9,14,1877,0.057196,0,0,daytime,clear
+A,c8a7a62d-4f48082b,c8a7a62d-4f48082b.jpg,10,30,1986,0.05463,0,0,daytime,undefined
+A,1854cb9e-f78a94e5,1854cb9e-f78a94e5.jpg,11,4,2003,0.054218,0,0,daytime,snowy
+A,6c3e0ed8-cefd1928,6c3e0ed8-cefd1928.jpg,12,18,2479,0.044735,1,1,daytime,overcast
+A,1d358439-fa3bbe9e,1d358439-fa3bbe9e.jpg,13,6,2502,0.044272,0,0,daytime,clear
+A,a118fb8c-5779d180,a118fb8c-5779d180.jpg,14,25,2532,0.043921,0,0,daytime,snowy
+A,966dc7f9-9017c5ee,966dc7f9-9017c5ee.jpg,15,21,2540,0.043698,0,0,dawn/dusk,partly cloudy
+A,563529d6-a1a106b7,563529d6-a1a106b7.jpg,16,13,2676,0.041431,0,0,daytime,undefined
+A,5ed5b8fa-e3835a23,5ed5b8fa-e3835a23.jpg,17,15,3035,0.035972,0,0,daytime,overcast
+A,acfa843b-44bbe31a,acfa843b-44bbe31a.jpg,18,26,3255,0.033001,0,0,dawn/dusk,partly cloudy
+A,b7d7713a-a58eef67,b7d7713a-a58eef67.jpg,19,28,3598,0.029107,1,1,daytime,undefined
+A,022ff54c-3cb58ec1,022ff54c-3cb58ec1.jpg,20,1,3899,0.025864,0,0,night,snowy
+A,97ad5182-9371c0f2,97ad5182-9371c0f2.jpg,21,22,4327,0.021683,1,2,daytime,partly cloudy
+A,2f490207-a500722e,2f490207-a500722e.jpg,22,9,4393,0.02119,0,0,daytime,clear
+A,4e308af8-b20f484a,4e308af8-b20f484a.jpg,23,12,4762,0.018194,0,0,daytime,overcast
+A,40ee0792-d444ff63,40ee0792-d444ff63.jpg,24,10,5029,0.016476,0,0,daytime,overcast
+A,1939078d-3b44186a,1939078d-3b44186a.jpg,25,5,5078,0.016169,0,0,night,clear
+A,6e25e011-d9669bd6,6e25e011-d9669bd6.jpg,26,20,5083,0.016153,0,0,night,rainy
+A,6c03a466-8ed9cb6f,6c03a466-8ed9cb6f.jpg,27,17,5850,0.011005,1,1,daytime,overcast
+A,6d6b45d5-0b073e01,6d6b45d5-0b073e01.jpg,28,19,5907,0.010587,0,0,night,clear
+A,43367b7e-54b81aeb,43367b7e-54b81aeb.jpg,29,11,5926,0.010502,0,0,daytime,clear
+A,a0c205f3-f731b681,a0c205f3-f731b681.jpg,30,24,6484,0.005528,0,0,daytime,partly cloudy
+B,1127aff5-188de959,1127aff5-188de959.jpg,1,5,256,0.137869,0,0,daytime,snowy
+B,13163948-7d0574d6,13163948-7d0574d6.jpg,2,7,587,0.103573,0,0,daytime,rainy
+B,2e8c8d05-c73ab153,2e8c8d05-c73ab153.jpg,3,9,619,0.101881,1,4,daytime,clear
+B,0f5580fb-997a63a5,0f5580fb-997a63a5.jpg,4,4,688,0.097489,0,0,daytime,snowy
+B,30e13e0e-7807fb30,30e13e0e-7807fb30.jpg,5,11,802,0.091999,1,5,night,clear
+B,03534ec1-78720606,03534ec1-78720606.jpg,6,1,809,0.091707,1,2,daytime,undefined
+B,12d9ddbb-64d60d0c,12d9ddbb-64d60d0c.jpg,7,6,885,0.088206,0,0,night,clear
+B,b1e1a7b8-a7426a97,b1e1a7b8-a7426a97.jpg,8,25,1142,0.07898,0,0,daytime,rainy
+B,bc692855-df958197,bc692855-df958197.jpg,9,28,1235,0.075695,1,2,night,clear
+B,596f3a17-505dbe6a,596f3a17-505dbe6a.jpg,10,15,1458,0.068108,1,2,night,clear
+B,b9470f2d-aa9b22f2,b9470f2d-aa9b22f2.jpg,11,27,1637,0.063704,0,0,daytime,clear
+B,4e41ad31-434f7287,4e41ad31-434f7287.jpg,12,13,1816,0.058693,0,0,daytime,undefined
+B,309abb94-011f7155,309abb94-011f7155.jpg,13,10,1971,0.054947,0,0,daytime,undefined
+B,65ed9ba6-9d1ca2e1,65ed9ba6-9d1ca2e1.jpg,14,17,2058,0.053149,1,1,night,clear
+B,2bf39287-f5bf3abc,2bf39287-f5bf3abc.jpg,15,8,2342,0.047208,0,0,daytime,undefined
+B,06ce2498-6092fb43,06ce2498-6092fb43.jpg,16,2,2441,0.045338,0,0,daytime,overcast
+B,3cf2e47b-27e9e3f5,3cf2e47b-27e9e3f5.jpg,17,12,2573,0.043126,1,1,dawn/dusk,clear
+B,6cad5c53-04a0d5e1,6cad5c53-04a0d5e1.jpg,18,19,3051,0.035746,0,0,daytime,clear
+B,0d70100d-eb9d8288,0d70100d-eb9d8288.jpg,19,3,4095,0.023901,1,1,night,clear
+B,60e6a464-1e8789a0,60e6a464-1e8789a0.jpg,20,16,4188,0.022767,0,0,daytime,snowy
+B,6ebba80d-6fd63b84,6ebba80d-6fd63b84.jpg,21,20,4222,0.022522,1,1,daytime,clear
+B,80eefbe3-ff7f3c17,80eefbe3-ff7f3c17.jpg,22,23,4428,0.020781,0,0,daytime,partly cloudy
+B,b3cc736f-03134262,b3cc736f-03134262.jpg,23,26,4707,0.018697,0,0,night,clear
+B,50afc30f-2655d764,50afc30f-2655d764.jpg,24,14,4966,0.016844,0,0,daytime,overcast
+B,c5c86b04-083cb3fd,c5c86b04-083cb3fd.jpg,25,30,5150,0.015738,0,0,dawn/dusk,clear
+B,690011c7-478b56fb,690011c7-478b56fb.jpg,26,18,5683,0.012057,0,0,daytime,clear
+B,7565a05c-c6b3a34a,7565a05c-c6b3a34a.jpg,27,22,5890,0.010696,0,0,dawn/dusk,clear
+B,73a09bc4-90b7ee9a,73a09bc4-90b7ee9a.jpg,28,21,6108,0.009239,0,0,daytime,clear
+B,871817dc-94960131,871817dc-94960131.jpg,29,24,6198,0.008402,0,0,daytime,clear
+B,c40a2c98-3709f786,c40a2c98-3709f786.jpg,30,29,6352,0.007017,0,0,night,clear
