@@ -12,4 +12,5 @@ import jakarta.persistence.*; import java.time.Instant; import com.reviewer.enum
  @Column(columnDefinition="LONGTEXT") public String originalLabels;
  @Column(columnDefinition="LONGTEXT") public String correctedLabels;
  @Column(columnDefinition="LONGTEXT") public String confirmedErrors;
+ @Column(columnDefinition="LONGTEXT") public String suggestionDecisions;
 }

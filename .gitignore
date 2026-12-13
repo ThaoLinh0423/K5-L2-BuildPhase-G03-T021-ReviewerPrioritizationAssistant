@@ -117,6 +117,7 @@ frontend/dist/
 frontend/.vite/
 frontend/.env.local
 frontend/.env.*.local
+frontend/public/vendor/opencv.js
 
 # ====================
 # Dataset images
