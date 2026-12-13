@@ -385,7 +385,25 @@ Nhóm gồm 5 thành viên:
   python src/matching/match.py
   python src/matching/analyze_val_thresholds.py
   ```
-- **TV4 (Chạy Web App FastAPI + React — xem chi tiết tại [app/README.md](app/README.md)):**
+- **TV4 (Chạy Web App chính Java Spring Boot + Vue 3 + Trợ lý chất lượng T021 — xem chi tiết tại [docs/agent/SETUP.md](docs/agent/SETUP.md)):**
+  ```bash
+  # Terminal 1 — Python Quality Agent HTTP Adapter (loopback 127.0.0.1:8765)
+  export PYTHONPATH=src
+  export T021_ADAPTER_KEY=dev-adapter-key
+  export T021_INTERNAL_URL=http://127.0.0.1:8080
+  export T021_INTERNAL_KEY=dev-internal-key
+  python -m agent.adapter
+
+  # Terminal 2 — Java Backend (http://127.0.0.1:8080)
+  cd backend
+  mvn spring-boot:run
+
+  # Terminal 3 — Vue Frontend (http://localhost:5173)
+  cd frontend
+  npm ci
+  npm run dev
+  ```
+- **TV4 (Chạy Web App FastAPI + React độc lập — xem chi tiết tại [app/README.md](app/README.md)):**
   ```bash
   # Terminal 1 — Backend (http://127.0.0.1:8000)
   cd app/backend

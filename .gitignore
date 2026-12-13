@@ -122,3 +122,4 @@ frontend/.env.*.local
 # Dataset images
 # ====================
 data/images/
+graphify-out/

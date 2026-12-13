@@ -1,0 +1,8 @@
+name: t021_quality
+version: 1.0.0
+description: Scoped T021 reviewer prioritization quality facade over MCP
+toolsets:
+  - t021_quality
+platforms:
+  - api_server
+entry: __init__.py

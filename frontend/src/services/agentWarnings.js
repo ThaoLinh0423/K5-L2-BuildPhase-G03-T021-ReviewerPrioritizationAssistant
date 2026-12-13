@@ -1,0 +1,35 @@
+const warningTranslations = new Map([
+  ['No candidate boxes exist for this frame in the queue artifact.', 'Dữ liệu hàng đợi không có hộp ứng viên cho ảnh này.'],
+  ['IoU is computed from existing normalized coordinates, not audited ground truth.', 'Độ chồng khớp giữa các hộp được tính từ tọa độ đã chuẩn hóa có sẵn, không phải từ dữ liệu chuẩn đã được người kiểm duyệt xác nhận.'],
+  ['error_probability is a model score, not a calibrated image-level probability.', 'Điểm nghi lỗi do mô hình tính, không phải xác suất lỗi của cả ảnh đã được hiệu chỉnh.'],
+  ['No SHAP or causal attribution is present in the queue.', 'Dữ liệu hàng đợi không có phân tích đóng góp của từng yếu tố hay giải thích quan hệ nhân quả.'],
+  ['Review status is unavailable; unreviewed or reviewed progress is not fabricated.', 'Chưa có trạng thái duyệt đáng tin cậy nên chưa thể báo tiến độ đã duyệt hay chưa duyệt.'],
+  ['Candidate box counts include model-only MISSING proposals and differ from original annotation counts.', 'Số hộp ứng viên có cả hộp MISSING do mô hình đề xuất, nên khác số hộp trong nhãn gốc.'],
+  ['Suspected errors come from the precomputed queue artifact, not human-audited ground truth.', 'Các lỗi nghi vấn lấy từ dữ liệu hàng đợi tính sẵn, chưa phải lỗi được người kiểm duyệt xác nhận.'],
+  ['Reviewed progress is reported only when trusted session review status is available.', 'Tiến độ chỉ được báo khi có trạng thái duyệt đáng tin cậy của phiên.'],
+  ['Cannot exclude reviewed images when trusted review status is unavailable.', 'Chưa thể bỏ qua ảnh đã duyệt khi chưa có trạng thái duyệt đáng tin cậy.'],
+  ['Minute-based planning requires positive observed review durations or reviewer-supplied seconds_per_image.', 'Để lập kế hoạch theo phút, cần thời lượng duyệt thực tế lớn hơn 0 hoặc số giây mỗi ảnh do bạn nhập.'],
+  ['No default review time is invented.', 'Không tự đặt thời gian duyệt mặc định khi chưa có dữ liệu.'],
+  ['No default review time is assumed; only positive observed durations or reviewer-supplied seconds_per_image are used.', 'Không tự đặt thời gian duyệt mặc định; chỉ dùng thời lượng thực tế lớn hơn 0 hoặc số giây mỗi ảnh do bạn nhập.'],
+  ['Error estimates are unavailable without calibrated image probabilities.', 'Chưa thể ước lượng số lỗi khi thiếu xác suất lỗi của ảnh đã được hiệu chỉnh.'],
+  ['The selected list is a ranking preview, not a guarantee of error capture.', 'Danh sách này chỉ xem trước thứ tự ưu tiên, không bảo đảm tìm được lỗi.'],
+  ['No suspected error is flagged for this box in the queue artifact.', 'Dữ liệu hàng đợi không đánh dấu lỗi nghi vấn cho hộp này.'],
+  ['The proposed box already exists in the current annotation snapshot.', 'Hộp được đề xuất đã có trong bản nhãn hiện tại.'],
+  ['The target box no longer exists in the current annotation snapshot.', 'Hộp cần chỉnh sửa không còn trong bản nhãn hiện tại.'],
+  ['Required original or predicted box evidence is missing.', 'Thiếu dữ liệu hộp gốc hoặc hộp dự đoán cần thiết để lập đề xuất.'],
+  ['This proposal is advisory and requires explicit reviewer acceptance.', 'Đây là đề xuất tham khảo, chỉ áp dụng khi bạn chấp nhận rõ ràng.'],
+  ['The proposal is derived from model evidence and current saved annotations, not audited truth.', 'Đề xuất dựa trên tín hiệu mô hình và nhãn đang lưu, chưa phải kết quả được người kiểm duyệt xác nhận.'],
+  ['Session review records are unavailable; progress is not fabricated.', 'Chưa có bản ghi duyệt của phiên nên chưa thể báo tiến độ.'],
+  ['Recall and lift are unavailable without human-audited ground truth.', 'Chưa thể tính tỷ lệ tìm đủ lỗi hay mức cải thiện so với cách chọn ảnh đối chiếu khi thiếu dữ liệu chuẩn được người kiểm duyệt xác nhận.'],
+  ['Ranking metrics must not be inferred from injected-test labels.', 'Không suy ra chất lượng xếp hạng từ các nhãn lỗi được cài vào để kiểm thử.'],
+  ['Zero review durations are excluded from observed median duration.', 'Các lượt duyệt có thời lượng bằng 0 không được dùng để tính thời gian duyệt trung vị.'],
+  ['Structured proposals are accepted only from authenticated MCP tool callbacks.', 'Chỉ tiếp nhận đề xuất có cấu trúc từ kết quả công cụ đã được xác thực.'],
+  ['No verified MCP tool callback was recorded; ungrounded provider answers are blocked.', 'Chưa ghi nhận kết quả công cụ đã xác thực nên câu trả lời thiếu căn cứ đã bị chặn.'],
+  ['Grounded only in authenticated T021 MCP tool callbacks; reviewer confirmation is required for any write.', 'Căn cứ chỉ lấy từ kết quả công cụ T021 đã xác thực; mọi thay đổi đều cần bạn xác nhận.'],
+  ['Plan preview only; apply only after explicit confirmation.', 'Đây chỉ là bản xem trước kế hoạch, chỉ áp dụng sau khi bạn xác nhận rõ ràng.'],
+  ['The queue order changes only for this session.', 'Thứ tự hàng đợi chỉ thay đổi trong phiên này.'],
+]);
+
+export function translateAgentWarning(warning) {
+  return warningTranslations.get(warning) ?? warning;
+}
