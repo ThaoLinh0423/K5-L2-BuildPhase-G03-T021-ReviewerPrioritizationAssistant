@@ -175,6 +175,22 @@ class AgentControllerSecurityTest {
  }
 
  @Test
+ void evaluationEndpointsNeedAuthenticationAndAllowBothRoles() throws Exception {
+  mvc.perform(post("/api/v1/agent/evaluation/chat").contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"audit\"}")).andExpect(status().isUnauthorized());
+  mvc.perform(get("/api/v1/agent/evaluation/overview")).andExpect(status().isUnauthorized());
+  mvc.perform(get("/api/v1/agent/evaluation/report")).andExpect(status().isUnauthorized());
+  for (String role : List.of("USER", "ADMIN")) {
+   String name = "evaluation_" + role.toLowerCase();
+   ensureUser(name, role);
+   String token = tokenFor(name);
+   mvc.perform(post("/api/v1/agent/evaluation/chat").header("Authorization", "Bearer " + token).contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"audit\"}"))
+    .andExpect(status().isOk()).andExpect(jsonPath("$.tool").value("audit_progress"));
+   mvc.perform(get("/api/v1/agent/evaluation/overview").header("Authorization", "Bearer " + token)).andExpect(status().isOk()).andExpect(jsonPath("$.audit.status").value("ok"));
+   mvc.perform(get("/api/v1/agent/evaluation/report").header("Authorization", "Bearer " + token)).andExpect(status().isOk());
+  }
+ }
+
+ @Test
  void authenticatedH2FallbackSmokeAndRoleBlindOwnershipChecks() throws Exception {
   User admin = ensureUser("h2_admin", "ADMIN");
   User reviewerA = ensureUser("h2_rev_a", "USER");

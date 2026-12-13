@@ -18,6 +18,7 @@ import com.reviewer.service.QueueService;
 import com.reviewer.service.ReviewService;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.text.Normalizer;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -40,7 +41,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AgentService {
- private static final Set<String> TOOL_NAMES = Set.of("explain_risk", "audit_dataset", "optimize_budget", "suggest_correction", "generate_report");
+ public static final Long EVALUATION_SESSION_ID = 0L;
+ static final Set<String> EVALUATION_TOOLS = Set.of("evaluation_results", "economic_tradeoff", "audit_progress", "pilot_progress", "evaluation_report");
+ private static final Set<String> TOOL_NAMES = Set.of("explain_risk", "audit_dataset", "optimize_budget", "suggest_correction", "generate_report", "evaluation_results", "economic_tradeoff", "audit_progress", "pilot_progress", "evaluation_report");
  private static final Set<String> ACTIONS = Set.of("ADD_BOX", "REMOVE_BOX", "CHANGE_CLASS", "EDIT_BOX");
  private static final Set<String> ALLOWED_PROPOSAL_KEYS = Set.of("action", "target_box_id", "label");
  private static final Set<String> ALLOWED_LABEL_KEYS = Set.of("box_id", "category", "coordinates");
@@ -48,6 +51,10 @@ public class AgentService {
  private static final Pattern MINUTES_PATTERN = Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*(?:phút|phut|min|mins|minutes?)\\b", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
  private static final Pattern SECONDS_PATTERN = Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*(?:giây|giay|sec|secs|seconds?)(?:\\s*(?:/|mỗi|moi|per)\\s*(?:ảnh|anh|image))?", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
  private static final Pattern PERCENT_PATTERN = Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*%");
+ private static final Pattern HOURS_PATTERN = Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*(?:giờ|gio|hours?|hrs?)\\b", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS);
+ private static final Pattern NON_DATA_MESSAGE_PATTERN = Pattern.compile("(?:(?:luna|ban|nhe) )*(?:xin chao|chao|hello|hi|help|huong dan|cam on|thank you|thanks|tam biet|bye|ok|oke|duoc roi|ban la ai|ban lam duoc gi|luna lam duoc gi)(?: (?:luna|ban|nhe))*");
+ private static final Pattern PRESENTATION_REQUEST_PATTERN = Pattern.compile("\\b(?:lam|soan|tao|viet|chuan bi|thiet ke|make|create|write|prepare)\\b.*\\b(?:slides?|presentation|power ?point|bai thuyet trinh|ban trinh bay|trinh chieu|kich ban demo|demo script)\\b");
+ private static final Pattern NON_DATA_REPLY_TOKENS = Pattern.compile("\\b(?:TV1|TV5|T021|BDD100K)\\b", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
  private static final Pattern MAX_IMAGES_PATTERN = Pattern.compile("(\\d+)\\s*(?:ảnh|anh|images?)\\b", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
  private static final Pattern BEARER_SECRET_PATTERN = Pattern.compile("Bearer\\s+[A-Za-z0-9._~+/-]{12,}", Pattern.CASE_INSENSITIVE);
  private static final Pattern UNTRUSTED_ACTION_JSON_PATTERN = Pattern.compile("\"(?:action|proposed_labels|corrected_labels|confirmed_errors)\"\\s*:\\s*(?:\"(?:ADD_BOX|REMOVE_BOX|CHANGE_CLASS|EDIT_BOX)\"|\\[|\\{)", Pattern.CASE_INSENSITIVE);
@@ -143,27 +150,44 @@ public class AgentService {
   out.put("hermes_healthy", hermesHealthy);
   out.put("tools", List.copyOf(TOOL_NAMES));
   out.put("limitations", List.of(
-   "Live Hermes mode requires verified /v1/toolsets showing only the 5 approved T021 MCP tools and valid Java internal callback authentication.",
+   "Live Hermes mode requires verified /v1/toolsets showing only the 10 approved T021 MCP tools and valid Java internal callback authentication.",
    "Fallback mode executes deterministic tools over authenticated localhost HTTP only."
   ));
   return out;
  }
 
  public Map<String, Object> chat(AgentChatRequest request) {
+  return chat(request, false);
+ }
+
+ public Map<String, Object> evaluationChat(AgentEvaluationChatRequest request) {
+  return chat(new AgentChatRequest(EVALUATION_SESSION_ID, request.message(), null, null, request.historyRequestIds()), true);
+ }
+
+ private ReviewSession evaluationSession(User user) {
+  ReviewSession session = new ReviewSession();
+  session.id = EVALUATION_SESSION_ID;
+  session.userId = user.id;
+  session.mode = com.reviewer.enums.ReviewMode.STANDARD;
+  session.budgetPercent = 20;
+  return session;
+ }
+
+ private Map<String, Object> chat(AgentChatRequest request, boolean evaluation) {
   requireEnabled();
-  User user = requireUser();
+  User user = evaluation ? requireEvaluationUser() : requireUser();
   String message = request.message() == null ? "" : request.message().trim();
   if (message.isEmpty() || message.length() > properties.getMaxMessageLength()) {
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid agent message");
   }
-  ReviewSession session = requireSession(request.sessionId(), false);
+  ReviewSession session = evaluation ? evaluationSession(user) : requireSession(request.sessionId(), false);
   List<String> historyRequestIds = request.historyRequestIds();
   if (historyRequestIds != null && (historyRequestIds.size() > 6
    || historyRequestIds.stream().anyMatch(id -> blank(id) || id.length() > 64))) {
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid history_request_ids");
   }
-  Set<String> scope = review.scopedImageIds(session.id);
-  if (scope.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Session scope is empty");
+  Set<String> scope = evaluation ? Set.of() : review.scopedImageIds(session.id);
+  if (!evaluation && scope.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Session scope is empty");
   String imageId = blank(request.imageId()) ? null : request.imageId().trim();
   String boxId = blank(request.boxId()) ? null : request.boxId().trim();
   if (boxId != null && imageId == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "box_id requires image_id");
@@ -173,7 +197,7 @@ public class AgentService {
    if (boxId != null && !hasBox(queue.image(imageId), boxId)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown box_id");
   }
   String requestId = UUID.randomUUID().toString();
-  ImageSnapshot preExecSnapshot = imageId == null ? null : captureImageSnapshot(session.id, imageId, boxId);
+  ImageSnapshot preExecSnapshot = imageId == null ? null : captureImageSnapshot(session.id, imageId);
   boolean liveMode = "hermes".equalsIgnoreCase(properties.getMode());
   int grantTtl = liveMode
    ? Math.max(properties.getCapabilityTtlSeconds(), properties.getHermesTimeoutSeconds() + 30)
@@ -236,7 +260,7 @@ public class AgentService {
   String boxId,
   AgentCapabilityStore.Grant grant
  ) {
-  Map<String, Object> selected = selectTool(session, message, imageId, boxId);
+  Map<String, Object> selected = EVALUATION_SESSION_ID.equals(session.id) ? selectEvaluationTool(message) : selectTool(session, message, imageId, boxId);
   String tool = (String) selected.get("tool");
   @SuppressWarnings("unchecked")
   Map<String, Object> arguments = (Map<String, Object>) selected.get("arguments");
@@ -295,7 +319,7 @@ public class AgentService {
   if (blank(properties.getInternalKey())) {
    throw new AgentUnavailableException("internal_key_not_configured");
   }
-  String systemContext = hermes.buildSystemContext(
+  String systemContext = EVALUATION_SESSION_ID.equals(session.id) ? hermes.buildEvaluationContext(grant.token()) : hermes.buildSystemContext(
    grant.token(),
    session.id,
    grant.allowedImageIds().size(),
@@ -321,7 +345,7 @@ public class AgentService {
   List<AgentCallbackStore.Entry> evidenceEntries = entries.stream()
    .filter(entry -> "ok".equals(entry.status()) || "insufficient_evidence".equals(entry.status()))
    .toList();
-  if (requiresToolEvidence(message, imageId, boxId) && evidenceEntries.isEmpty()) {
+  if (evidenceEntries.isEmpty() && (requiresToolEvidence(message, imageId, boxId) || replyHasDigits(rawReply))) {
    Map<String, Object> insufficient = baseResponse("insufficient_evidence", "hermes");
    insufficient.put("code", "hermes_no_tool_evidence");
    insufficient.put("reply", "Luna chưa lấy được dữ liệu xác thực để trả lời câu này. Bạn hỏi lại hoặc nói rõ hơn giúp Luna nhé.");
@@ -330,11 +354,15 @@ public class AgentService {
    return insufficient;
   }
   AgentCallbackStore.Entry last = evidenceEntries.isEmpty() ? null : evidenceEntries.get(evidenceEntries.size() - 1);
+  AgentCallbackStore.Entry displayed = evidenceEntries.stream()
+   .filter(entry -> "evaluation_report".equals(entry.tool()) && "ok".equals(entry.status()))
+   .reduce((earlier, later) -> later)
+   .orElse(last);
   String responseStatus = (last != null && "insufficient_evidence".equals(last.status())) ? "insufficient_evidence" : "ok";
   Map<String, Object> response = baseResponse(responseStatus, "hermes");
   response.put("reply", safeReply);
-  response.put("tool", last == null ? null : last.tool());
-  response.put("result", last == null || last.result() == null ? Map.of() : last.result());
+  response.put("tool", displayed == null ? null : displayed.tool());
+  response.put("result", displayed == null || displayed.result() == null ? Map.of() : displayed.result());
   response.put("proposals", verifiedProposals);
   response.put("traces", traceList);
   List<String> warningList = new ArrayList<>();
@@ -377,9 +405,81 @@ public class AgentService {
    + toJson(turns) + "\nCâu hỏi hiện tại:\n" + message;
  }
 
+ Map<String, Object> selectEvaluationTool(String message) {
+  String text = message == null ? "" : message.toLowerCase(Locale.ROOT);
+  String tool = "evaluation_results";
+  Map<String, Object> args = new LinkedHashMap<>();
+  if (contains(text, "báo cáo", "bao cao", "report")) tool = "evaluation_report";
+  else if (contains(text, "kappa", "audit", "bất đồng", "bat dong", "consensus")) tool = "audit_progress";
+  else if (contains(text, "pilot", "bấm giờ", "bam gio")) tool = "pilot_progress";
+  else if (contains(text, "tiết kiệm", "tiet kiem", "kinh tế", "kinh te", "giờ", "gio", "còn sót", "con sot", "bắt được", "bat duoc")) {
+   tool = "economic_tradeoff";
+   Double percent = extractNumber(PERCENT_PATTERN, text);
+   Double hours = extractNumber(HOURS_PATTERN, text);
+   if (percent != null) args.put("budget_percent", percent);
+   else if (hours != null) args.put("budget_hours", hours);
+   else args.put("budget_percent", 20);
+   args.put("ranking", contains(text, "an toàn", "an toan", "safety") ? "safety" : "risk");
+  } else if (contains(text, "an toàn", "an toan", "safety")) args.put("topic", "safety");
+  else if (contains(text, "recall", "lift", "baseline", "so sánh", "so sanh", "xếp hạng", "xep hang")) args.put("topic", "recall");
+  else if (contains(text, "loại lỗi", "loai loi")) args.put("topic", "error_types");
+  else if (contains(text, "giải thích", "giai thich")) args.put("topic", "explanation");
+  else if (contains(text, "rò rỉ", "ro ri", "leakage")) args.put("topic", "leakage");
+  return Map.of("tool", tool, "arguments", args);
+ }
+
+ public Map<String, Object> evaluationOverview() {
+  return evaluationParts(false);
+ }
+
+ public Map<String, Object> evaluationReport() {
+  return evaluationParts(true);
+ }
+
+ private Map<String, Object> evaluationParts(boolean report) {
+  requireEnabled();
+  User user = requireEvaluationUser();
+  AgentCapabilityStore.Grant grant = capabilities.issue(EVALUATION_SESSION_ID, user.id, "", null, null, UUID.randomUUID().toString(), Set.of(), null, null, properties.getCapabilityTtlSeconds());
+  boolean acquired = false;
+  try {
+   acquired = permits.tryAcquire(1, TimeUnit.SECONDS);
+   if (!acquired) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Agent is busy");
+   if (report) return evaluationPart("evaluation_report", Map.of(), grant);
+   Map<String, Object> out = new LinkedHashMap<>();
+   for (String topic : List.of("overview", "recall", "error_types")) {
+    out.put(topic, evaluationPart("evaluation_results", Map.of("topic", topic), grant));
+   }
+   out.put("economics", evaluationPart("economic_tradeoff", Map.of(), grant));
+   out.put("audit", evaluationPart("audit_progress", Map.of(), grant));
+   out.put("pilot", evaluationPart("pilot_progress", Map.of(), grant));
+   return out;
+  } catch (InterruptedException e) {
+   Thread.currentThread().interrupt();
+   throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "agent_interrupted");
+  } finally {
+   if (acquired) permits.release();
+   capabilities.revoke(grant.token());
+  }
+ }
+
+ private Map<String, Object> evaluationPart(String tool, Map<String, Object> args, AgentCapabilityStore.Grant grant) {
+  try {
+   Map<String, Object> response = python.call(tool, args, grant.token(), grant.requestId(), Map.of("scope", "evaluation"));
+   if (response.get("result") instanceof Map<?, ?> raw) {
+    @SuppressWarnings("unchecked")
+    Map<String, Object> result = (Map<String, Object>) raw;
+    return result;
+   }
+   return response;
+  } catch (Exception e) {
+   return Map.of("status", "unavailable", "tool", tool, "code", "evaluation_part_unavailable", "limitations", List.of("Chưa lấy được dữ liệu; hãy thử lại phần này."));
+  }
+ }
+
  Map<String, Object> selectTool(ReviewSession session, String message, String imageId, String boxId) {
   Map<String, Object> out = new LinkedHashMap<>();
   String text = message == null ? "" : message.toLowerCase(Locale.ROOT);
+  if (contains(text, "recall", "lift", "baseline", "kappa", "pilot", "bấm giờ", "bam gio", "kinh tế", "kinh te", "tiết kiệm", "tiet kiem", "còn sót", "con sot", "báo cáo tv5", "bao cao tv5")) return selectEvaluationTool(message);
   String detectedClass = detectClass(text);
   List<String> detectedStatuses = detectStatuses(text);
   String sortBy = contains(text, "an toàn", "an toan", "safety")
@@ -463,8 +563,12 @@ public class AgentService {
 
  public Map<String, Object> feedback(AgentFeedbackRequest request) {
   requireEnabled();
-  User user = requireUser();
-  ReviewSession session = requireSession(request.sessionId(), false);
+  boolean evaluation = EVALUATION_SESSION_ID.equals(request.sessionId());
+  User user = evaluation ? requireEvaluationUser() : requireUser();
+  ReviewSession session = evaluation ? evaluationSession(user) : requireSession(request.sessionId(), false);
+  if (evaluation && !audits.existsByRequestIdAndSessionIdAndUserId(request.requestId(), EVALUATION_SESSION_ID, user.id)) {
+   throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Request not found");
+  }
   if (request.requestId().length() > 64) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid request_id");
   AgentFeedback row = new AgentFeedback();
   row.sessionId = session.id;
@@ -485,6 +589,14 @@ public class AgentService {
 
  @Transactional
  public Map<String, Object> acceptProposal(Long proposalId, Long sessionId) {
+  return acceptProposal(proposalId, sessionId, null);
+ }
+
+ @Transactional
+ public Map<String, Object> acceptProposal(Long proposalId, Long sessionId, Long durationMs) {
+  if (durationMs != null && (durationMs < 0 || durationMs > 86_400_000)) {
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid duration_ms");
+  }
   requireEnabled();
   User user = requireUser();
   ReviewSession session = review.lockActiveSession(sessionId);
@@ -496,15 +608,17 @@ public class AgentService {
   if (!queue.version().equals(proposal.queueVersion)) throw new ResponseStatusException(HttpStatus.CONFLICT, "Queue version changed");
   if (!"PENDING".equals(proposal.status)) throw new ResponseStatusException(HttpStatus.CONFLICT, "proposal_already_decided");
   review.detail(sessionId, proposal.imageId);
-  String currentHash = computeSnapshotHash(sessionId, proposal.imageId, proposal.boxId);
+  String currentHash = computeSnapshotHash(sessionId, proposal.imageId);
   if (!Objects.equals(currentHash, proposal.snapshotHash)) {
    throw new ResponseStatusException(HttpStatus.CONFLICT, "proposal_stale");
   }
-  ResultRequest request = proposalRequest(proposal);
+  ResultRequest request = proposalRequest(proposal, durationMs);
   Map<String, Object> result = review.save(sessionId, request);
   proposal.status = "ACCEPTED";
   proposal.decidedAt = Instant.now();
   proposals.save(proposal);
+  String updatedHash = computeSnapshotHash(sessionId, proposal.imageId);
+  proposals.updatePendingSiblingSnapshotHashes(sessionId, user.id, proposal.imageId, proposal.queueVersion, currentHash, proposal.boxId, updatedHash);
   Map<String, Object> out = new LinkedHashMap<>();
   out.put("status", "ok");
   out.put("proposal", proposalView(proposal));
@@ -673,6 +787,7 @@ public class AgentService {
  public Map<String, Object> snapshot(String serviceKey, String token) {
   checkServiceKey(serviceKey);
   AgentCapabilityStore.Grant grant = capabilities.require(token);
+  if (EVALUATION_SESSION_ID.equals(grant.sessionId())) return Map.of("scope", "evaluation");
   ReviewSession session = sessions.findById(grant.sessionId())
    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Snapshot not found"));
   if (!Objects.equals(session.userId, grant.userId())
@@ -696,7 +811,10 @@ public class AgentService {
   }
   String effectiveRequestId = blank(requestId) ? grant.requestId() : requestId;
   String tool = text(body.get("tool"));
-  if (!TOOL_NAMES.contains(tool)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown tool");
+  if (tool == null || !TOOL_NAMES.contains(tool)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown tool");
+  if (EVALUATION_SESSION_ID.equals(grant.sessionId()) && !EVALUATION_TOOLS.contains(tool)) {
+   throw new ResponseStatusException(HttpStatus.FORBIDDEN, "session_required");
+  }
   String error = text(body.get("error"));
   long latency = body.get("latency_ms") instanceof Number n ? Math.max(0L, n.longValue()) : 0L;
   Map<String, Object> callbackResult = null;
@@ -738,6 +856,7 @@ public class AgentService {
  }
 
  private Map<String, Object> buildSnapshot(ReviewSession session, AgentCapabilityStore.Grant grant) {
+  if (EVALUATION_SESSION_ID.equals(grant.sessionId())) return Map.of("scope", "evaluation");
   List<ReviewResult> sessionResults = results.findBySessionIdOrderById(session.id);
   List<Map<String, Object>> reviewedItems = new ArrayList<>();
   List<Double> positiveDurations = new ArrayList<>();
@@ -777,8 +896,9 @@ public class AgentService {
  }
 
  List<Map<String, Object>> persistProposal(AgentCapabilityStore.Grant grant, Map<String, Object> result) {
+  if (EVALUATION_SESSION_ID.equals(grant.sessionId())) return List.of();
   if (result == null || !"ok".equals(Objects.toString(result.get("status")))) return List.of();
-  if (blank(grant.imageId()) || blank(grant.boxId()) || blank(grant.snapshotHash()) || blank(grant.preExecutionLabelsJson())) {
+  if (blank(grant.imageId()) || blank(grant.snapshotHash()) || blank(grant.preExecutionLabelsJson())) {
    return List.of();
   }
   Object raw = result.get("proposal");
@@ -795,7 +915,7 @@ public class AgentService {
   String baseHash = text(result.get("base_hash"));
   if (!ACTIONS.contains(action) || blank(imageId) || blank(boxId) || blank(baseHash)) return List.of();
   if (!grant.allowedImageIds().contains(imageId)) return List.of();
-  if (!grant.imageId().equals(imageId) || !grant.boxId().equals(boxId) || !boxId.equals(targetBoxId)) return List.of();
+  if (!grant.imageId().equals(imageId) || !boxId.equals(targetBoxId)) return List.of();
   JsonNode candidateBox = findBox(queue.image(imageId), boxId);
   if (candidateBox == null) return List.of();
   if (!matchesCandidateAction(candidateBox, action)) return List.of();
@@ -849,7 +969,8 @@ public class AgentService {
    return expectedId.equals(proposedLabel.path("box_id").asText())
     && predicted.path("category").asText().equals(proposedLabel.path("category").asText())
     && coordsEqual(proposedLabel.path("coordinates"), predicted.path("coordinates"))
-    && findLabelByBoxId(preExecLabels, expectedId) == null;
+    && findLabelByBoxId(preExecLabels, expectedId) == null
+    && findLabelByBoxId(preExecLabels, boxId) == null;
   }
   JsonNode currentLabel = findLabelByBoxId(preExecLabels, boxId);
   if (currentLabel == null) return false;
@@ -930,7 +1051,7 @@ public class AgentService {
   return false;
  }
 
- private ResultRequest proposalRequest(AgentProposal proposal) {
+ private ResultRequest proposalRequest(AgentProposal proposal, Long durationMs) {
   Optional<ReviewResult> existing = results.findBySessionIdAndImageId(proposal.sessionId, proposal.imageId);
   ArrayNode labels;
   ArrayNode errors;
@@ -981,7 +1102,7 @@ public class AgentService {
    error.put("box_id", proposal.boxId == null ? "" : proposal.boxId);
    errors.add(error);
   }
-  return new ResultRequest(proposal.imageId, ReviewStatus.EDITED, duration, labels, errors);
+  return new ResultRequest(proposal.imageId, ReviewStatus.EDITED, Math.max(duration, durationMs == null ? 0L : durationMs), labels, errors);
  }
 
  private ArrayNode removeBox(ArrayNode labels, String boxId) {
@@ -1000,11 +1121,11 @@ public class AgentService {
   return out;
  }
 
- String computeSnapshotHash(Long sessionId, String imageId, String boxId) {
-  return captureImageSnapshot(sessionId, imageId, boxId).hash();
+ String computeSnapshotHash(Long sessionId, String imageId) {
+  return captureImageSnapshot(sessionId, imageId).hash();
  }
 
- private ImageSnapshot captureImageSnapshot(Long sessionId, String imageId, String boxId) {
+ private ImageSnapshot captureImageSnapshot(Long sessionId, String imageId) {
   try {
    Optional<ReviewResult> existing = results.findBySessionIdAndImageId(sessionId, imageId);
    Map<String, Object> canonical = new LinkedHashMap<>();
@@ -1022,7 +1143,7 @@ public class AgentService {
     canonical.put("corrected_labels", labelsNode);
     canonical.put("confirmed_errors", List.of());
    }
-   String payload = queue.version() + "|" + imageId + "|" + (boxId == null ? "" : boxId) + "|" + mapper.writeValueAsString(canonical);
+   String payload = queue.version() + "|" + imageId + "|" + mapper.writeValueAsString(canonical);
    String hash = java.util.HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(payload.getBytes(StandardCharsets.UTF_8)));
    return new ImageSnapshot(hash, mapper.writeValueAsString(labelsNode));
   } catch (Exception e) {
@@ -1046,6 +1167,12 @@ public class AgentService {
   if (!queue.version().equals(session.queueVersion)) throw new ResponseStatusException(HttpStatus.CONFLICT, "Queue version changed");
   if (session.blind) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Blind session cannot use the quality agent");
   return session;
+ }
+
+ private User requireEvaluationUser() {
+  User user = auth.current();
+  if (!Set.of("USER", "ADMIN").contains(user.role)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Evaluation requires authentication");
+  return user;
  }
 
  private User requireUser() {
@@ -1076,10 +1203,15 @@ public class AgentService {
  }
 
  boolean requiresToolEvidence(String message, String imageId, String boxId) {
-  String text = message == null ? "" : message.trim().toLowerCase(Locale.ROOT);
+  String text = Normalizer.normalize(Objects.toString(message, ""), Normalizer.Form.NFD)
+   .replaceAll("\\p{M}+", "").replace('đ', 'd').replace('Đ', 'D').toLowerCase(Locale.ROOT)
+   .replaceAll("[\\p{P}\\p{S}]+", " ").trim().replaceAll("\\s+", " ");
   if (text.isEmpty()) return true;
-  boolean pureGreeting = Set.of("xin chào", "xin chao", "chào", "chao", "hello", "hi", "help", "hướng dẫn", "huong dan", "bạn làm được gì", "ban lam duoc gi").contains(text);
-  return !pureGreeting;
+  return !NON_DATA_MESSAGE_PATTERN.matcher(text).matches() && !PRESENTATION_REQUEST_PATTERN.matcher(text).find();
+ }
+
+ private boolean replyHasDigits(String reply) {
+  return NON_DATA_REPLY_TOKENS.matcher(Objects.toString(reply, "")).replaceAll("").codePoints().anyMatch(Character::isDigit);
  }
 
  boolean containsUntrustedActionJson(String text) {
@@ -1132,6 +1264,12 @@ public class AgentService {
   String resultStatus = Objects.toString(result.get("status"), "ok");
   String resultCode = Objects.toString(result.get("code"), "");
   if ("insufficient_evidence".equals(resultStatus)) {
+   if (EVALUATION_TOOLS.contains(tool)) {
+    if ("evaluation_results".equals(tool) || "economic_tradeoff".equals(tool)) return "Chưa có bản tổng hợp test hợp lệ. Hãy bổ sung hoặc khôi phục test_evaluation_summary.json rồi thử lại.";
+    if ("audit_progress".equals(tool)) return "Chưa đọc được mẫu audit hợp lệ. Hãy kiểm tra audit_sample_250.json trước khi chấm độc lập.";
+    if ("pilot_progress".equals(tool)) return "Chưa đọc được thiết kế hoặc danh sách log pilot hợp lệ. Hãy kiểm tra pilot_assignment.json và pilot_manifest.csv, giữ đường dẫn log trong results/pilot_logs.";
+    return "Chưa có đủ dữ liệu đánh giá hợp lệ. Hãy kiểm tra từng phần trên trang Đánh giá rồi tải lại báo cáo.";
+   }
    if ("missing_time_assumption".equals(resultCode)) {
     return "Chưa có thời lượng duyệt thực (dương) trong phiên. Hãy cung cấp số giây/ảnh (ví dụ: '30 phút, 15 giây/ảnh') để lập kế hoạch theo phút mà không giả định mặc định.";
    }
@@ -1139,6 +1277,16 @@ public class AgentService {
     return "Chưa có trạng thái duyệt đáng tin cậy nên không thể lọc hoặc báo cáo tiến độ.";
    }
    return "Không đủ bằng chứng để trả lời chính xác yêu cầu này.";
+  }
+  if (EVALUATION_TOOLS.contains(tool)) {
+   if ("evaluation_report".equals(tool)) return "Luna đã soạn nháp báo cáo TV5, tách số đo lỗi cài và lỗi thật. Bạn có thể tải bản nháp bằng nút Tải nháp báo cáo.";
+   if ("economic_tradeoff".equals(tool)) return "Trên lỗi cài, duyệt " + result.get("budget_percent") + "% bắt được " + result.get("caught_errors_pct") + "% sự kiện lỗi, còn sót " + result.get("missed_errors_pct") + "%, tiết kiệm " + result.get("time_saved_pct") + "% thời gian (" + result.get("hours_selected") + " giờ chọn). Giả định 10 giây/ảnh sạch, 30 giây/ảnh lỗi, tỷ lệ lỗi 15%. Số này áp dụng cho toàn hàng đợi test, không phải phạm vi của bạn; lỗi cài là giới hạn trên.";
+   if ("audit_progress".equals(tool)) return auditReply(result);
+   if ("pilot_progress".equals(tool)) {
+    if (result.get("results") instanceof Map<?, ?> measured) return "Pilot giảm thời gian trung vị " + measured.get("median_time_reduction_pct") + "%. Đây là quan sát ban đầu, chưa khẳng định ý nghĩa thống kê.";
+    return "Chưa có đủ log pilot hợp lệ. Hoàn thành sáu phiên đúng batch và xuất log có thời lượng dương; tắt Luna khi chạy pilot.";
+   }
+   return evaluationReply(result);
   }
   if ("explain_risk".equals(tool)) {
    return "Ảnh " + Objects.toString(result.get("image_id"), imageId) + " có " + Objects.toString(result.get("candidate_box_count"), Objects.toString(result.get("box_count"), "?")) + " hộp ứng viên. Điểm rủi ro là bằng chứng xếp hạng, không phải xác suất đã hiệu chỉnh.";
@@ -1158,6 +1306,78 @@ public class AgentService {
    return "Tiến độ thật: " + Objects.toString(result.get("reviewed_count"), "?") + " ảnh đã duyệt, " + Objects.toString(result.get("confirmed_error_count"), "?") + " lỗi đã xác nhận. Không có ground truth con người nên không báo cáo recall hoặc lift.";
   }
   return "Đã thực thi công cụ " + tool + ".";
+ }
+
+ private String evaluationReply(Map<String, Object> result) {
+  if (result.containsKey("overall_event_recall20_delta_points")) {
+   JsonNode data = mapper.valueToTree(result);
+   String riskGroup = data.path("safety").path("risk").path("critical_recall_pct").path("20").asText("?");
+   String safetyGroup = data.path("safety").path("safety").path("critical_recall_pct").path("20").asText("?");
+   String riskOverall = data.path("methods").path("risk").path("event_level").path(1).path("recall_pct").asText("?");
+   String safetyOverall = data.path("methods").path("safety").path("event_level").path(1).path("recall_pct").asText("?");
+   return "Trên lỗi cài (giới hạn trên), ở ngân sách 20%, tỷ lệ bắt lỗi người đi bộ và người lái xe: chế độ chuẩn " + riskGroup + "%, chế độ an toàn " + safetyGroup + "%. Recall sự kiện toàn bộ: chế độ chuẩn " + riskOverall + "%, chế độ an toàn " + safetyOverall + "% (an toàn trừ chuẩn: " + result.get("overall_event_recall20_delta_points") + " điểm phần trăm).";
+  }
+  if (result.get("methods") instanceof Map<?, ?> methods) {
+   StringBuilder answer = new StringBuilder("Recall sự kiện @20% trên lỗi cài (giới hạn trên): ");
+   for (String name : List.of("risk", "safety", "baseline3", "baseline2", "random")) {
+    if (methods.get(name) instanceof Map<?, ?> method && method.get("event_level") instanceof List<?> points && points.size() > 1 && points.get(1) instanceof Map<?, ?> point) {
+     answer.append(name).append(" ").append(point.get("recall_pct")).append("% (Lift ").append(point.get("lift")).append("); ");
+    }
+   }
+   return answer + "Recall ảnh có mẫu số khác; lỗi thật cần audit nhãn gốc.";
+  }
+  return "Luna đã lấy số đo lỗi cài (giới hạn trên) cho phần bạn yêu cầu. Bạn có thể xem chi tiết trên trang Đánh giá; số đo lỗi thật chờ audit nhãn gốc.";
+ }
+
+ private String auditDecimal(Object value) {
+  return value instanceof Number number ? String.format(Locale.forLanguageTag("vi"), "%.2f", number.doubleValue()) : "Chưa có dữ liệu";
+ }
+
+ private String auditPercent(Object value) {
+  return value instanceof Number number ? auditDecimal(number.doubleValue() * 100) : "Chưa có dữ liệu";
+ }
+
+ private String auditReply(Map<String, Object> result) {
+  StringBuilder answer = new StringBuilder();
+  if (result.get("sheets") instanceof Map<?, ?> sheets) {
+   for (String name : List.of("tv5", "tv1")) {
+    if (sheets.get(name) instanceof Map<?, ?> sheet) {
+     answer.append(name.toUpperCase(Locale.ROOT)).append(": ").append(sheet.get("completed")).append("/").append(sheet.get("total_expected")).append(" ảnh hợp lệ");
+     if (sheet.containsKey("error_images")) answer.append(", ").append(sheet.get("error_images")).append(" ảnh có lỗi / ").append(sheet.get("error_total")).append(" lỗi");
+     answer.append(". ");
+    }
+   }
+   if (sheets.get("consensus") instanceof Map<?, ?> sheet && Boolean.FALSE.equals(sheet.get("exists"))) answer.append("Chưa có bảng chốt chung. ");
+  }
+  if (result.get("agreement") instanceof Map<?, ?> agreement) {
+   answer.append("Kết quả từ hai phiếu TV5 và TV1 nhóm đã chốt. ");
+   answer.append("Kappa nhị phân ").append(auditDecimal(agreement.get("binary_cohen_kappa"))).append(", đồng thuận ").append(auditDecimal(agreement.get("binary_agreement_pct"))).append("%, ").append(agreement.get("num_disagreements")).append(" ảnh bất đồng. ");
+  } else {
+   answer.append("Kappa đang ẩn khi hai lượt chấm chưa đủ hợp lệ. ");
+  }
+  if (result.get("real_error_metrics") instanceof Map<?, ?> real) {
+   if (result.get("sheets") instanceof Map<?, ?> sheets && sheets.get("consensus") instanceof Map<?, ?> sheet) answer.append("Bảng chốt chung: ").append(sheet.get("error_images")).append("/").append(sheet.get("total_expected")).append(" ảnh có lỗi, ").append(sheet.get("error_total")).append(" lỗi. ");
+   if (real.get("horvitz_thompson_image_recall") instanceof Map<?, ?> recall) answer.append("Recall ảnh lỗi thật @20% ").append(auditPercent(recall.get("k_20"))).append("%. ");
+   if (real.get("horvitz_thompson_image_lift") instanceof Map<?, ?> lift) answer.append("Lift ảnh lỗi thật @20% ").append(auditDecimal(lift.get("k_20"))).append(". ");
+   if (real.get("horvitz_thompson_event_recall") instanceof Map<?, ?> recall) answer.append("Recall sự kiện lỗi thật @20% ").append(auditPercent(recall.get("k_20"))).append("%. ");
+   boolean recallMet = Boolean.TRUE.equals(real.get("kpi_real_recall20_ge_40pct"));
+   boolean liftMet = Boolean.TRUE.equals(real.get("kpi_real_lift20_ge_2x"));
+   answer.append("KPI ảnh @20% (Recall ≥ 40,00%, Lift ≥ 2,00): ").append(recallMet && liftMet ? "đạt" : "chưa đạt").append("; Recall ảnh ").append(recallMet ? "đạt" : "chưa đạt").append(", Lift ảnh ").append(liftMet ? "đạt" : "chưa đạt").append(". Recall sự kiện không dùng để đánh giá KPI ảnh. ");
+  } else {
+   answer.append(result.get("agreement") == null ? "Tỷ lệ bắt lỗi thật còn chờ hai lượt chấm hợp lệ và bảng chốt chung đầy đủ; Luna không ước lượng chỉ số này. " : "Tỷ lệ bắt lỗi thật chưa có vì chưa có bảng chốt chung đầy đủ; Luna không ước lượng chỉ số này. ");
+  }
+  answer.append("Thứ hạng ảnh được tính trên nhãn đã cài lỗi nên tỷ lệ bắt lỗi thật tính từ thứ hạng này bị lệch. ");
+  return answer + auditNextStep(result.get("next_step"));
+ }
+
+ private String auditNextStep(Object step) {
+  return switch (Objects.toString(step, "")) {
+   case "fix_invalid_rows" -> "Sửa các dòng audit không hợp lệ trước.";
+   case "resolve_disagreements" -> "Giải quyết bất đồng rồi điền bảng chốt chung.";
+   case "finish_consensus" -> "Điền đủ 250 dòng hợp lệ trong bảng chốt chung.";
+   case "complete" -> "Hai lượt chấm và bảng chốt chung đã hoàn tất.";
+   default -> "Hoàn thành hai lượt chấm hợp lệ trên 250 ảnh nhãn gốc BDD100K.";
+  };
  }
 
  private List<String> limitations(Map<String, Object> result) {

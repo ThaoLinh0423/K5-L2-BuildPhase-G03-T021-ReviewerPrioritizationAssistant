@@ -134,13 +134,13 @@ class AdapterService:
             if not isinstance(request_id, str) or len(request_id) > 80:
                 return 400, {"status": "rejected", "mode": "fallback", "code": "invalid_request_id"}
             queue = self._load_initial_queue()
-            if queue is None:
-                return 503, {"status": "unavailable", "mode": "fallback", "code": self._queue_error or "queue_unavailable"}
             try:
                 scoped = self._resolve_context(context_token, snapshot)
             except ContextError as exc:
                 code_status = 403 if exc.status == "rejected" else 503
                 return code_status, {"status": exc.status, "mode": "fallback", "tool": tool, "code": exc.code}
+            if queue is None and scoped.scope != "evaluation":
+                return 503, {"status": "unavailable", "mode": "fallback", "code": self._queue_error or "queue_unavailable"}
             tools = AgentTools(queue=queue, context=scoped)
             try:
                 result = tools.run(tool, arguments)

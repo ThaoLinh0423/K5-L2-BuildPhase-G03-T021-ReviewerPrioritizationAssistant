@@ -5,6 +5,8 @@ import { createPinia, setActivePinia } from 'pinia';
 vi.mock('../services/agent', () => ({
   agentHealth: vi.fn(),
   agentChat: vi.fn(),
+  evaluationChat: vi.fn(),
+  downloadEvaluationReport: vi.fn(),
   agentFeedback: vi.fn(),
   agentProposals: vi.fn(),
   agentAccept: vi.fn(),
@@ -641,4 +643,25 @@ describe('AgentPanel', () => {
     await button(wrapper, 'Xóa').trigger('click');
     expect(wrapper.find('.luna-greeting').exists()).toBe(true);
   });
+  it('uses TV5 suggestions and downloads report evidence in evaluation mode without proposals or plans', async () => {
+    service.evaluationChat.mockResolvedValue({ status: 'ok', request_id: 'eval-1', reply: 'Đã soạn nháp', result: { report_markdown: '# Nháp', file_name: 'bao-cao-tv5-nhap.md' } });
+    const wrapper = mountPanel({ evaluation: true, blind: true });
+    await flushPromises();
+    await wrapper.find('.agent-launcher').trigger('click');
+    expect(wrapper.find('.plan').exists()).toBe(false);
+    expect(wrapper.find('textarea').attributes('disabled')).toBeUndefined();
+    expect(service.agentProposals).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain('Duyệt 20% bắt được bao nhiêu lỗi?');
+    expect(wrapper.find('.luna-greeting').text()).toContain('Luna hỗ trợ đánh giá TV5, audit, pilot và báo cáo.');
+    expect(wrapper.findAll('.suggestions button').map(b => b.text())).toEqual(['Duyệt 20% bắt được bao nhiêu lỗi?', 'So sánh với các cách xếp hạng khác', 'Kết quả audit thế nào?', 'Tiến độ pilot tới đâu rồi?', 'Soạn nháp báo cáo']);
+    const suggestion = wrapper.findAll('.suggestions button').find(b => b.text() === 'Soạn nháp báo cáo');
+    await suggestion.trigger('click');
+    await flushPromises();
+    expect(service.evaluationChat).toHaveBeenCalledWith({ message: 'Soạn nháp báo cáo' });
+    const download = wrapper.findAll('button').find(b => b.text() === 'Tải nháp báo cáo');
+    await download.trigger('click');
+    expect(service.downloadEvaluationReport).toHaveBeenCalledWith({ report_markdown: '# Nháp', file_name: 'bao-cao-tv5-nhap.md' });
+    wrapper.unmount();
+  });
+
 });

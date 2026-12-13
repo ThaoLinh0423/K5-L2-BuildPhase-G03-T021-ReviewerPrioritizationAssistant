@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PLUGIN_PATH = ROOT / "src" / "agent" / "hermes" / "plugins" / "t021_quality" / "__init__.py"
 VALID_TOKEN = "pluginScopedCapabilityToken1234567"
 EXPIRED_TOKEN = "pluginExpiredCapabilityToken123456"
-EXPECTED_TOOLS = {"explain_risk", "audit_dataset", "optimize_budget", "suggest_correction", "generate_report"}
+EXPECTED_TOOLS = {"explain_risk", "audit_dataset", "optimize_budget", "suggest_correction", "generate_report", "evaluation_results", "economic_tradeoff", "audit_progress", "pilot_progress", "evaluation_report"}
 
 
 def _load_plugin():
@@ -97,7 +97,7 @@ def _start_mock_java(allowed_ids: list[str]):
     return server, state
 
 
-def test_plugin_registers_exact_five_tools_and_dispatches_real_mcp_stdio(monkeypatch):
+def test_plugin_registers_exact_ten_tools_and_dispatches_real_mcp_stdio(monkeypatch):
     plugin = _load_plugin()
     allowed = ["596f3a17-49eb8bab"]
     server, state = _start_mock_java(allowed)
@@ -276,7 +276,8 @@ def test_bridge_warm_up_cleans_up_failure_and_allows_retry(monkeypatch, capsys, 
 
 
 @pytest.mark.parametrize("fails", [False, True])
-def test_mcp_main_preloads_queue_and_survives_load_error(monkeypatch, fixture_queue, fails):
+@pytest.mark.parametrize("preload_fails", [False, True])
+def test_mcp_main_preloads_queue_and_survives_load_error(monkeypatch, fixture_queue, fails, preload_fails):
     from agent import mcp_server
 
     cached = fixture_queue
@@ -286,8 +287,17 @@ def test_mcp_main_preloads_queue_and_survives_load_error(monkeypatch, fixture_qu
     monkeypatch.setattr(mcp_server, "_cached_queue", None)
     monkeypatch.setattr(mcp_server, "load_queue", load)
 
+    def preload():
+        load.assert_called_once_with()
+        if preload_fails:
+            raise RuntimeError("evaluation preload failed")
+
+    preloader = Mock(side_effect=preload)
+    monkeypatch.setattr(mcp_server, "preload_dependencies", preloader)
+
     def run(*, transport):
         load.assert_called_once_with()
+        preloader.assert_called_once_with()
         assert transport == "stdio"
         assert mcp_server._cached_queue is (None if fails else cached)
         if fails:
@@ -299,7 +309,7 @@ def test_mcp_main_preloads_queue_and_survives_load_error(monkeypatch, fixture_qu
     monkeypatch.setattr(mcp_server.mcp, "run", run)
     mcp_server.main()
     if fails:
-        monkeypatch.setattr(mcp_server, "_resolve_mcp_context", lambda token: object())
+        monkeypatch.setattr(mcp_server, "_resolve_mcp_context", lambda token: type("Context", (), {"scope": "session"})())
         assert mcp_server.audit_dataset(VALID_TOKEN) == {
             "status": "unavailable", "code": "queue_not_found", "tool": "audit_dataset",
         }

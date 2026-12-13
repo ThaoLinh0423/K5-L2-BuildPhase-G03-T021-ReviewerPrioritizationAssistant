@@ -4,6 +4,7 @@ import {
   agentApplyPlan,
   agentCancelPlan,
   agentChat,
+  evaluationChat,
   agentFeedback,
   agentHealth,
   agentPreviewPlan,
@@ -59,7 +60,7 @@ export const useAgent = defineStore('agent', {
         }
       }
       if (epoch !== this.sessionEpoch || this.sessionId !== sessionId) return;
-      if (blind) {
+      if (blind || sessionId === 'evaluation') {
         this.boundSessionId = sessionId;
         this.proposals = [];
         this.plans = [];
@@ -92,12 +93,12 @@ export const useAgent = defineStore('agent', {
       this.serial += 1;
       const ticket = this.serial;
       const epoch = this.sessionEpoch;
-      const capturedContext = { image_id: imageId || null, box_id: boxId || null };
+      const capturedContext = sessionId === 'evaluation' ? { image_id: null, box_id: null } : { image_id: imageId || null, box_id: boxId || null };
       const historyRequestIds = this.messages
         .filter((item) => item.role === 'assistant' && item.request_id && ['ok', 'insufficient_evidence'].includes(item.status))
         .slice(-6)
         .map((item) => item.request_id);
-      const payload = { session_id: sessionId, message: body };
+      const payload = sessionId === 'evaluation' ? { message: body } : { session_id: sessionId, message: body };
       if (historyRequestIds.length) payload.history_request_ids = historyRequestIds;
       if (capturedContext.image_id) payload.image_id = capturedContext.image_id;
       if (capturedContext.box_id) payload.box_id = capturedContext.box_id;
@@ -112,7 +113,7 @@ export const useAgent = defineStore('agent', {
       });
       this.sessions[sessionId] = this.messages;
       try {
-        const response = await agentChat(payload);
+        const response = await (sessionId === 'evaluation' ? evaluationChat(payload) : agentChat(payload));
         if (epoch !== this.sessionEpoch || ticket !== this.serial || this.sessionId !== sessionId) return;
         this.requestId = response.request_id || '';
         this.messages.push({
@@ -151,9 +152,9 @@ export const useAgent = defineStore('agent', {
       }
     },
     async retry() {
-      if (!this.lastPayload || this.lastPayload.session_id !== this.sessionId) return;
+      if (!this.lastPayload || (this.lastPayload.session_id ?? 'evaluation') !== this.sessionId) return;
       await this.send({
-        sessionId: this.lastPayload.session_id,
+        sessionId: this.lastPayload.session_id ?? 'evaluation',
         message: this.lastPayload.message,
         imageId: this.lastPayload.image_id,
         boxId: this.lastPayload.box_id,
@@ -176,14 +177,14 @@ export const useAgent = defineStore('agent', {
       ));
       if (this.sessionId) this.sessions[this.sessionId] = this.messages;
     },
-    async accept(proposalId, sessionId) {
+    async accept(proposalId, sessionId, durationMs) {
       if (!sessionId || this.mutating || (this.sessionId !== null && this.sessionId !== sessionId)) {
         return { stale: true };
       }
       const epoch = this.sessionEpoch;
       this.mutating = true;
       try {
-        const data = await agentAccept(proposalId, sessionId);
+        const data = await agentAccept(proposalId, sessionId, durationMs);
         if (epoch !== this.sessionEpoch || (this.sessionId !== null && this.sessionId !== sessionId)) {
           return { stale: true };
         }
@@ -266,7 +267,7 @@ export const useAgent = defineStore('agent', {
     async feedback(helpful, comment = '', requestId = '') {
       const targetRequestId = requestId || this.requestId;
       if (!targetRequestId || !this.sessionId) return null;
-      return agentFeedback({ session_id: this.sessionId, request_id: targetRequestId, helpful, comment });
+      return agentFeedback({ session_id: this.sessionId === 'evaluation' ? 0 : this.sessionId, request_id: targetRequestId, helpful, comment });
     },
   },
 });

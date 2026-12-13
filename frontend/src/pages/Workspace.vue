@@ -393,7 +393,7 @@ async function agentApprove(proposal) {
       return
     }
     busy.value = true
-    const data = await agent.accept(proposal.id, activeSessionId)
+    const data = await agent.accept(proposal.id, activeSessionId, proposal.image_id === item.value?.image_id ? Math.round(elapsed) : undefined)
     if (!data || data.stale || store.session?.id !== activeSessionId) return
     const result = data.result || {}
     if (proposal.image_id === activeImageId && proposal.image_id === item.value?.image_id &&

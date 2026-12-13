@@ -12,7 +12,7 @@ Response fields:
 - `enabled`: boolean
 - `mode`: `"fallback"` | `"hermes"`
 - `adapter_configured`, `adapter_healthy`: actual loopback `GET /health` check
-- `hermes_configured`, `hermes_toolset_verified`, `hermes_healthy`: actual loopback verification against Hermes `GET /v1/toolsets` (requires exact 5 approved T021 tools, zero built-ins, and configured `AGENT_INTERNAL_KEY`)
+- `hermes_configured`, `hermes_toolset_verified`, `hermes_healthy`: actual loopback verification against Hermes `GET /v1/toolsets` (requires exact 10 approved T021 tools, zero built-ins, and configured `AGENT_INTERNAL_KEY`)
 - `tools`: `["explain_risk", "audit_dataset", "optimize_budget", "suggest_correction", "generate_report"]`
 - `limitations`: list of strings
 
@@ -89,3 +89,15 @@ Authenticated via constant-time `X-Adapter-Key` (`503` if unconfigured, `403` if
 
 - `GET /health`: returns queue readiness (`queue_loaded`, `schema_version`, `total_queue_images`, `tools`).
 - `POST /execute`: enforces payload limit (1 MB), concurrency semaphore (`429 adapter_busy`), valid `context_token`, permits boolean `reviewed` filter only on `audit_dataset` while rejecting model-supplied review records and untrusted scope arguments, and executes deterministic tools.
+
+## Evaluation (USER or ADMIN, no review session)
+
+- `POST /api/v1/agent/evaluation/chat`: `{ "message": "Duyệt 20% bắt được bao nhiêu lỗi?", "history_request_ids": [] }`. Same response and shared execution path as session chat: message/history limits, semaphore, redaction, tool evidence, auditing and error mapping. History is limited to the authenticated user and sentinel session `0`.
+- `GET /api/v1/agent/evaluation/overview`: deterministic adapter calls, no Hermes. Separate keys `overview`, `recall`, `error_types`, `economics`, `audit`, `pilot`; each contains the corresponding tool result. A failed part has its own unavailable/insufficient status and does not discard other parts. Bounded by the same semaphore.
+- `GET /api/v1/agent/evaluation/report`: deterministic `evaluation_report` result with `report_markdown`, `pending_sections`, `file_name` for a browser UTF-8 Markdown download. Does not write a server report file.
+- `POST /api/v1/agent/feedback` also accepts `session_id: 0` for USER/ADMIN only when `request_id` belongs to that user in `agent_audit` with session `0`; otherwise 404. Existing session feedback and session chat remain reviewer-only.
+- Evaluation grants use `session_id=0`, no images and snapshot `{"scope":"evaluation"}`. Internal trace accepts only `evaluation_results`, `economic_tradeoff`, `audit_progress`, `pilot_progress`, `evaluation_report`; it never persists proposals. No database schema changes.
+
+The `audit` overview part includes `error_images`, `error_total`, `critical_images` and `primary_type_counts` for each complete sheet only after both reviewer sheets have 250 valid rows, including consensus when complete. Use the neutral wording “hai phiếu TV5 và TV1 nhóm đã chốt”, without claiming who scored or how. Complete consensus provides real-error image recall@20%, image lift, event recall@20% and the image-level KPI flags `kpi_real_recall20_ge_40pct` and `kpi_real_lift20_ge_2x`; event recall must never determine the image KPI. The page, report and fallback show consensus error images/total and format percentages to two decimals, comparing image with image and event with event. They retain the bias warning from ranking labels containing planted errors. Report next steps follow `next_step`; complete consensus is never called missing, while truly missing consensus still blocks real-error metrics without estimation.
+
+Accept proposal only: `POST /api/v1/agent/proposals/{id}/accept` accepts `{ "session_id": 5, "duration_ms": 12000 }`. Duration is optional, 0–86400000 ms, and the saved duration is `max(existing, supplied)`. Workspace supplies its rounded elapsed duration only for the currently open proposal image. Reject, apply and cancel bodies are unchanged.

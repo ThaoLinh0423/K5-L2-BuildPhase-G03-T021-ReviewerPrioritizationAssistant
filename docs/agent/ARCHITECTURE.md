@@ -19,8 +19,8 @@ Java Spring Boot Backend (Authorization, Redaction & Write Boundary)
    ├─ [Hermes Live Mode — Scoped HTTP + Native Plugin Facade + MCP Callbacks]
    │     └─ Official Hermes v1.0.2 HTTP API (127.0.0.1:8642, gateway.standalone=true, API_SERVER_ENABLED / API_SERVER_KEY)
    │           ├─ Native Hermes plugin (src/agent/hermes/plugins/t021_quality) registers toolset t021_quality
-   │           │  with exact 5 facade tools (discoverable in GET /v1/toolsets data list, api_server only)
-   │           ├─ Mandatory pre-request GET /v1/toolsets check: platform=api_server, exact 5 T021 tools, zero built-ins
+   │           │  with exact 10 facade tools (discoverable in GET /v1/toolsets data list, api_server only)
+   │           ├─ Mandatory pre-request GET /v1/toolsets check: platform=api_server, exact 10 T021 tools, zero built-ins
    │           ├─ Server-created system message with opaque context_token + selected image/box only (no keys, no full queue)
    │           ├─ Unique server-controlled X-Hermes-Session-Id: t021-u<user>-s<session>-r<req>
    │           ├─ Plugin dispatches real agent.mcp_server over bounded stdio MCP JSON-RPC transport (or ctx.dispatch_tool)
@@ -46,3 +46,11 @@ Java Spring Boot Backend (Authorization, Redaction & Write Boundary)
 - Applying a newer plan supersedes previously applied plans and binds `ReviewSession.activePlanId`; cancelling an older/inactive plan returns `409 plan_not_active` without clearing the active plan.
 - Capability tokens, configured secrets (`HERMES_API_KEY`, `AGENT_INTERNAL_KEY`, `AGENT_ADAPTER_KEY`), and Bearer patterns are redacted from public replies, errors, warnings, and `agent_audit` rows.
 - The backend datasource uses MySQL (`application.yml`).
+
+## TV5 evaluation workspace
+
+`/evaluation` is authenticated for USER and ADMIN. It reuses AgentPanel in evaluation mode with store key `evaluation`, no image context, plans or proposals, and feedback session `0`. Workspace mode is unchanged except optional elapsed time on proposal acceptance. Page/chart and per-message report buttons share `downloadEvaluationReport`.
+
+Evaluation chat uses the existing chat executor and authenticated capability callbacks. Session `0` is an audit/history namespace, not a ReviewSession row. Empty-scope evaluation grants can call only `EVALUATION_TOOLS`, while normal session grants retain their full tool access and blind-session rejection. Deterministic overview/report endpoints use the adapter and the existing semaphore without Hermes.
+
+`src/agent/evaluation_tools.py` reads only fixed result artifacts under operator-selected `T021_RESULTS_DIR` (default repo/results). It lazily imports TV5's evaluation functions; all generated pilot analysis output lives in TemporaryDirectory under a module lock for pyplot. Audit agreement and sheet error summaries require both independent sheets to be complete and valid; real-error metrics and consensus summaries also require complete consensus. Use the neutral wording hai phiếu TV5 và TV1 nhóm đã chốt, without claiming who scored or how. No original-label truth is fetched by Luna. Aggregate audit design is visible, individual model evidence and planted-error hints remain hidden. The page, report, prompts and fallback distinguish image recall/lift from event recall and judge the image KPI from the two image-level flags only. Complete consensus clears audit pending sections. Because queue ranks were computed on planted-error labels, rank-based real-error recall is biased; all outputs preserve this caveat and never estimate missing metrics.

@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
 
@@ -44,8 +46,14 @@ public class AgentCallbackStore {
 
  public List<Map<String, Object>> proposals(String requestId) {
   List<Map<String, Object>> out = new ArrayList<>();
+  Set<Object> seen = new HashSet<>();
   for (Entry entry : entries(requestId)) {
-   if (entry.proposals() != null) out.addAll(entry.proposals());
+   if (entry.proposals() != null) {
+    for (Map<String, Object> proposal : entry.proposals()) {
+     Object id = proposal.get("id");
+     if (id == null || seen.add(id.toString())) out.add(proposal);
+    }
+   }
   }
   return out;
  }

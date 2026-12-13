@@ -1,4 +1,5 @@
 const warningTranslations = new Map([
+  ['The current annotation already matches this proposal.', 'Nhãn hiện tại đã khớp với đề xuất này.'],
   ['No candidate boxes exist for this frame in the queue artifact.', 'Dữ liệu hàng đợi không có hộp ứng viên cho ảnh này.'],
   ['IoU is computed from existing normalized coordinates, not audited ground truth.', 'Độ chồng khớp giữa các hộp được tính từ tọa độ đã chuẩn hóa có sẵn, không phải từ dữ liệu chuẩn đã được người kiểm duyệt xác nhận.'],
   ['error_probability is a model score, not a calibrated image-level probability.', 'Điểm nghi lỗi do mô hình tính, không phải xác suất lỗi của cả ảnh đã được hiệu chỉnh.'],

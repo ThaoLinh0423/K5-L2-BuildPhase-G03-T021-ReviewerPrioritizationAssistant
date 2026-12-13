@@ -4,9 +4,11 @@ import { ElMessage } from 'element-plus';
 import { useAgent } from '../store/agent';
 import { translateAgentWarning } from '../services/agentWarnings';
 import LunaBot from './LunaBot.vue';
+import { downloadEvaluationReport } from '../services/agent';
 
 const props = defineProps({
   sessionId: [Number, String],
+  evaluation: Boolean,
   imageId: String,
   boxId: String,
   blind: Boolean,
@@ -32,12 +34,20 @@ const planExcludeReviewed = ref(false);
 const showPlan = ref(false);
 const planNotice = ref('');
 
-const suggestions = [
+const sessionKey = computed(() => props.evaluation ? 'evaluation' : props.sessionId);
+const isBlind = computed(() => !props.evaluation && props.blind);
+const suggestions = computed(() => props.evaluation ? [
+  'Duyệt 20% bắt được bao nhiêu lỗi?',
+  'So sánh với các cách xếp hạng khác',
+  'Kết quả audit thế nào?',
+  'Tiến độ pilot tới đâu rồi?',
+  'Soạn nháp báo cáo',
+] : [
   'Giải thích rủi ro ảnh này',
   'Lập kế hoạch 30 phút, 15 giây/ảnh',
   'Tìm lỗi person MISSING',
   'Báo cáo tiến độ phiên',
-];
+]);
 const classes = ['', 'person', 'rider', 'bike', 'motor', 'car', 'truck', 'bus', 'traffic light', 'traffic sign', 'train'];
 const actionLabels = {
   ADD_BOX: 'Thêm hộp',
@@ -52,16 +62,16 @@ const statusLabels = {
   insufficient_evidence: 'Thiếu bằng chứng',
   rejected: 'Bị từ chối',
 };
-const launcherStatus = computed(() => (props.blind || !agent.health ? 'off' : agent.health.status === 'ok' ? 'ok' : 'warn'));
+const launcherStatus = computed(() => (isBlind.value || !agent.health ? 'off' : agent.health.status === 'ok' ? 'ok' : 'warn'));
 const healthClass = computed(() => `dot ${launcherStatus.value}`);
-const resting = computed(() => props.blind || Boolean(agent.health && agent.health.status !== 'ok'));
+const resting = computed(() => isBlind.value || Boolean(agent.health && agent.health.status !== 'ok'));
 const lunaMood = computed(() => (resting.value ? 'sleep' : agent.loading ? 'thinking' : unread.value ? 'happy' : 'idle'));
 const bubbleText = computed(() => (resting.value ? 'Luna đang nghỉ' : agent.loading ? 'Đợi Luna nhé' : unread.value ? 'Luna đã trả lời!' : 'Hỏi Luna'));
 const launcherLabel = 'Mở Luna, trợ lý chất lượng';
-const mutationLocked = computed(() => Boolean(props.blind || props.busy || agent.mutating));
+const mutationLocked = computed(() => Boolean(isBlind.value || props.busy || agent.mutating));
 
-onMounted(() => agent.bind(props.sessionId, { blind: props.blind }));
-watch(() => [props.sessionId, props.blind], ([value, blind]) => agent.bind(value, { blind }));
+onMounted(() => agent.bind(sessionKey.value, { blind: isBlind.value }));
+watch(() => [sessionKey.value, isBlind.value], ([value, blind]) => agent.bind(value, { blind }));
 watch(open, async (value) => {
   if (!value) return;
   unread.value = false;
@@ -69,7 +79,7 @@ watch(open, async (value) => {
   if (!open.value) return;
   (textarea.value?.disabled ? closeButton.value : textarea.value)?.focus();
 });
-watch(() => ({ sessionId: props.sessionId, boundSessionId: agent.sessionId, items: agent.messages.slice() }), (value, previous) => {
+watch(() => ({ sessionId: sessionKey.value, boundSessionId: agent.sessionId, items: agent.messages.slice() }), (value, previous) => {
   if (value.sessionId !== previous.sessionId || value.boundSessionId !== previous.boundSessionId) {
     unread.value = false;
   } else if (!open.value && value.items.slice(previous.items.length).some((item) => item.role === 'assistant' || item.role === 'error')) {
@@ -80,7 +90,7 @@ watch(() => ({ sessionId: props.sessionId, boundSessionId: agent.sessionId, item
 watch(() => agent.loading, async (value) => {
   if (!value) return;
   await scrollMessages();
-  if (open.value && !props.blind) textarea.value?.focus();
+  if (open.value && !isBlind.value) textarea.value?.focus();
 });
 
 async function scrollMessages() {
@@ -118,9 +128,9 @@ function evidenceSummary(result) {
 
 function submit(textOverride) {
   const text = (typeof textOverride === 'string' ? textOverride : draft.value).trim();
-  if (!text || agent.loading || props.blind) return;
+  if (!text || agent.loading || isBlind.value) return;
   if (typeof textOverride !== 'string') draft.value = '';
-  agent.send({ sessionId: props.sessionId, message: text, imageId: props.imageId, boxId: props.boxId });
+  agent.send({ sessionId: sessionKey.value, message: text, imageId: props.evaluation ? undefined : props.imageId, boxId: props.evaluation ? undefined : props.boxId });
 }
 
 function keydown(event) {
@@ -205,8 +215,8 @@ async function sendFeedback(item, helpful) {
       </header>
 
       <div ref="scrollArea" class="agent-body">
-        <LunaBot v-if="blind" class="blind-luna" mood="sleep" />
-        <p v-if="blind" class="notice">
+        <LunaBot v-if="isBlind" class="blind-luna" mood="sleep" />
+        <p v-if="isBlind" class="notice">
           Phiên tuần tự mù: trợ lý bị vô hiệu hóa để không lộ tín hiệu AI.
         </p>
         <p v-else-if="agent.health?.status !== 'ok'" class="notice">
@@ -216,13 +226,13 @@ async function sendFeedback(item, helpful) {
           Chế độ fallback: công cụ xác định qua HTTP cục bộ, chưa bật Hermes trực tuyến.
         </p>
 
-        <div v-if="!blind && !agent.messages.length" class="luna-greeting">
+        <div v-if="!isBlind && !agent.messages.length" class="luna-greeting">
           <LunaBot class="greeting-luna" :mood="lunaMood" greeting />
           <strong>Xin chào, Luna đây!</strong>
-          <p>Luna có thể giúp gì với ảnh này?</p>
+          <p>{{ evaluation ? 'Luna hỗ trợ đánh giá TV5, audit, pilot và báo cáo.' : 'Luna có thể giúp gì với ảnh này?' }}</p>
         </div>
 
-        <div v-if="!blind" class="suggestions">
+        <div v-if="!isBlind" class="suggestions">
           <button
             v-for="suggestion in suggestions"
             :key="suggestion"
@@ -243,6 +253,7 @@ async function sendFeedback(item, helpful) {
               <span v-if="item.status && item.status !== 'ok'" class="badge">{{ statusLabels[item.status] || item.status }}</span>
             </div>
             <p class="text">{{ item.text }}</p>
+            <button v-if="item.result?.report_markdown" type="button" @click="downloadEvaluationReport(item.result)">Tải nháp báo cáo</button>
             <p v-if="item.context?.image_id" class="context">
               Ảnh {{ item.context.image_id }}<span v-if="item.context.box_id"> · hộp {{ item.context.box_id }}</span>
             </p>
@@ -263,12 +274,12 @@ async function sendFeedback(item, helpful) {
               <button type="button" @click="sendFeedback(item, true)">Hữu ích</button>
               <button type="button" @click="sendFeedback(item, false)">Chưa hữu ích</button>
             </div>
-            <div v-if="item.proposals?.length" class="proposal-list">
+            <div v-if="!evaluation && item.proposals?.length" class="proposal-list">
               <article v-for="proposal in item.proposals" :key="proposal.id" class="proposal">
                 <strong>{{ actionLabels[proposal.action] || proposal.action }}</strong>
                 <small>Ảnh {{ proposal.image_id }} · Hộp {{ proposal.box_id }} · {{ proposal.status }}</small>
                 <div class="proposal-actions">
-                  <button type="button" :disabled="blind" @click="emit('preview', proposal)">Xem trên ảnh</button>
+                  <button type="button" :disabled="isBlind" @click="emit('preview', proposal)">Xem trên ảnh</button>
                   <button type="button" :disabled="mutationLocked || dirty || proposal.status !== 'PENDING'" @click="approve(proposal)">Chấp nhận</button>
                   <button type="button" :disabled="mutationLocked || proposal.status !== 'PENDING'" @click="emit('reject', proposal)">Từ chối</button>
                 </div>
@@ -282,7 +293,7 @@ async function sendFeedback(item, helpful) {
           </p>
         </div>
 
-        <div class="plan">
+        <div v-if="!evaluation" class="plan">
           <button class="plan-toggle" type="button" @click="showPlan = !showPlan">Kế hoạch ngân sách</button>
           <div v-if="showPlan" class="plan-form">
             <label>Phần trăm <input v-model.number="planPercent" type="number" min="5" max="50" :disabled="planMinutes !== ''" /></label>
@@ -304,7 +315,7 @@ async function sendFeedback(item, helpful) {
             <label class="inline-check">
               <input v-model="planExcludeReviewed" type="checkbox" /> Bỏ qua ảnh đã duyệt
             </label>
-            <button type="button" :disabled="agent.planLoading || blind" @click="previewPlan">Xem trước</button>
+            <button type="button" :disabled="agent.planLoading || isBlind" @click="previewPlan">Xem trước</button>
           </div>
           <p v-if="planNotice" class="notice">{{ planNotice }}</p>
           <article v-for="plan in agent.plans" :key="plan.id" class="plan-card">
@@ -324,13 +335,13 @@ async function sendFeedback(item, helpful) {
           rows="3"
           maxlength="4000"
           placeholder="Hỏi về ảnh, ngân sách theo phút, lỗi nghi vấn hoặc tiến độ…"
-          :disabled="blind"
+          :disabled="isBlind"
           ref="textarea"
           @keydown="keydown"
         ></textarea>
         <div class="compose-actions">
           <small>{{ draft.length }}/4000</small>
-          <button class="send" type="button" :disabled="blind || agent.loading || !draft.trim()" @click="submit()">Gửi</button>
+          <button class="send" type="button" :disabled="isBlind || agent.loading || !draft.trim()" @click="submit()">Gửi</button>
         </div>
       </div>
     </section>
