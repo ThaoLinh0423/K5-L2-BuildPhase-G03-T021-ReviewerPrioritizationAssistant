@@ -1,0 +1,251 @@
+blind_order,image_id,image_path,timeofday,weather,scene,has_real_error,primary_error_type,all_error_types,has_critical_error,error_count,notes
+1,1639f49e-e8b76808,1639f49e-e8b76808.jpg,night,clear,city street,0,OK,,0,0,[AI] Xe tải đỗ bên phải và nhóm người cạnh cửa hàng bên trái đều có khung.
+2,31b8e096-7555b48b,31b8e096-7555b48b.jpg,daytime,partly cloudy,city street,1,MISSING,MISSING;CLASS,0,2,[AI] Xe đen sát mép phải bị gán traffic_sign thay vì car. Thiếu biển trắng trên cột cạnh hàng rào bên phải.
+3,a1186e90-4bbcda81,a1186e90-4bbcda81.jpg,daytime,overcast,city street,0,OK,,0,0,[AI] Có khung cho dãy ô tô phía trước và xe sẫm màu trên đường dốc bên phải.
+4,4b4cb9b0-8f0e44b7,4b4cb9b0-8f0e44b7.jpg,dawn/dusk,partly cloudy,city street,0,OK,,0,0,"[AI] Xe buýt sát mép trái, xe đỗ hai bên và biển giới hạn 20 đều có nhãn."
+5,40b137b3-ce0a3cf4,40b137b3-ce0a3cf4.jpg,daytime,overcast,city street,1,MISSING,MISSING,1,1,"[AI] Thiếu person trên lối đi sát dải cỏ bên phải, cạnh vật màu vàng."
+6,9530facd-cbd5c2dc,9530facd-cbd5c2dc.jpg,daytime,undefined,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign cho biển đỏ có mũi tên trên cột bên phải, dưới băng dọc màu xanh."
+7,a4da1b82-8d989aa1,a4da1b82-8d989aa1.jpg,daytime,undefined,city street,1,MISSING,MISSING,0,1,[AI] Thiếu traffic_sign cho mặt sau biển hình thoi giữa công nhân áo cam và xe tải lớn.
+8,a3a93d6b-708e3127,a3a93d6b-708e3127.jpg,night,clear,highway,0,OK,,0,0,"[AI] Xe đen bên phải, biển 35 bên trái và hai biển hình thoi dưới cầu đã được khoanh."
+9,9b530f44-2b74657a,9b530f44-2b74657a.jpg,night,rainy,highway,0,OK,,0,0,[AI] Xe bán tải bạc bên trái và xe ngược chiều bật đèn gần vạch vàng có khung riêng.
+10,4243e817-fc680034,4243e817-fc680034.jpg,daytime,overcast,highway,1,EXTRA,EXTRA,0,1,"[AI] Khung traffic_sign phía trái, trên xe màu vàng nhạt, bao biển hiệu AUTO của cửa hàng."
+11,6f2dadc9-7a96eaf6,6f2dadc9-7a96eaf6.jpg,daytime,partly cloudy,city street,1,MISSING,MISSING,0,1,[AI] Thiếu car cho ô tô tối màu lộ đuôi giữa xe đỏ và xe tải thùng xanh bên phải.
+12,33af9f8a-e3e28193,33af9f8a-e3e28193.jpg,dawn/dusk,partly cloudy,city street,1,CLASS,CLASS,0,4,"[AI] Xe bạc đang qua giao lộ bên trái và ba đèn cho người đi bộ (hai bên trái, một bên phải) bị gán traffic_sign."
+13,242f73d4-325f020c,242f73d4-325f020c.jpg,daytime,clear,residential,0,OK,,0,0,"[AI] Xe buýt mép trái, người áo đỏ bên kia đường và dãy xe đỗ bên phải đều có khung."
+14,7d2c3396-c197656a,7d2c3396-c197656a.jpg,daytime,undefined,city street,0,OK,,0,0,[AI] Xe bán tải trắng bên trái và ô tô đen gần mép phải được khoanh theo thân xe.
+15,b8b06f77-5b618032,b8b06f77-5b618032.jpg,night,clear,city street,0,OK,,0,0,[AI] Dãy người trước cửa hàng bên phải và xe trắng ở làn trái đã có nhãn.
+16,847da815-8a56e9f0,847da815-8a56e9f0.jpg,daytime,snowy,city street,1,MISSING,MISSING,0,1,[AI] Thiếu traffic_light ở hộp đèn dành cho người đi bộ trên cột dưới biển tên đường bên phải.
+17,ae420565-e57927ed,ae420565-e57927ed.jpg,daytime,snowy,city street,0,OK,,0,0,[AI] Biển xanh chỉ dẫn và biển giới hạn 55 bên phải đoạn đường phủ tuyết đã có nhãn.
+18,14b30f1a-d4136539,14b30f1a-d4136539.jpg,night,clear,city street,0,OK,,0,0,[AI] Ô tô bạc và xe đạp bên phải vạch kẻ vàng đều nằm trong khung.
+19,7aa76588-931a1926,7aa76588-931a1926.jpg,daytime,clear,city street,1,MISSING,MISSING;CLASS,0,2,[AI] Đèn bộ hành đỏ bên phải dưới biển mũi tên mang nhãn motorcycle. Thiếu đèn đỏ bên trái phía trên xe đỗ.
+20,2edb863b-fd4f0314,2edb863b-fd4f0314.jpg,night,clear,highway,0,OK,,0,0,[AI] Xe lớn và ô tô sát nhau ở làn phải có khung riêng trên đoạn đường tối.
+21,af9916b4-d7e7ce8a,af9916b4-d7e7ce8a.jpg,daytime,clear,city street,0,OK,,0,0,"[AI] Xe bưu điện trắng, cụm đèn xanh và biển tên đường Matthews đều có khung."
+22,bd355fcc-c7aa3ca3,bd355fcc-c7aa3ca3.jpg,night,clear,residential,1,MISSING,MISSING,0,1,[AI] Thiếu traffic_sign cho biển trắng gắn trên cột phía trên đuôi xe bán tải đỏ bên trái.
+23,80af9d8e-f2410385,80af9d8e-f2410385.jpg,daytime,partly cloudy,city street,1,EXTRA,EXTRA,0,1,"[AI] Hai khung traffic_light cùng bắt đầu tại (673,203) bao trùng đầu đèn xanh bên phải."
+24,0dfe4bc6-6ea308f5,0dfe4bc6-6ea308f5.jpg,daytime,clear,city street,1,MISSING,MISSING,0,2,"[AI] Thiếu hai traffic_light trên cần đèn ngang ở xa bên phải, phía trên đuôi trái xe xanh dương."
+25,a6327011-2d51b408,a6327011-2d51b408.jpg,daytime,overcast,city street,1,MISSING,MISSING,1,1,"[AI] Thiếu person cho người mặc áo xanh đứng trên vỉa hè trái giữa hai ô tô, dưới biển exhale."
+26,020cc8f8-8b679d0b,020cc8f8-8b679d0b.jpg,daytime,rainy,city street,1,CLASS,CLASS,0,3,[AI] Hai biển tên đường sát mép trái bị gán traffic_light. Đèn xanh trên cột bên trái bị gán traffic_sign.
+27,1167d3e6-3c5983a2,1167d3e6-3c5983a2.jpg,daytime,clear,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign cho biển mũi tên một chiều phía trên đèn bộ hành, dưới giàn giáo bên phải."
+28,31690fd0-6712544c,31690fd0-6712544c.jpg,daytime,snowy,city street,0,OK,,0,0,"[AI] Người áo hồng bên trái và người mặc áo phản quang sát mép phải đều có khung, cùng hai xe buýt."
+29,768d0da9-9ef695e0,768d0da9-9ef695e0.jpg,dawn/dusk,overcast,highway,0,OK,,0,0,"[AI] Xe trắng trên đỉnh dốc, xe tải phía đối diện và biển hình thoi bên trái đều có nhãn."
+30,27593cdd-f8fb8ee1,27593cdd-f8fb8ee1.jpg,night,clear,city street,0,OK,,0,0,"[AI] Taxi vàng hai làn, xe đạp sát lề trái và ba đèn xanh trên cao đều có khung."
+31,c31e94f0-25b5a72f,c31e94f0-25b5a72f.jpg,night,clear,city street,1,MISSING,MISSING,0,1,[AI] Thiếu car cho xe bật đèn pha giữa xe ngược chiều ngoài cùng có khung và đuôi SUV ở giữa.
+32,5835a86f-a977e356,5835a86f-a977e356.jpg,night,clear,highway,1,MISSING,MISSING;CLASS,0,2,"[AI] Thiếu biển trên đảo ở góc trên trái. Khung car tại (927,336) bao đèn bộ hành màu đỏ bên phải."
+33,4183370f-6351f12c,4183370f-6351f12c.jpg,daytime,undefined,city street,0,OK,,0,0,[AI] Người sát hàng rào công trình bên trái và dãy ô tô sát lề phải đều có khung.
+34,8cc99f48-20545610,8cc99f48-20545610.jpg,daytime,rainy,city street,1,MISSING,MISSING,0,3,"[AI] Thiếu ba traffic_sign cho ba biển tạm chân chữ A màu trắng đỏ dọc vỉa hè phải, cạnh xe van trắng."
+35,1de8e6d4-110f2781,1de8e6d4-110f2781.jpg,daytime,partly cloudy,city street,1,CLASS,CLASS,0,1,[AI] Biển tên đường Elton St treo cạnh đèn xanh bị gán car thay vì traffic_sign.
+36,c0020346-d539abe5,c0020346-d539abe5.jpg,daytime,clear,highway,1,MISSING,MISSING,0,1,[AI] Thiếu traffic_light cho đèn vàng treo trên cần cong dưới cầu vượt bên trái.
+37,91f0461c-989962f4,91f0461c-989962f4.jpg,night,rainy,city street,0,OK,,0,0,[AI] Xe đen sát bên phải vạch qua đường và các xe ngược chiều bật đèn đều được khoanh.
+38,133a6a64-537f4c9a,133a6a64-537f4c9a.jpg,dawn/dusk,clear,city street,0,OK,,0,0,[AI] Xe trắng đi dưới cầu cạn và hai xe buýt gần dãy trụ cầu đều có nhãn.
+39,77406c23-b7765329,77406c23-b7765329.jpg,daytime,snowy,highway,0,OK,,0,0,[AI] Xe Jeep đen và ba xe khách đỗ nối tiếp ở mép phải có khung riêng.
+40,567dc284-0089eb4e,567dc284-0089eb4e.jpg,night,rainy,city street,1,MISSING,MISSING,0,2,"[AI] Thiếu hai traffic_light màu xanh phía trên giao lộ, hai bên trục giữa làn đường ướt."
+41,9eceb37d-a0d9fc7d,9eceb37d-a0d9fc7d.jpg,night,clear,city street,0,OK,,0,0,"[AI] Có khung cho hai biển cảnh báo dừng, xe trắng bên trái và xe xanh bên phải."
+42,769136f0-f4909f03,769136f0-f4909f03.jpg,daytime,overcast,city street,0,OK,,0,0,"[AI] Người áo trắng ở lề phải, xe bạc và xe xanh lá phía trái đều có khung."
+43,58bcc213-6cf6f0c3,58bcc213-6cf6f0c3.jpg,daytime,partly cloudy,city street,1,CLASS,CLASS,0,5,"[AI] Năm biển mang nhãn traffic_light gồm biển cam hình thoi, biển cấm đi bộ, hai biển cùng cột bên dưới và biển DO NOT ENTER."
+44,ad30959a-b520db17,ad30959a-b520db17.jpg,daytime,undefined,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign cho biển tên đường nằm ngang ngay bên phải đèn xanh, dưới mái che đỏ."
+45,64135562-0f6a422e,64135562-0f6a422e.jpg,daytime,clear,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign cho biển LOCAL có mũi tên thẳng phía trên biển cấm rẽ trái, gần mép trên."
+46,c07733d0-7525eae7,c07733d0-7525eae7.jpg,daytime,clear,highway,0,OK,,0,0,[AI] Biển Ocean Pkwy và các ô tô hai phía dải phân cách bê tông đều đã được khoanh.
+47,33f1d88c-5356807a,33f1d88c-5356807a.jpg,night,rainy,highway,1,EXTRA,EXTRA;LOOSE,0,3,[AI] Ô tô đen dưới cầu giữa xe van trắng và xe bạc bị chia thành ba khung car nhỏ quanh đèn hậu và biển số.
+48,324424ef-eab6a346,324424ef-eab6a346.jpg,daytime,undefined,city street,1,MISSING,MISSING;CLASS,1,2,[AI] Thiếu car cho đầu xe ở góc dưới phải. Người đi trên vỉa hè sau SUV đen bị gán rider thay vì person.
+49,c75e23fe-086d84a6,c75e23fe-086d84a6.jpg,daytime,undefined,city street,0,OK,,0,0,[AI] Khung xe van bạc sát phía trước và biển STOP bên phải khớp với ảnh.
+50,596f3a17-44dd818a,596f3a17-44dd818a.jpg,night,clear,residential,0,OK,,0,0,[AI] Hai cụm đèn đỏ trên cao và xe màu đen đi ngang giao lộ đều đã được khoanh.
+51,639e59d6-fd978cf7,639e59d6-fd978cf7.jpg,daytime,undefined,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu biển cảnh báo màu vàng ở lề phải, ngay bên trái đèn đỏ nhỏ phía trên người áo sáng."
+52,5c295b82-89599e71,5c295b82-89599e71.jpg,daytime,partly cloudy,highway,1,CLASS,CLASS,0,1,"[AI] Xe Jeep đen đối diện, sát bên trái dải phân cách, mang nhãn truck thay vì car."
+53,ba4d05f6-e11a4967,ba4d05f6-e11a4967.jpg,daytime,clear,highway,0,OK,,0,0,"[AI] Xe buýt sát mép trái, taxi trắng trước mặt và các đèn xanh có nhãn riêng."
+54,0f714f70-ea1a1499,0f714f70-ea1a1499.jpg,night,rainy,city street,0,OK,,0,0,[AI] Xe ngược chiều có đèn pha sáng và cụm đèn tín hiệu bên phải giao lộ đều có khung.
+55,3d42f6f5-959253b8,3d42f6f5-959253b8.jpg,daytime,overcast,city street,1,MISSING,MISSING,0,2,"[AI] Thiếu hai đầu đèn tín hiệu trên nền tường vàng đối diện, gần góc nhà giữa hai cụm đèn xanh."
+56,2ba02eed-a272ffd7,2ba02eed-a272ffd7.jpg,daytime,undefined,city street,1,MISSING,MISSING,0,1,[AI] Thiếu biển tên đường xanh nhỏ ngay sát bên phải đèn đếm ngược cho người đi bộ.
+57,472815e4-616d7138,472815e4-616d7138.jpg,night,clear,residential,1,CLASS,CLASS,0,1,"[AI] Xe buýt nhỏ màu trắng bên trái, có dãy cửa kính sườn và cửa lên xuống, bị gán truck."
+58,0fa9214d-857fb009,0fa9214d-857fb009.jpg,night,snowy,city street,0,OK,,0,0,"[AI] Taxi vàng có đèn nóc, xe ở sát bên phải và hai biển đỏ bên trái có khung."
+59,8a7f5222-0fd844dd,8a7f5222-0fd844dd.jpg,daytime,overcast,city street,0,OK,,0,0,[AI] Xe tải thùng có chữ ideal và hàng ô tô đỗ dọc con dốc đã có nhãn.
+60,03112119-f95037cc,03112119-f95037cc.jpg,daytime,rainy,city street,1,MISSING,MISSING,0,4,[AI] Thiếu ba đèn xanh gần tâm ảnh ở giao lộ phía trước và mặt sau biển tròn phía trên xe đen bên phải.
+61,7672e8f1-1d3ec486,7672e8f1-1d3ec486.jpg,daytime,clear,city street,1,CLASS,CLASS,0,2,"[AI] Biển tên đường ngang bên phải tại (960,215) và ô tô trắng thứ hai bên trái lần lượt bị gán car và truck."
+62,834e32d4-797c5a80,834e32d4-797c5a80.jpg,night,overcast,city street,1,CLASS,CLASS,0,1,"[AI] Xe tải thùng trắng đầu xanh bên trái, phía sau sedan xám, bị gán car."
+63,590c0289-225898e4,590c0289-225898e4.jpg,dawn/dusk,partly cloudy,city street,0,OK,,0,0,[AI] Các nhóm người đứng sát lề hai bên đường và cụm đèn xanh ở góc trên phải đã được khoanh.
+64,1a5d0011-9d90ecd6,1a5d0011-9d90ecd6.jpg,daytime,undefined,city street,0,OK,,0,0,[AI] Xe tải thu gom rác bên trái và hai xe trắng có sọc cam xanh bên phải đều có khung.
+65,622af22a-a98ff126,622af22a-a98ff126.jpg,daytime,overcast,city street,1,MISSING,MISSING,0,3,"[AI] Thiếu hai đèn tín hiệu ngoài xa, một bên trái xe đen và một cạnh biển tên đường, cùng biển trạm xe buýt dưới cờ PS1."
+66,ac39d23e-df628124,ac39d23e-df628124.jpg,daytime,overcast,city street,1,MISSING,MISSING,0,1,[AI] Thiếu traffic_sign cho biển trắng trên cột bên trái phía trên dãy ô tô đỗ.
+67,5c4d4a27-77892b24,5c4d4a27-77892b24.jpg,daytime,clear,highway,0,OK,,0,0,"[AI] Biển Hopkins Ave, đèn mũi tên đỏ và xe tải trắng sau ngã tư đã có khung."
+68,4414a470-c5a7db50,4414a470-c5a7db50.jpg,night,rainy,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu car cho xe có đôi đèn pha sáng ở phía đối diện gần lề trái, bên phải bảng sáng."
+69,354cc143-67b6a257,354cc143-67b6a257.jpg,night,rainy,city street,0,OK,,0,0,"[AI] Người trong bóng tối bên trái, hai đèn xanh và các xe trước vạch sang đường đã có khung."
+70,af263edb-59ce874e,af263edb-59ce874e.jpg,night,clear,city street,0,OK,,0,0,[AI] Đèn xanh hai bên đường và ba xe phía trước trạm xăng có nhãn.
+71,8edb33ee-ec1bc2e0,8edb33ee-ec1bc2e0.jpg,daytime,overcast,city street,1,MISSING,MISSING;CLASS,0,2,[AI] Xe buýt đỏ trắng sát mép trái bị gán traffic_light. Thiếu đèn bộ hành phía dưới cụm đèn cạnh tường gạch phải.
+72,29f0dfa7-454c896f,29f0dfa7-454c896f.jpg,dawn/dusk,snowy,residential,0,OK,,0,0,[AI] Người đi ngang giữa đường và hai người sát mép phải vỉa hè đều có khung.
+73,1db70110-e028541e,1db70110-e028541e.jpg,daytime,undefined,city street,0,OK,,0,0,"[AI] Người dắt chó qua đường, biển công trường màu cam và xe van trắng phía sau đều có khung."
+74,1127aff5-4ea6729c,1127aff5-4ea6729c.jpg,daytime,snowy,highway,0,OK,,0,0,"[AI] Biển Cherry St, xe Hyundai đỗ trước vạch và các đèn cạnh chân cầu có nhãn."
+75,84c59ad5-e252f1de,84c59ad5-e252f1de.jpg,night,clear,city street,0,OK,,0,0,"[AI] Taxi vàng trước mặt, người bên góc trái giao lộ và hai xe qua đường bên phải đều được khoanh."
+76,c33ff185-93a0dd91,c33ff185-93a0dd91.jpg,undefined,undefined,tunnel,0,OK,,0,0,[AI] Xe khách lớn bên trái và ô tô con bật đèn phanh trong hầm có khung tách biệt.
+77,74d9b60c-02029d26,74d9b60c-02029d26.jpg,night,clear,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign cho biển vàng trên dầm cầu, ngay bên trái đèn xanh gần nhất."
+78,08f90823-bf09bf13,08f90823-bf09bf13.jpg,daytime,clear,residential,0,OK,,0,0,[AI] Người mặc áo đỏ trước dãy nhà gạch và biển một chiều ở góc phải đều có nhãn.
+79,9d7e33d3-36c05b13,9d7e33d3-36c05b13.jpg,daytime,partly cloudy,city street,0,OK,,0,0,[AI] Hai xe tải cạnh góc phố và xe đen thò ra từ mép phải đã có khung.
+80,2e51558a-cc87346e,2e51558a-cc87346e.jpg,daytime,partly cloudy,highway,1,LOOSE,LOOSE,0,1,"[AI] Khung car của xe trắng mép phải kéo xuống tận y=694, chồng sâu lên bảng táp lô dưới thân xe."
+81,5732191c-7c8d7f1c,5732191c-7c8d7f1c.jpg,night,clear,city street,0,OK,,0,0,[AI] Có khung cho xe buýt gần bảng sáng và người ở sát tường bên phải.
+82,3927fe20-e96329f5,3927fe20-e96329f5.jpg,night,clear,city street,0,OK,,0,0,[AI] Người đeo ba lô giữa vạch qua đường và tín hiệu bộ hành trắng đều có khung.
+83,25c820ef-4b95570e,25c820ef-4b95570e.jpg,daytime,clear,highway,0,OK,,0,0,[AI] Biển xanh trên đường dẫn và xe đỏ ở làn tách bên trái đã có nhãn.
+84,56c01aac-02ef346f,56c01aac-02ef346f.jpg,daytime,clear,city street,1,MISSING,MISSING,1,1,"[AI] Thiếu person cho người mặc đồ xanh đậm tại x≈618, giữa người áo sáng và người áo tối trên vỉa hè phải."
+85,58e60c7e-a4dde9c0,58e60c7e-a4dde9c0.jpg,daytime,snowy,highway,0,OK,,0,0,"[AI] Xe tải thùng giữa đường, hai xe tải bên phải và biển treo bên trái đều có khung."
+86,0e715bd0-509ed37b,0e715bd0-509ed37b.jpg,daytime,partly cloudy,city street,1,LOOSE,LOOSE,1,1,"[AI] Khung person cạnh đuôi xe đỏ bên phải dừng ở y=374, cắt cả hai cẳng chân tới khoảng y=390."
+87,77406c23-842f73cd,77406c23-842f73cd.jpg,daytime,snowy,highway,0,OK,,0,0,"[AI] Đã khoanh biển cua trái, dãy xe sát nhà và xe bán tải đen bên phải."
+88,9001e18b-bdb457eb,9001e18b-bdb457eb.jpg,daytime,clear,city street,0,OK,,0,0,"[AI] Xe tải ở góc giao bên trái, xe van trắng và ô tô tối màu làn phải đều đã khoanh."
+89,4759bd0f-24886599,4759bd0f-24886599.jpg,night,clear,city street,0,OK,,0,0,[AI] Hai xe sát mép ảnh cùng các ô tô và đèn tín hiệu xa giữa đường đã có khung.
+90,3e6c7988-13461d9d,3e6c7988-13461d9d.jpg,daytime,foggy,highway,0,OK,,0,0,"[AI] Xe buýt ngược chiều, người cạnh cột và cụm biển một chiều bên phải đều có nhãn."
+91,7abc9a80-8d07d2de,7abc9a80-8d07d2de.jpg,daytime,undefined,highway,0,OK,,0,0,"[AI] Xe van trắng, nhóm người bên trái và các đèn mũi tên dưới cầu đều đã khoanh."
+92,9943a4ca-70dd6b2c,9943a4ca-70dd6b2c.jpg,daytime,undefined,city street,0,OK,,0,0,"[AI] Đã khoanh người áo cam, xe tải cạnh hàng cọc và người cùng xe đạp sát rào bên phải."
+93,68c11534-b5f578ca,68c11534-b5f578ca.jpg,daytime,clear,highway,1,CLASS,CLASS,0,2,[AI] Xe hai bánh dưới rider bên phải bị gán car. Xe buýt có dãy cửa sổ và bảng tuyến sau đuôi ở giữa bị gán truck.
+94,b6377978-3fa655d3,b6377978-3fa655d3.jpg,daytime,undefined,residential,0,OK,,0,0,"[AI] Xe tải sát mép trái, hai xe máy ở lề phải và hai người phía sau đã được khoanh."
+95,168f3a39-55997cb9,168f3a39-55997cb9.jpg,night,clear,city street,0,OK,,0,0,"[AI] Xe trắng ở mép phải, dãy xe ngược chiều và hai người trong bóng tối bên phải đã có khung."
+96,b603f785-b94d2adc,b603f785-b94d2adc.jpg,night,clear,city street,0,OK,,0,0,"[AI] Taxi vàng gần camera, xe buýt bên trái và dãy đèn xanh phía trên đã có nhãn."
+97,6c03a466-63156432,6c03a466-63156432.jpg,daytime,undefined,residential,0,OK,,0,0,[AI] Bốn xe đỗ nối đuôi và hai mặt đèn có biểu tượng bàn tay đều đã khoanh.
+98,06ae2a19-19a1f811,06ae2a19-19a1f811.jpg,daytime,undefined,city street,0,OK,,0,0,"[AI] Xe van giữa đường, xe đạp sát gốc cây bên phải và nhóm người trên vỉa hè đã có khung."
+99,44d406b4-220fc62e,44d406b4-220fc62e.jpg,dawn/dusk,clear,city street,0,OK,,0,0,"[AI] Đã khoanh taxi vàng, xe thu gom rác bên phải và đèn xanh trên cao."
+100,3ea9f3fe-c1ed2d21,3ea9f3fe-c1ed2d21.jpg,daytime,partly cloudy,highway,0,OK,,0,0,[AI] Xe bạc giữa hai xe tối màu và biển cảnh báo cua phía trước đều có nhãn.
+101,5123dde0-c273e0b4,5123dde0-c273e0b4.jpg,daytime,clear,highway,1,MISSING,MISSING,0,2,"[AI] Thiếu hai traffic_sign xếp dọc trên cột sát mép phải, gồm biển cấm đỗ và biển đỗ hai giờ."
+102,270f9f1a-fee67a87,270f9f1a-fee67a87.jpg,night,clear,city street,0,OK,,0,0,[AI] Hai người đi xe đạp sau xe trắng có đủ cặp nhãn rider và bicycle.
+103,9ca4b957-0eac3e5e,9ca4b957-0eac3e5e.jpg,dawn/dusk,clear,city street,0,OK,,0,0,[AI] Xe chở container giữa đường và biển tốc độ 25 bên phải đã được khoanh.
+104,49da9b13-046c6100,49da9b13-046c6100.jpg,daytime,overcast,highway,0,OK,,0,0,"[AI] Đã khoanh ba xe bên trái, dãy xe bên phải và biển cảnh báo vàng ở khúc cua."
+105,18ca3d6f-294d3c46,18ca3d6f-294d3c46.jpg,daytime,undefined,city street,1,CLASS,CLASS,1,2,[AI] Người đứng trước cửa đỏ bên phải bị gán traffic_light. Đèn có biểu tượng người đi bộ cạnh cầu thang lại gán traffic_sign.
+106,9feb388a-0256b69c,9feb388a-0256b69c.jpg,daytime,undefined,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign quy định đỗ xe màu đỏ trắng trên cột sát tường gạch bên phải, trên bảng xanh nhỏ."
+107,761ec5a6-d4d1b7f3,761ec5a6-d4d1b7f3.jpg,night,clear,city street,0,OK,,0,0,"[AI] Đã khoanh xe chạy trước, đôi đèn xanh và các xe đỗ gần biển hiệu sáng bên phải."
+108,7797fea2-c37f9856,7797fea2-c37f9856.jpg,daytime,clear,highway,0,OK,,0,0,[AI] Biển lối ra bị cắt ở mép phải và các xe trên đường song song đã có khung.
+109,77e0a5d6-8051bd18,77e0a5d6-8051bd18.jpg,dawn/dusk,clear,highway,0,OK,,0,0,"[AI] Xe bạc ngay trước, xe trắng cắt mép trái và các xe sau dải phân cách đều có khung."
+110,07006b61-9e46ac40,07006b61-9e46ac40.jpg,daytime,undefined,city street,1,CLASS,CLASS,0,1,"[AI] Xe mô tô xanh dựng sát vỉa hè bên phải bị gán bicycle, thấy rõ đầu xe và lốp trước bản rộng."
+111,75316b56-87b8bad0,75316b56-87b8bad0.jpg,daytime,rainy,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign màu đỏ trắng trên cột dưới biển tên đường xanh bên phải, ngay cạnh xe công trình."
+112,941e06a9-53685e93,941e06a9-53685e93.jpg,daytime,undefined,city street,0,OK,,0,0,"[AI] Bốn người bên phải, ô tô đen đỗ trước mặt và hai cụm đèn vàng đều đã khoanh."
+113,8a66c6a0-cbe85a0b,8a66c6a0-cbe85a0b.jpg,daytime,overcast,city street,1,MISSING,MISSING;CLASS;EXTRA,1,3,[AI] Thiếu đèn cho người đi bộ trên xe đen bên trái. Xe cảnh sát giữa đường bị gán truck. Khung person ở gầm xe đen chỉ bao bóng tối.
+114,950b068f-4078d28d,950b068f-4078d28d.jpg,daytime,snowy,city street,1,CLASS,CLASS,0,3,[AI] Xe giao hàng UPS bên trái bị gán bus. Hai SUV đỗ nối tiếp cạnh xe UPS bị gán truck thay vì car.
+115,76df02f8-0281381f,76df02f8-0281381f.jpg,daytime,overcast,highway,0,OK,,0,0,"[AI] Xe bạc sát dải phân cách, xe phía trước ở khúc cua và mặt sau biển trên cao đều có nhãn."
+116,2e0da592-d3fdb562,2e0da592-d3fdb562.jpg,daytime,overcast,city street,0,OK,,0,0,"[AI] Xe đen tiền cảnh, xe tải trắng bên phải và người xem điện thoại trên vỉa hè đã có khung."
+117,b1415b53-2635aac5,b1415b53-2635aac5.jpg,daytime,undefined,residential,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign ở góc giao bên trái, thấy rõ mặt sau hình chữ nhật trên cột trước tường đỏ."
+118,10c8f3c5-d49ebc5f,10c8f3c5-d49ebc5f.jpg,dawn/dusk,partly cloudy,city street,0,OK,,0,0,"[AI] SUV đen giữa ảnh, xe trắng ngược chiều và người đứng ở đầu dãy cửa hàng bên trái đã có khung."
+119,3f3a389d-00b0c924,3f3a389d-00b0c924.jpg,daytime,overcast,city street,0,OK,,0,0,[AI] Có khung cho xe đen gần máy quay và dãy xe đỗ sát hàng rào bên phải.
+120,bba4ee51-616d23a7,bba4ee51-616d23a7.jpg,daytime,partly cloudy,residential,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign tên đường ANZA ở sát mép trái, phía trên xe bạc đỗ trên dốc."
+121,764e9ae4-f74487b8,764e9ae4-f74487b8.jpg,night,clear,highway,0,OK,,0,0,"[AI] Hai xe đi dưới cầu, biển xanh bên trái và cụm biển vàng, trắng bên phải đã được khoanh."
+122,b9fdf8bf-42564342,b9fdf8bf-42564342.jpg,daytime,clear,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign hình thoi nhìn từ phía sau, ngay trên góc trái xe buýt ở lối lên cầu."
+123,72e454c2-b859c1ac,72e454c2-b859c1ac.jpg,daytime,clear,city street,0,OK,,0,0,"[AI] Xe trắng phía trước, các xe buýt qua dải phân cách và biển xanh gần cây cọ đã có nhãn."
+124,85fe51b4-a0a56f88,85fe51b4-a0a56f88.jpg,night,clear,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign dạng bảng ngang sáng màu sát bên phải đèn xanh ở xa, khoảng x=600, y=286."
+125,7d40cbe6-fb4d1d31,7d40cbe6-fb4d1d31.jpg,daytime,undefined,city street,1,CLASS,CLASS;EXTRA,0,2,[AI] Xe ba bánh mui xanh bên phải bị gán car. Thừa traffic_sign trên băng rôn đỏ trắng ở cột đèn phía trên xe.
+126,fe1d74f0-5cdc4057,fe1d74f0-5cdc4057.jpg,daytime,clear,city street,1,MISSING,MISSING;EXTRA,1,3,[AI] Thiếu traffic_light treo xa ở x=245. Khung person trước xe xám chỉ bao tấm bảng dựng nghiêng. Áp phích MoMA PS1 bị khoanh traffic_sign.
+127,2e05d9a8-39c45b46,2e05d9a8-39c45b46.jpg,daytime,clear,highway,0,OK,,0,0,[AI] Xe đen sát dải phân cách và xe trắng bên dưới biển lối ra số 17 đều có khung.
+128,8abafb30-49e9c445,8abafb30-49e9c445.jpg,night,clear,city street,1,EXTRA,EXTRA,0,1,"[AI] Thừa car kích thước 3 × 9 px ở x=560, y=581, chỉ có ánh sáng phản chiếu trên nắp ca-pô."
+129,145073f2-aa74bd04,145073f2-aa74bd04.jpg,daytime,clear,highway,0,OK,,0,0,"[AI] Xe tải thùng cao, xe bán tải bên phải và biển lối ra Hillside Ave đều đã khoanh."
+130,908f200c-47d77a6b,908f200c-47d77a6b.jpg,daytime,clear,highway,0,OK,,0,0,"[AI] Xe tải có cần cẩu phía phải, đầu xe xanh ở góc và các xe đối diện đều có khung."
+131,a86fe96d-b6992f8d,a86fe96d-b6992f8d.jpg,night,clear,city street,1,MISSING,MISSING;CLASS,0,2,[AI] Đèn xanh sát đuôi trái xe bạc chưa được khoanh. Đèn xanh ở x=417 bên kia đường lại bị gán car.
+132,6e24ce30-ed58e33b,6e24ce30-ed58e33b.jpg,daytime,clear,city street,0,OK,,0,0,"[AI] Xe trắng bên trái, xe Honda sẫm màu và hai xe phía bên kia đường đều đã khoanh."
+133,7d2a1368-2ba18edd,7d2a1368-2ba18edd.jpg,night,clear,city street,0,OK,,0,0,"[AI] Xe bán tải trắng bên trái, xe đen phanh phía trước và hai cụm đèn đỏ đã có nhãn."
+134,22b32f53-a504fda5,22b32f53-a504fda5.jpg,night,clear,city street,0,OK,,0,0,"[AI] Xe đen dừng giữa đường, đèn xanh phía trên và đèn cho người đi bộ cạnh cửa hàng đều đã khoanh."
+135,9eceb37d-bc51c1ad,9eceb37d-bc51c1ad.jpg,night,clear,city street,0,OK,,0,0,[AI] Đèn tín hiệu trước cây xăng và xe tải dưới cầu bên trái đều có khung.
+136,6fa4d060-fd7401a6,6fa4d060-fd7401a6.jpg,night,clear,highway,0,OK,,0,0,[AI] Hai ô tô gần nhất và các đốm đèn đuôi xe xa hơn giữa hai làn đã được khoanh.
+137,b4b09f5b-11633a17,b4b09f5b-11633a17.jpg,night,clear,city street,1,CLASS,CLASS,0,1,"[AI] Xe buýt màu trắng phía trước bên phải có kính sau và màn hình tuyến, bị gán truck thay vì bus."
+138,367513dd-aea6e03e,367513dd-aea6e03e.jpg,daytime,snowy,city street,1,EXTRA,EXTRA,0,1,"[AI] Thừa khung car ở góc trên trái, chỉ bao mặt sau tấm biển và một phần biển STOP đã có nhãn."
+139,bd355fcc-b2b25a24,bd355fcc-b2b25a24.jpg,night,clear,residential,0,OK,,0,0,"[AI] Hai dãy xe đỗ dọc đường, gồm cả xe bạc gần nhất bên phải, đã có khung."
+140,c1e10ddc-10a024c6,c1e10ddc-10a024c6.jpg,daytime,overcast,residential,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign nhỏ màu đỏ trắng trên cột sát nhà trắng, ngay bên trái biển STOP phía phải."
+141,5ac4492b-364c1eb2,5ac4492b-364c1eb2.jpg,daytime,undefined,city street,1,MISSING,MISSING,0,2,[AI] Thiếu traffic_sign đỏ trắng phía trên dãy xe đạp bên phải và một traffic_light xanh treo xa bên trái ở x=665.
+142,9402ef41-92965608,9402ef41-92965608.jpg,daytime,rainy,city street,0,OK,,0,0,"[AI] Xe Ford bạc, người áo đỏ trước cửa hàng và hai bảng quy định đỗ xe bên phải đã có khung."
+143,4d031767-73b062a9,4d031767-73b062a9.jpg,daytime,overcast,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu truck cho thùng xe lớn có đuôi mở màu đen ở cuối đường, sau ô tô đen lệch trái, x≈405."
+144,80bcaf9f-c53189c0,80bcaf9f-c53189c0.jpg,night,clear,highway,0,OK,,0,0,"[AI] Đèn xanh treo trên giao lộ, biển mũi tên trên đảo và hàng xe đối diện đã có nhãn."
+145,9530facd-8d0c8913,9530facd-8d0c8913.jpg,daytime,clear,highway,1,CLASS,CLASS;EXTRA,0,2,[AI] Xe bán kem trắng xanh có hình kem bị gán bus thay vì truck. Khung traffic_sign sát bên trái xe bao gương chiếu hậu dưới.
+146,897e0d55-33c55ba9,897e0d55-33c55ba9.jpg,daytime,snowy,city street,0,OK,,0,0,"[AI] Biển mũi tên hai hướng, xe buýt trường học và các đèn đỏ phía trên đã được khoanh."
+147,59c6f095-9de9e614,59c6f095-9de9e614.jpg,dawn/dusk,clear,city street,1,CLASS,CLASS,0,2,"[AI] Hai ô tô ngược chiều, xe đen sát mép trái và xe đỏ sau thân cây, đều bị gán traffic_sign thay vì car."
+148,0493b187-7be8efea,0493b187-7be8efea.jpg,daytime,partly cloudy,city street,0,OK,,0,0,"[AI] Xe xám sát cửa hàng, xe trắng đang chạy và dãy xe đỗ dưới tán cây đều có khung."
+149,8047ade7-95e8720f,8047ade7-95e8720f.jpg,daytime,undefined,city street,0,OK,,0,0,"[AI] Xe van tối màu giữa đường, các xe ở xa và biển ven đường trong tán cây đã có nhãn."
+150,1ce7f845-61794103,1ce7f845-61794103.jpg,daytime,overcast,city street,0,OK,,0,0,"[AI] Nhóm người cạnh xe trắng bên phải, biển một chiều và dãy xe trước mái che đỏ đã có khung."
+151,aba4d491-d33d9046,aba4d491-d33d9046.jpg,night,rainy,highway,0,OK,,0,0,[AI] Xe buýt màu trắng và ô tô chạy sát sau xe buýt đã có nhãn riêng dù kính bị nhòe.
+152,3dc1303d-9c69e1e0,3dc1303d-9c69e1e0.jpg,night,clear,city street,0,OK,,0,0,[AI] Đèn xanh cạnh biển cấm quay đầu và dãy xe trong bóng tối bên phải đều đã khoanh.
+153,60b1e4f3-05667801,60b1e4f3-05667801.jpg,daytime,partly cloudy,city street,1,MISSING,MISSING;LOOSE,0,2,"[AI] Thiếu traffic_light ở cột biển W 47 St bên phải. Khung car dưới giữa ảnh cắt mất cả nóc và kính sau xe xám, bắt đầu ở y=645 thay vì khoảng 610."
+154,b11d3a0d-e3c248c9,b11d3a0d-e3c248c9.jpg,daytime,partly cloudy,highway,1,MISSING,MISSING,0,2,"[AI] Thiếu traffic_light đang đỏ dưới cầu, ngay trên biển cấm ở x=310, và car màu đen lộ phía trái đuôi xe tải."
+155,8ccdb6eb-ca74086e,8ccdb6eb-ca74086e.jpg,daytime,snowy,highway,0,OK,,0,0,"[AI] Hai SUV tối màu ở hai làn, các xe xen giữa và phần biển xanh cắt mép trên đã có nhãn."
+156,b8b9ffae-d3cb2bbd,b8b9ffae-d3cb2bbd.jpg,daytime,partly cloudy,residential,1,MISSING,MISSING;CLASS,0,2,"[AI] Thiếu traffic_sign tên đường xanh phía trái trên tường có tranh vẽ, x≈400. Xe van chở thiết bị SunPower bị gán bus."
+157,a118fb8c-5779d180,a118fb8c-5779d180.jpg,daytime,snowy,residential,0,OK,,0,0,"[AI] Các ô tô đỗ hai bên đường tuyết, xe đỏ phía trước, xe tải nhỏ phía xa và biển cấm đỗ bên phải đều có khung."
+158,1d358439-0d2c62bb,1d358439-0d2c62bb.jpg,night,clear,city street,0,OK,,0,0,"[AI] Các ô tô bật đèn hai chiều, xe đỗ lề phải, cụm đèn xanh và các biển trên cột bên phải đều đã được khoanh."
+159,0399d2ac-9bffb35b,0399d2ac-9bffb35b.jpg,dawn/dusk,partly cloudy,highway,0,OK,,0,0,"[AI] Xe cẩu lớn bên trái, các ô tô phía trước và dãy xe, xe tải trên cầu vượt song song đều có nhãn."
+160,5707e936-b2de9869,5707e936-b2de9869.jpg,night,rainy,city street,0,OK,,0,0,"[AI] Xe bưu chính trắng bên trái, các taxi vàng, người đi bộ gần lề phải và các đèn tín hiệu, biển báo đều có khung."
+161,a011f8a6-3fb504f1,a011f8a6-3fb504f1.jpg,daytime,snowy,city street,1,EXTRA,EXTRA,0,1,"[AI] Khung bus tại (389, 302, 424, 319) bao biển mái hiên màu vàng của cửa hàng ở cuối đường, không có xe buýt."
+162,a16daafe-01fc534b,a16daafe-01fc534b.jpg,daytime,partly cloudy,city street,1,CLASS,CLASS;EXTRA,0,2,"[AI] Xe buýt trường học màu vàng thứ hai đỗ sau xe buýt đầu bên phải bị gán car thay vì bus tại (758, 277, 780, 320); thừa một khung car trùng lặp trên cùng ô tô ở xa gần dải phân cách (678, 278, 694, 298 và 681, 278, 695, 296)."
+163,7b6b5ad6-69575bf7,7b6b5ad6-69575bf7.jpg,daytime,clear,residential,1,CLASS,CLASS,0,1,"[AI] Xe nâng cần công trình màu cam cỡ lớn bên phải (803, 180, 896, 327) bị gán car thay vì truck."
+164,48ad9d98-3416dd20,48ad9d98-3416dd20.jpg,daytime,overcast,highway,1,MISSING,MISSING,0,1,"[AI] Thiếu khung traffic_sign cho biển chữ P màu trắng trên cột bên phải phía trên xe đỏ, gắn trước hộp đèn bộ hành tại (746, 247)."
+165,3ebef51a-b9569dc6,3ebef51a-b9569dc6.jpg,daytime,clear,highway,0,OK,,0,0,"[AI] Các biển chỉ dẫn trên giá long môn, ô tô trắng phía trước và ba xe trên đường dẫn bên trái đều có khung."
+166,117a25ea-7cdd5bc8,117a25ea-7cdd5bc8.jpg,dawn/dusk,clear,city street,0,OK,,0,0,"[AI] Ba xe tải phía trước, các ô tô hai bên và hàng đèn tín hiệu, biển báo dọc dải phân cách đều đã được khoanh."
+167,ad7083b0-d2a0e84f,ad7083b0-d2a0e84f.jpg,daytime,clear,city street,0,OK,,0,0,"[AI] Các xe dưới cầu thép, người đi bộ trên vỉa hè phải và hệ thống đèn, biển báo hai bên đều có khung."
+168,346ad30d-12dd3773,346ad30d-12dd3773.jpg,night,clear,residential,0,OK,,0,0,[AI] Các xe đỗ hai bên đường tối và cụm đèn tín hiệu màu đỏ phía trên giao lộ đều đã được đánh dấu.
+169,7282c3cb-c068639d,7282c3cb-c068639d.jpg,daytime,overcast,city street,0,OK,,0,0,"[AI] Xe Honda xám phía trước, SUV trắng bên trái và biển 25 đều có khung."
+170,72fe8eee-d0d3e28f,72fe8eee-d0d3e28f.jpg,night,clear,city street,1,MISSING,MISSING,0,2,[AI] Thiếu traffic_sign cho hai biển hình thoi màu cam hai bên đường trước tòa nhà xanh.
+171,3d859bb8-fd3b6767,3d859bb8-fd3b6767.jpg,night,clear,city street,0,OK,,0,0,[AI] Người áo kẻ trên vạch qua đường bên phải và ô tô đen phía trước đều được khoanh.
+172,b7a9b166-a7b6abec,b7a9b166-a7b6abec.jpg,daytime,snowy,city street,1,EXTRA,EXTRA,0,1,"[AI] Khung car ở x720–785, y223–226 chỉ là một dải trên nóc xe bên phải, xe phía dưới đã có khung riêng."
+173,9e72ee83-de1392cf,9e72ee83-de1392cf.jpg,daytime,clear,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign cho biển trắng trên cọc ngay sau bụi cây trái, phía bên phải biển STOP."
+174,444bd1cc-7d5dfab3,444bd1cc-7d5dfab3.jpg,daytime,partly cloudy,residential,1,EXTRA,EXTRA,1,1,"[AI] Thừa khung person 15 × 6 px phía trên đầu người xách túi ở bên trái, người này đã có khung trọn thân."
+175,58b5120e-e82a65e4,58b5120e-e82a65e4.jpg,night,snowy,city street,1,CLASS,CLASS;EXTRA,0,2,"[AI] Xe tải thùng ngược chiều bên trái bị gán car, phần chữ trên thùng còn bị khoanh thành traffic_sign."
+176,1ada0a2f-a5f3d2a6,1ada0a2f-a5f3d2a6.jpg,daytime,overcast,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign cho biển có hình xe đạp ở mép trên, cùng cột với biển đỏ gần đèn đi bộ."
+177,80af9d8e-35b2f01f,80af9d8e-35b2f01f.jpg,daytime,clear,city street,1,MISSING,MISSING,1,2,[AI] Thiếu person bên hàng rào sau xe đen sát phải và traffic_sign trắng đỏ sát đèn đi bộ bên phải.
+178,06791257-e4a5e0a5,06791257-e4a5e0a5.jpg,dawn/dusk,rainy,city street,0,OK,,0,0,"[AI] Xe trắng sát phải, dãy xe dưới cầu thép và hai đèn xanh phía xa đều có khung."
+179,8641f2f1-94e9a441,8641f2f1-94e9a441.jpg,daytime,clear,city street,1,MISSING,MISSING,0,2,[AI] Thiếu car cho xe van trắng sau ô tô đen bên trái và traffic_light treo phía xa giữa phố.
+180,908545b7-aebc873a,908545b7-aebc873a.jpg,dawn/dusk,undefined,city street,1,MISSING,MISSING,0,1,[AI] Thiếu truck cho thùng xe trắng có chữ Keystone sát lề trái sau taxi vàng.
+181,06ce2498-6092fb43,06ce2498-6092fb43.jpg,daytime,overcast,city street,1,MISSING,MISSING,0,1,[AI] Thiếu traffic_sign cho biển tên phố nằm ngang bên phải cột đèn cạnh hàng cây.
+182,01ad8d8a-49bb0c93,01ad8d8a-49bb0c93.jpg,night,snowy,city street,1,MISSING,MISSING,0,3,"[AI] Thiếu biển vàng và hai đèn tín hiệu cho người đi bộ trên cột bên trái, ngay dưới biển tên đường."
+183,929a97a1-e2524d35,929a97a1-e2524d35.jpg,daytime,partly cloudy,city street,0,OK,,0,0,"[AI] Xe tải trắng phía trước và dãy ô tô đỗ sát hai lề đều có khung, phần sau hàng rào khó phân biệt."
+184,7ce62224-601400f1,7ce62224-601400f1.jpg,dawn/dusk,undefined,city street,0,OK,,0,0,"[AI] Xe buýt giữa đường, xe van trắng sát phải và nhóm người trên hè trái đều có khung."
+185,05a45cbf-ffa8ddde,05a45cbf-ffa8ddde.jpg,night,clear,city street,1,CLASS,CLASS;EXTRA,0,3,"[AI] Xe buýt có bảng tuyến sáng ở mép phải bị gán truck, hai khung traffic_sign phía trên khoanh vào cửa sổ tòa nhà."
+186,1f13032d-ef6641fe,1f13032d-ef6641fe.jpg,daytime,partly cloudy,highway,0,OK,,0,0,"[AI] Ô tô trắng trước mặt, xe ngược chiều sát trái và hai biển cảnh báo vàng đều có khung."
+187,9ca2fdeb-5fca98df,9ca2fdeb-5fca98df.jpg,daytime,partly cloudy,highway,0,OK,,0,0,"[AI] Xe bán tải bạc ngược chiều, xe đen đi trước và biển bên phải trong bóng cây đã được khoanh."
+188,0e0158e0-f5da9e18,0e0158e0-f5da9e18.jpg,daytime,undefined,city street,0,OK,,0,0,"[AI] Người đi xe đạp có khung rider và bicycle riêng, cụm đèn bên trái và taxi vàng bên phải đều được khoanh."
+189,5295295e-973afb65,5295295e-973afb65.jpg,night,clear,city street,0,OK,,0,0,"[AI] Ô tô đen đi trước, hai xe vàng bên phải và đèn tín hiệu xanh đều có khung."
+190,27248c22-a748e30f,27248c22-a748e30f.jpg,daytime,rainy,city street,0,OK,,0,0,"[AI] SUV trắng sát lề phải và nhóm người bên trái có khung, phần xa mờ do giọt mưa."
+191,328e2c2d-0b1d0e47,328e2c2d-0b1d0e47.jpg,daytime,clear,city street,1,MISSING,MISSING,0,2,[AI] Thiếu truck cho xe thùng cao sau SUV giữa ảnh và traffic_sign cho biển đỏ trắng trên cột sát giàn giáo trái.
+192,3d7be789-6e1cdeb5,3d7be789-6e1cdeb5.jpg,daytime,undefined,city street,0,OK,,0,0,"[AI] Ô tô đen chạy ngang, xe tải trắng và biển đỗ xe màu xanh phía phải đều có khung."
+193,3740cd4f-166cea70,3740cd4f-166cea70.jpg,daytime,partly cloudy,highway,1,MISSING,MISSING,0,1,[AI] Thiếu traffic_light cho đèn xanh trên cột giữa dải phân cách ngay phía trên xe buýt trắng.
+194,7eb315b6-98a543cf,7eb315b6-98a543cf.jpg,daytime,overcast,city street,1,EXTRA,EXTRA,0,1,[AI] Biển tên phố xanh phía trên bên phải bị gán hai khung traffic_sign gần như trùng nhau.
+195,bec7b5c0-43e0242a,bec7b5c0-43e0242a.jpg,daytime,undefined,city street,1,MISSING,MISSING;CLASS,0,2,"[AI] Thiếu car cho xe bị cắt ở mép trái sát chân cột xanh, toa xe điện xanh kem trên đường ray bị gán bus."
+196,98939d2a-0ef4494a,98939d2a-0ef4494a.jpg,night,rainy,city street,0,OK,,0,0,"[AI] Xe buýt bên phải, ô tô trước mặt đang phanh và đèn xanh trên cao đều có khung."
+197,53f2b065-27e5b3e2,53f2b065-27e5b3e2.jpg,night,clear,city street,0,OK,,0,0,"[AI] Nhóm người đứng bên phải, taxi vàng bên trái và SUV đen ở giữa đã được khoanh."
+198,5eb295ee-925a32da,5eb295ee-925a32da.jpg,night,clear,city street,1,MISSING,MISSING,0,2,[AI] Thiếu biển trắng dưới đèn xanh sát trái và đèn đi bộ màu cam phía trên taxi vàng bên phải.
+199,26bf80eb-3b8686e0,26bf80eb-3b8686e0.jpg,daytime,clear,highway,0,OK,,0,0,"[AI] Các biển trên giá ngang, biển chỉ lối ra bên phải và ô tô ở xa đều có khung."
+200,b5b94ff0-c8b06edc,b5b94ff0-c8b06edc.jpg,daytime,undefined,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign cho biển trắng đỏ trên cột dọc vỉa hè, phía trên chiếc SUV bạc đỗ ở xa."
+201,1fb2e080-d1c8a8d4,1fb2e080-d1c8a8d4.jpg,night,clear,residential,1,MISSING,MISSING,0,1,[AI] Thiếu traffic_sign cho biển hướng dẫn đỗ xe màu trắng ghi “WHEN PARKING” ở giữa bãi.
+202,3fb5dd12-b63b23c9,3fb5dd12-b63b23c9.jpg,daytime,clear,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu khung car riêng cho ô tô xám đỗ trước xe van trắng bên phải, dưới biển làn xe buýt."
+203,639029db-6088438b,639029db-6088438b.jpg,daytime,overcast,city street,0,OK,,0,0,"[AI] Xe tải trắng ngược chiều, đèn xanh treo và người đứng ở trạm bên phải đều có khung."
+204,5a07c389-94fec476,5a07c389-94fec476.jpg,daytime,undefined,highway,0,OK,,0,0,[AI] Các xe đi dưới cầu vượt và xe nhìn qua khoảng hở phía trên đều được đánh dấu.
+205,0ddb2323-49cf0d76,0ddb2323-49cf0d76.jpg,night,snowy,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu khung cho phần đuôi xe trắng bị cắt ở mép trái, trước cửa hàng Subway."
+206,5144bd14-45e13e1c,5144bd14-45e13e1c.jpg,daytime,partly cloudy,highway,1,CLASS,CLASS,0,1,[AI] Xe bán tải đen có thùng hở bên trái SUV trắng bị gán car thay vì truck.
+207,1cf83ba4-706277ba,1cf83ba4-706277ba.jpg,daytime,partly cloudy,city street,1,MISSING,MISSING,0,4,[AI] Thiếu hai biển cấm đỗ trắng đỏ ở hai bên đầu phố và hai biển tên phố màu xanh ở giao lộ xa hơn.
+208,8c57f037-a694761f,8c57f037-a694761f.jpg,daytime,overcast,city street,1,MISSING,MISSING,0,3,[AI] Thiếu biển NO STOPPING phía trên bên phải và hai biển cấm đi ngược chiều màu đỏ bên trái xe Hyundai.
+209,68986939-e39e451f,68986939-e39e451f.jpg,daytime,overcast,city street,0,OK,,0,0,"[AI] Người đội mũ bên phải và xe đạp có khung riêng, hai xe tải và đèn xanh cũng được khoanh."
+210,2daed639-040b9c19,2daed639-040b9c19.jpg,daytime,rainy,residential,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign cho mặt sau biển trên cọc ngay bên phải cột điện, trước mái hiên sọc."
+211,ae6efa29-eeb94ba4,ae6efa29-eeb94ba4.jpg,daytime,partly cloudy,highway,1,MISSING,MISSING;EXTRA,0,2,"[AI] Thiếu car cho xe bật đèn pha ngay sau ô tô trắng ngược chiều bên trái, thừa car trên vỉa hè cạnh hai người áo trắng."
+212,a77fefe3-11c1298c,a77fefe3-11c1298c.jpg,daytime,overcast,residential,0,OK,,0,0,"[AI] Xe máy và người lái sát mép trái, xe van trắng ngược chiều và hàng xe đỗ phải đều có khung."
+213,bd956549-140a4edf,bd956549-140a4edf.jpg,night,clear,residential,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_sign cho biển trắng trên cột bên trái, ngay dưới biển dài phía trên xe bán tải."
+214,c85416bd-b4812a0c,c85416bd-b4812a0c.jpg,daytime,overcast,highway,1,EXTRA,EXTRA,0,1,"[AI] Thừa khung car 3 × 9 px trên mặt đường trống, sát vạch trắng phía dưới biển công trường."
+215,a88bcdcd-69ef03dd,a88bcdcd-69ef03dd.jpg,daytime,overcast,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu traffic_light cho đèn xanh treo dưới cầu sắt, ngay trên biển giới hạn chiều cao màu vàng."
+216,7899f781-c6b28645,7899f781-c6b28645.jpg,daytime,snowy,city street,1,MISSING,MISSING;EXTRA,0,4,"[AI] Thiếu biển mũi tên trên đèn xanh bên phải và biển đỏ trắng sau người đi bộ, hai khung traffic_sign dưới đèn đi bộ khoanh hộp thiết bị."
+217,551d0346-8e29ddf2,551d0346-8e29ddf2.jpg,daytime,rainy,city street,0,OK,,0,0,"[AI] Xe tải đen giữa đường, xe đỗ dưới vòm cầu, biển 25 và người trên hè phải đều có khung."
+218,66c2c7c3-4c96f2e2,66c2c7c3-4c96f2e2.jpg,night,undefined,city street,0,OK,,0,0,"[AI] Xe Mazda đang sáng đèn phanh và các ô tô hai bên, kể cả phần xe ở mép ảnh, đều có khung."
+219,31f10ac7-85044870,31f10ac7-85044870.jpg,daytime,partly cloudy,city street,1,EXTRA,EXTRA,0,2,"[AI] Thừa hai khung traffic_light tại x236–272 ngay dưới biển một chiều bên trái, vị trí này chỉ có tường gạch."
+220,5c295b82-0d89bbb6,5c295b82-0d89bbb6.jpg,daytime,partly cloudy,highway,1,CLASS,CLASS;EXTRA,0,2,"[AI] Biển cam trên biển 139 bị gán traffic_light, bảng quảng cáo sau cột này bị khoanh thành traffic_sign."
+221,3b53f269-cb870838,3b53f269-cb870838.jpg,daytime,clear,highway,1,MISSING,MISSING,0,3,[AI] Thiếu hai biển WRONG WAY hai bên và bảng điện tử ngang phía xa trên đường cao tốc.
+222,5123dde0-149c71ef,5123dde0-149c71ef.jpg,daytime,clear,residential,0,OK,,0,0,[AI] Người đi bộ cạnh SUV bạc bên phải và dãy ô tô hai bên đường dốc đều có khung.
+223,79062d5b-4935cc23,79062d5b-4935cc23.jpg,daytime,rainy,city street,0,OK,,0,0,"[AI] Hai SUV sát trước, các xe đi ngược chiều và người bên trái gần vạch qua đường đều có khung."
+224,7435519e-52b7d518,7435519e-52b7d518.jpg,dawn/dusk,clear,city street,0,OK,,0,0,"[AI] Hai xe buýt phía trước, ô tô đen ở giữa và ba người gần trạm xăng đều được khoanh."
+225,2f25bb45-334788cc,2f25bb45-334788cc.jpg,daytime,undefined,city street,1,EXTRA,EXTRA,0,1,"[AI] Thừa một khung car trùng lặp trên cùng ô tô tối màu phía xa bên trái sau xe tải UPS (164, 268, 202, 300 và 167, 266, 206, 299)."
+226,05391f8a-f5bcb964,05391f8a-f5bcb964.jpg,night,clear,highway,0,OK,,0,0,"[AI] Ô tô trắng phía trước, các xe ở xa, người gần trạm xăng và biển báo dưới cầu vượt đều có khung."
+227,489cb51f-29ccde4b,489cb51f-29ccde4b.jpg,daytime,undefined,city street,1,CLASS,CLASS,0,1,"[AI] Đèn tín hiệu cho người đi bộ màu cam bên phải, ngay dưới mái hiên quán Per Lei (1217, 253, 1236, 288), bị gán traffic_sign thay vì traffic_light."
+228,896a625b-1177730f,896a625b-1177730f.jpg,daytime,clear,city street,0,OK,,0,0,"[AI] Người đọc báo giữa ảnh, các ô tô, người qua lại, xe đạp sau hàng rào bên phải và biển báo góc trái đều có khung."
+229,0cbcfce7-bc97fd91,0cbcfce7-bc97fd91.jpg,dawn/dusk,clear,city street,0,OK,,0,0,"[AI] Taxi vàng phía trước, dãy xe đỗ bên phải, người đi bộ hai bên và cụm đèn xanh đều đã được khoanh."
+230,6fef6069-abda4980,6fef6069-abda4980.jpg,night,clear,city street,0,OK,,0,0,"[AI] Các xe đang chạy trên phố đêm, người đi bộ trên vỉa hè phải và hệ thống đèn, biển báo qua đường đều có nhãn."
+231,b1d7b3ac-0bdb47dc,b1d7b3ac-0bdb47dc.jpg,dawn/dusk,clear,city street,1,EXTRA,EXTRA,0,1,"[AI] Khung car tại (755, 365, 796, 382) bên phải, cạnh người đi bộ, chỉ bao bồn cây và bờ tường đá thấp trên vỉa hè, không có ô tô."
+232,0798b865-3ebaa099,0798b865-3ebaa099.jpg,daytime,partly cloudy,highway,0,OK,,0,0,"[AI] Các ô tô phía trước, xe tải nhỏ bên phải và xe bán tải sau tường chắn bên trái đều có khung."
+233,a8505e0f-d1ce4b28,a8505e0f-d1ce4b28.jpg,daytime,partly cloudy,city street,1,EXTRA,EXTRA,0,1,"[AI] Khung traffic_sign tại (979, 407, 1021, 435) bao biển quảng cáo màu xanh 'TOP DOLLAR PAID' trên mặt tiền tiệm cầm đồ bên phải, không phải biển giao thông."
+234,1b478831-da466677,1b478831-da466677.jpg,night,clear,city street,0,OK,,0,0,"[AI] SUV đen phía trước, hai đèn xanh trên cao và biển báo bên phải gần trạm Mobil đều có nhãn."
+235,40c206d3-13f6f22c,40c206d3-13f6f22c.jpg,daytime,clear,residential,1,EXTRA,EXTRA,0,1,"[AI] Khung car lớn tại (228, 432, 394, 542) chỉ bao vùng lóa nắng và mặt đường trống dưới ánh phản chiếu kính lái, không có xe."
+236,c64dd3d9-51adbe1e,c64dd3d9-51adbe1e.jpg,daytime,undefined,city street,0,OK,,0,0,"[AI] Hai xe ben lớn bên phải, biển báo lề đường và dãy xe chạy làn ngược chiều bên trái đều đã được khoanh."
+237,863c064e-28571271,863c064e-28571271.jpg,daytime,clear,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu khung traffic_sign cho biển mũi tên một chiều đen trắng phía trên xe tải van bạc bên phải, ngay dưới biển xanh vàng tại (826, 213, 860, 225)."
+238,6595dfa9-d98f6cf2,6595dfa9-d98f6cf2.jpg,daytime,clear,residential,0,OK,,0,0,"[AI] SUV đen mép trái, các xe đỗ dọc lề phải và biển báo phía xa đều có khung."
+239,0c058798-0f5179bb,0c058798-0f5179bb.jpg,night,clear,city street,0,OK,,0,0,"[AI] SUV bạc phía trước, xe buýt phía sau, các xe ở làn phải và đèn, biển báo giao lộ ban đêm đều có nhãn."
+240,9a4c314c-f21397c4,9a4c314c-f21397c4.jpg,night,clear,city street,1,MISSING,MISSING;CLASS,1,2,"[AI] Thiếu khung person cho người điều tiết giao thông mặc áo phản quang đội mũ trắng đứng sau cọc cam ở làn phải (x≈780, y≈370); xe tải thùng trắng cạnh taxi vàng phía trước (432, 289, 559, 488) bị gán car thay vì truck."
+241,87ef20d6-18c303a8,87ef20d6-18c303a8.jpg,daytime,overcast,city street,0,OK,,0,0,"[AI] Xe tải van đỏ bên phải, người đứng cạnh xe, các ô tô, người đi bộ và đèn, biển báo phía trước đều đã được khoanh."
+242,11502c6d-b66f8ffa,11502c6d-b66f8ffa.jpg,daytime,clear,city street,1,CLASS,CLASS,0,1,"[AI] Xe kéo bán đồ ăn vỉa hè đậu sát mép trái (3, 2, 206, 655) bị gán bus thay vì truck."
+243,24937b75-917da3dd,24937b75-917da3dd.jpg,daytime,undefined,city street,0,OK,,0,0,"[AI] Xe Jeep phía trước, ba xe bên phải và sáu người đi bộ trên vỉa hè bên trái đều có khung."
+244,6cf76e39-844d51f1,6cf76e39-844d51f1.jpg,night,clear,city street,0,OK,,0,0,"[AI] Xe tải FedEx phía trước, các ô tô bên cạnh và ba xe đạp dựng sát lề phải trong đêm đều có nhãn."
+245,55610eb6-47fcf757,55610eb6-47fcf757.jpg,daytime,partly cloudy,city street,0,OK,,0,0,"[AI] Xe ben đỏ trắng ngược chiều bên trái, các ô tô phía xa và cụm biển báo bên phải đều đã được khoanh."
+246,1b02f4f3-7dfe3de4,1b02f4f3-7dfe3de4.jpg,daytime,overcast,city street,1,MISSING,MISSING,0,1,"[AI] Thiếu khung bus cho xe buýt đô thị trắng xanh có bảng tuyến cam 'LIMITED' chạy phía sau xe SUV bạc ở làn bên trái (x≈40..280, y≈220..320)."
+247,7d57fbb6-90779b7c,7d57fbb6-90779b7c.jpg,daytime,clear,city street,0,OK,,0,0,"[AI] Xe điện công vụ bên phải cùng người ngồi trong cabin, người đi xe đạp, dãy xe máy bên trái và đèn tín hiệu đều có khung."
+248,13d47839-d6add655,13d47839-d6add655.jpg,daytime,snowy,city street,1,CLASS,CLASS;LOOSE,0,3,"[AI] Hai khung truck bên trái (152, 197, 225, 262 và 97, 191, 157, 211) gán nhầm lên xe buýt trường học màu vàng thay vì bus; khung car phía sau cảnh sát bên phải (1207, 232, 1240, 343) kéo dài quá đáy thân xe tới y=343."
+249,692da28a-81c39252,692da28a-81c39252.jpg,daytime,clear,highway,0,OK,,0,0,"[AI] Xe kéo bán đồ ăn bên phải, dãy ô tô bên trái và các biển chỉ dẫn phía xa đều đã được khoanh."
+250,7b5368cd-95112d3f,7b5368cd-95112d3f.jpg,daytime,partly cloudy,highway,0,OK,,0,0,"[AI] Xe buýt bên trái, xe Mazda phía trước, các xe xa hơn và ba bảng điện tử trên giá long môn mép trên đều có khung."
