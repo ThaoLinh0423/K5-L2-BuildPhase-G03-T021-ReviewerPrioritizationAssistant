@@ -1,7 +1,6 @@
 param(
     [ValidateSet("hermes", "fallback")]
     [string]$Mode = "hermes",
-    [switch]$LocalDemo,
     [string]$RuntimeSecretsFile = "",
     [string]$JavaHome = (Join-Path $env:TEMP "t021-agent-tools\jdk-21.0.13.1+2"),
     [string]$MavenCmd = (Join-Path $env:TEMP "t021-agent-tools\apache-maven-3.9.12\bin\mvn.cmd")
@@ -35,8 +34,8 @@ if ($Mode -eq "hermes" -and [string]::IsNullOrWhiteSpace($env:HERMES_API_KEY)) {
 if ([string]::IsNullOrWhiteSpace($env:AGENT_ADAPTER_KEY)) {
     throw "AGENT_ADAPTER_KEY environment variable is required for plan preview and fallback."
 }
-if (-not $LocalDemo -and [string]::IsNullOrWhiteSpace($env:DB_PASSWORD)) {
-    throw "DB_PASSWORD is required unless -LocalDemo is specified."
+if ([string]::IsNullOrWhiteSpace($env:DB_PASSWORD)) {
+    throw "DB_PASSWORD environment variable is required."
 }
 
 $env:JAVA_HOME = $JavaHome
@@ -50,11 +49,8 @@ $env:HERMES_TIMEOUT_SECONDS = if ($env:HERMES_TIMEOUT_SECONDS) { $env:HERMES_TIM
 $env:AGENT_CAPABILITY_TTL_SECONDS = if ($env:AGENT_CAPABILITY_TTL_SECONDS) { $env:AGENT_CAPABILITY_TTL_SECONDS } else { "240" }
 
 $mvnArgs = @("spring-boot:run")
-if ($LocalDemo) {
-    $mvnArgs = @("-Plocal-demo", "spring-boot:run", "-Dspring-boot.run.profiles=local-demo")
-}
 
-Write-Output "Starting Java backend in mode=$Mode localDemo=$LocalDemo"
+Write-Output "Starting Java backend in mode=$Mode"
 Push-Location (Join-Path $RepoRoot "backend")
 try {
     & $MavenCmd @mvnArgs

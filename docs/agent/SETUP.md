@@ -35,17 +35,11 @@ Because official Hermes v1.0.2 `GET /v1/toolsets` enumerates built-in plus nativ
 Verify `GET http://127.0.0.1:8642/v1/toolsets` with `Authorization: Bearer <API_SERVER_KEY>` returns `platform: api_server` with ONLY `t021_quality` enabled (5 exact tools) and zero built-ins enabled.
 
 ### Step C — Start Java Spring Boot Backend (`127.0.0.1:8080`)
-Default MySQL runtime (`application.yml`):
+MySQL runtime (`application.yml`):
 ```powershell
 $env:DB_PASSWORD = "<mysql-password>"
 .\scripts\run_web_live.ps1 -Mode hermes -RuntimeSecretsFile "<profile>\t021-runtime.json"
 ```
-
-Explicit isolated local demo profile (user-selected local H2 file DB `backend/.local-demo/reviewer_demo`, never silently replaces MySQL):
-```powershell
-.\scripts\run_web_live.ps1 -Mode hermes -LocalDemo -RuntimeSecretsFile "<profile>\t021-runtime.json"
-```
-When `-LocalDemo` is enabled, `LocalDemoSeeder` (`@Profile("local-demo")`) idempotently seeds demo-only accounts (`demo_admin` / `demo_reviewer`, passwords configurable via `LOCAL_DEMO_ADMIN_PASSWORD` / `LOCAL_DEMO_REVIEWER_PASSWORD`) and two tasks on real `data/queue.json` (`1-50` active `STANDARD` session + `51-60` active `SEQUENTIAL` blind session).
 
 ### Step D — Start Vue Frontend (`http://localhost:5173`)
 ```powershell
@@ -56,9 +50,9 @@ npm.cmd run dev
 ## 2. Run Deterministic Fallback Mode (`AGENT_MODE=fallback`)
 Run Step A, then:
 ```powershell
+$env:DB_PASSWORD = "<mysql-password>"
 .\scripts\run_web_live.ps1 -Mode fallback
 ```
-(Add `-LocalDemo` only if using isolated H2 demo storage.)
 
 ## 3. Exact Verification Commands (For Codex)
 

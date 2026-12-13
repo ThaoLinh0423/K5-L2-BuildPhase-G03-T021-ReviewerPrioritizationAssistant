@@ -45,4 +45,4 @@ Java Spring Boot Backend (Authorization, Redaction & Write Boundary)
 - Under `ReviewService.lockActiveSession(sessionId)`, `acceptProposal` re-verifies ownership, non-blind status, `PENDING` status, queue version, snapshot hash equality, and target existence (`409 Conflict` on stale/repeat/no-op).
 - Applying a newer plan supersedes previously applied plans and binds `ReviewSession.activePlanId`; cancelling an older/inactive plan returns `409 plan_not_active` without clearing the active plan.
 - Capability tokens, configured secrets (`HERMES_API_KEY`, `AGENT_INTERNAL_KEY`, `AGENT_ADAPTER_KEY`), and Bearer patterns are redacted from public replies, errors, warnings, and `agent_audit` rows.
-- Default backend datasource uses MySQL (`application.yml`); an explicit isolated `-Plocal-demo` H2 file profile (`application-local-demo.yml`) is available only when activated intentionally.
+- The backend datasource uses MySQL (`application.yml`).
