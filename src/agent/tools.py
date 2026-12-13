@@ -13,17 +13,34 @@ from .models import (
     BOX_STATUSES,
     CLASS_NAMES,
     IMAGE_ID_PATTERN,
+    Label,
     ReviewedItem,
     finite_number,
 )
 
+EVALUATION_TOOL_NAMES = (
+    "evaluation_results",
+    "economic_tradeoff",
+    "audit_progress",
+    "pilot_progress",
+    "evaluation_report",
+)
 TOOL_NAMES = (
     "explain_risk",
     "audit_dataset",
     "optimize_budget",
     "suggest_correction",
     "generate_report",
-)
+) + EVALUATION_TOOL_NAMES
+PRIORITY_THRESHOLDS = {"high": 0.5, "medium": 0.1}
+
+
+def _priority(probability: float) -> str:
+    if probability >= PRIORITY_THRESHOLDS["high"]:
+        return "high"
+    if probability >= PRIORITY_THRESHOLDS["medium"]:
+        return "medium"
+    return "low"
 
 
 class ToolInputError(ValueError):
@@ -105,9 +122,15 @@ class AgentTools:
         allowed_image_ids: Iterable[str] | None = None,
         context: ScopedContext | None = None,
     ):
+        self.context = context
+        self.scope = context.scope if context is not None else ("session" if allowed_image_ids is not None else "queue")
+        if self.scope == "evaluation":
+            self.queue = None
+            self.digest = None
+            self.images = {}
+            return
         self.queue = queue or load_queue()
         self.digest = queue_digest(self.queue)
-        self.context = context
         effective_allowed = context.allowed_image_ids if context is not None else allowed_image_ids
         allowed = {_image_id(value) for value in effective_allowed} if effective_allowed is not None else None
         self.images = {image.image_id: image for image in self.queue.images if allowed is None or image.image_id in allowed}
@@ -156,23 +179,46 @@ class AgentTools:
 
     def explain_risk(self, image_id: str, box_id: str | None = None) -> dict[str, Any]:
         image = self._image(image_id)
-        if not image.boxes:
-            return {
-                "status": "insufficient_evidence",
-                "code": "no_boxes",
-                "image_id": image.image_id,
-                "provenance": self._provenance(),
-                "limitations": [
-                    "No candidate boxes exist for this frame in the queue artifact.",
-                ],
-            }
-        selected = [self._box(image, box_id)] if box_id is not None else sorted(image.boxes, key=lambda item: -item.error_probability)[:5]
+        annotations = self._current_annotations_for(image.image_id)
+        states = {}
+        current_labels = {}
+        for box in image.boxes:
+            current = self._validated_current_label(annotations, box.box_id) if annotations is not None else None
+            addressed = False
+            if annotations is not None:
+                if box.status == "MISSING":
+                    current = self._missing_current_label(image, box, annotations)
+                    addressed = current is not None
+                elif box.status == "EXTRA":
+                    addressed = current is None
+                elif box.status == "CLASS":
+                    addressed = current is None or current["category"] != box.original.category
+                elif box.status == "LOOSE":
+                    addressed = current is None or any(abs(a - b) > 1e-6 for a, b in zip(current["coordinates"], box.original.coordinates))
+            states[box.box_id] = "ok" if box.status == "OK" else "addressed" if addressed else "open"
+            current_labels[box.box_id] = {key: current[key] for key in ("category", "coordinates")} if current is not None else None
+        ordered = sorted(image.boxes, key=lambda box: ({"open": 0, "addressed": 1, "ok": 2}[states[box.box_id]], -box.error_probability))
+        selected = [self._box(image, box_id)] if box_id is not None and image.boxes else ordered[:5]
+        open_boxes = [box for box in ordered if states[box.box_id] == "open"]
+        shown_ids = {box.box_id for box in selected}
+        other_open = [box for box in open_boxes if box.box_id not in shown_ids]
+        class_counts = {}
+        for box in open_boxes:
+            key = (box.status, box.original.category if box.original else None, box.predicted.category if box.predicted else None)
+            group = class_counts.setdefault(key, {"status": key[0], "original_category": key[1], "predicted_category": key[2], "count": 0, "high": 0, "medium": 0})
+            group["count"] += 1
+            priority = _priority(box.error_probability)
+            if priority in {"high", "medium"}:
+                group[priority] += 1
         rows = []
         for box in selected:
             source = "both" if box.original and box.predicted else "original" if box.original else "predicted"
             rows.append(
                 {
                     "box_id": box.box_id,
+                    "review_state": states[box.box_id],
+                    "priority": _priority(box.error_probability),
+                    "current_label": current_labels[box.box_id],
                     "status": box.status,
                     "error_probability": box.error_probability,
                     "impact_weight": box.impact_weight,
@@ -200,6 +246,16 @@ class AgentTools:
             "candidate_box_count": len(image.boxes),
             "original_annotation_count": original_annotation_count,
             "suspected_box_count": suspected_box_count,
+            "open_suspected_box_count": len(open_boxes),
+            "addressed_box_count": sum(state == "addressed" for state in states.values()),
+            "open_status_counts": dict(sorted(Counter(box.status for box in open_boxes).items())),
+            "open_priority_counts": {priority: sum(_priority(box.error_probability) == priority for box in open_boxes) for priority in ("high", "medium", "low")},
+            "open_class_counts": sorted(class_counts.values(), key=lambda row: (-row["count"], row["status"], row["original_category"] or "", row["predicted_category"] or "")),
+            "priority_thresholds": dict(PRIORITY_THRESHOLDS),
+            "shown_box_count": len(rows),
+            "boxes_truncated": bool(other_open),
+            "image_review_status": next((item.review_status for item in self.context.reviewed_items or () if item.image_id == image.image_id), "unreviewed") if self.context is not None and self.context.review_status_available else None,
+            "annotations_source": "saved_session_labels" if annotations is not None else "queue_original",
             "boxes": rows,
             "provenance": self._provenance(),
             "limitations": [
@@ -208,6 +264,14 @@ class AgentTools:
                 "No SHAP or causal attribution is present in the queue.",
             ],
         }
+        if box_id is None:
+            response["other_open_boxes"] = [
+                {"box_id": box.box_id, "status": box.status, "category": (box.predicted if box.status == "MISSING" else box.original).category, "error_probability": box.error_probability}
+                for box in other_open[:40]
+            ]
+            response["other_open_boxes_truncated"] = len(other_open) > 40
+        if not image.boxes:
+            response.update(status="insufficient_evidence", code="no_boxes", limitations=["No candidate boxes exist for this frame in the queue artifact."])
         if self.context is not None and self.context.focus_image_id == image.image_id and self.context.current_annotations is not None:
             response["current_annotation_count"] = len(self.context.current_annotations)
         return response
@@ -240,6 +304,7 @@ class AgentTools:
                 ],
             }
         counts = Counter()
+        priorities = Counter()
         classes = Counter()
         image_rows = []
         inspected_images = 0
@@ -247,7 +312,10 @@ class AgentTools:
         original_annotation_count = 0
         suspected_box_count = 0
         matching_boxes = 0
-        for image in self._sorted_images(sort_by):
+        filtered_order = class_filter is not None or status_filter is not None
+        ordered = self._sorted_images(sort_by)
+        strengths = {}
+        for image in ordered:
             if reviewed is True and image.image_id not in reviewed_set:
                 continue
             if reviewed is False and image.image_id in reviewed_set:
@@ -265,9 +333,13 @@ class AgentTools:
                 category = class_filter if class_filter else (box.original or box.predicted).category
                 selected.append(box)
                 counts[box.status] += 1
+                if box.status != "OK":
+                    priorities[_priority(box.error_probability)] += 1
                 classes[category] += 1
                 matching_boxes += 1
             if selected:
+                top_box = max(selected, key=lambda box: box.error_probability * box.impact_weight if filtered_order and sort_by == "safety" else box.error_probability)
+                strengths[image.image_id] = top_box.error_probability * top_box.impact_weight if sort_by == "safety" else top_box.error_probability
                 image_rows.append(
                     {
                         "image_id": image.image_id,
@@ -276,9 +348,15 @@ class AgentTools:
                         "risk_rank": image.metadata.get("risk_rank"),
                         "safety_rank": image.metadata.get("safety_rank"),
                         "matching_boxes": len(selected),
+                        "max_error_probability": max(box.error_probability for box in selected),
+                        "top_box_id": top_box.box_id,
+                        "high_priority_boxes": sum(box.status != "OK" and _priority(box.error_probability) == "high" for box in selected),
+                        "reviewed": image.image_id in reviewed_set if reviewed_set is not None else None,
                         "statuses": sorted({box.status for box in selected}),
                     }
                 )
+        if filtered_order:
+            image_rows.sort(key=lambda row: -strengths[row["image_id"]])
         confirmed_error_count = None
         confirmed_truth_status = "unavailable"
         if self.context is not None and self.context.review_status_available and self.context.reviewed_items is not None:
@@ -308,6 +386,9 @@ class AgentTools:
             "images_with_matches": len(image_rows),
             "status_counts": dict(sorted(counts.items())),
             "class_counts": dict(sorted(classes.items())),
+            "ordered_by": "strongest_matching_box" if filtered_order else "image_score",
+            "priority_counts": {priority: priorities[priority] for priority in ("high", "medium", "low")},
+            "priority_thresholds": dict(PRIORITY_THRESHOLDS),
             "reviewed_filter": reviewed,
             "top_images": image_rows[:limit],
             "provenance": self._provenance(),
@@ -359,8 +440,8 @@ class AgentTools:
                 if validated > 0:
                     positive_durations.append(validated)
         median_ms = statistics.median(positive_durations) if positive_durations else None
-        effective_seconds = round(median_ms / 1000.0, 3) if median_ms is not None else supplied_seconds
-        time_source = "median_reviewed_duration" if median_ms is not None else ("reviewer_seconds_per_image" if supplied_seconds is not None else "unavailable")
+        effective_seconds = supplied_seconds if supplied_seconds is not None else round(median_ms / 1000.0, 3) if median_ms is not None else None
+        time_source = "reviewer_seconds_per_image" if supplied_seconds is not None else "median_reviewed_duration" if median_ms is not None else "unavailable"
         reviewed_set = self._resolve_reviewed_set(reviewed_image_ids)
         if exclude_reviewed and reviewed_set is None:
             return {
@@ -375,6 +456,7 @@ class AgentTools:
                 "time_minutes": None,
                 "time_source": time_source,
                 "median_reviewed_ms": median_ms,
+                "observed_duration_count": len(positive_durations),
                 "provenance": self._provenance(),
                 "limitations": [
                     "Cannot exclude reviewed images when trusted review status is unavailable.",
@@ -395,6 +477,7 @@ class AgentTools:
                 "time_minutes": None,
                 "time_source": "unavailable",
                 "median_reviewed_ms": None,
+                "observed_duration_count": len(positive_durations),
                 "provenance": self._provenance(),
                 "limitations": [
                     "Minute-based planning requires positive observed review durations or reviewer-supplied seconds_per_image.",
@@ -462,6 +545,7 @@ class AgentTools:
             "time_minutes": time_minutes,
             "time_source": time_source,
             "median_reviewed_ms": median_ms,
+            "observed_duration_count": len(positive_durations),
             "estimation": estimation,
             "provenance": self._provenance(),
             "limitations": [
@@ -495,6 +579,24 @@ class AgentTools:
             return {"box_id": box_id, "category": category, "coordinates": clean}
         return None
 
+    def _missing_current_label(self, image, box, annotations: list[dict[str, Any]]) -> dict[str, Any] | None:
+        for target in (f"agent-{box.box_id}", box.box_id):
+            current = self._validated_current_label(annotations, target)
+            if current is not None:
+                return current
+        original_ids = {item.box_id for item in image.boxes if item.original is not None}
+        for entry in annotations:
+            if isinstance(entry, dict) and isinstance(entry.get("box_id"), str) and entry["box_id"] in original_ids:
+                continue
+            if not isinstance(entry, dict) or not isinstance(entry.get("box_id"), str) or not isinstance(entry.get("category"), str) or entry["category"] not in CLASS_NAMES:
+                raise ToolInputError("invalid_current_annotation")
+            if entry["category"] != box.predicted.category:
+                continue
+            current = self._validated_current_label([entry], entry["box_id"])
+            if iou(Label(category=current["category"], coordinates=current["coordinates"]), box.predicted) >= 0.5:
+                return current
+        return None
+
     def suggest_correction(self, image_id: str, box_id: str) -> dict[str, Any]:
         image = self._image(image_id)
         box = self._box(image, box_id)
@@ -521,8 +623,7 @@ class AgentTools:
         current_label = self._validated_current_label(current_annotations, box.box_id) if current_annotations is not None else None
         if current_annotations is not None:
             if box.status == "MISSING":
-                agent_box_id = f"agent-{box.box_id}"
-                if any(isinstance(item, dict) and item.get("box_id") == agent_box_id for item in current_annotations):
+                if self._missing_current_label(image, box, current_annotations) is not None:
                     return {
                         "status": "insufficient_evidence",
                         "code": "proposal_already_present",
@@ -543,6 +644,17 @@ class AgentTools:
                     "limitations": [
                         "The target box no longer exists in the current annotation snapshot.",
                     ],
+                }
+            elif (box.status == "CLASS" and current_label["category"] == box.predicted.category) or (
+                box.status == "LOOSE" and all(abs(a - b) <= 1e-6 for a, b in zip(current_label["coordinates"], box.predicted.coordinates))
+            ):
+                return {
+                    "status": "insufficient_evidence",
+                    "code": "proposal_already_present",
+                    "image_id": image.image_id,
+                    "box_id": box.box_id,
+                    "provenance": self._provenance(),
+                    "limitations": ["The current annotation already matches this proposal."],
                 }
         base_hash = stable_hash(
             {
@@ -707,6 +819,8 @@ class AgentTools:
             raise ToolInputError("unknown_tool")
         if not isinstance(arguments, dict):
             raise ToolInputError("invalid_arguments")
+        if self.scope == "evaluation" and tool not in EVALUATION_TOOL_NAMES:
+            raise ToolInputError("session_required")
         allowed = {
             "explain_risk": {"image_id", "box_id"},
             "audit_dataset": {"class_name", "statuses", "reviewed", "reviewed_image_ids", "sort_by", "limit"},
@@ -724,11 +838,20 @@ class AgentTools:
             },
             "suggest_correction": {"image_id", "box_id"},
             "generate_report": {"session_id", "total_images", "reviewed", "budget_percent", "queue_version"},
+            "evaluation_results": {"topic"},
+            "economic_tradeoff": {"budget_percent", "budget_hours", "ranking", "image_count", "error_rate_percent", "seconds_clean", "seconds_error"},
+            "audit_progress": {"disagreement_limit"},
+            "pilot_progress": set(),
+            "evaluation_report": set(),
         }[tool]
         unknown = set(arguments) - allowed
         if unknown:
             raise ToolInputError("unknown_argument")
-        method = getattr(self, tool)
+        if tool in EVALUATION_TOOL_NAMES:
+            from .evaluation_tools import EvaluationTools
+            method = getattr(EvaluationTools(), tool)
+        else:
+            method = getattr(self, tool)
         try:
             return method(**arguments)
         except ToolInputError:

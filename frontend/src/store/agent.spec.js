@@ -4,6 +4,8 @@ import { createPinia, setActivePinia } from 'pinia';
 vi.mock('../services/agent', () => ({
   agentHealth: vi.fn(),
   agentChat: vi.fn(),
+  evaluationChat: vi.fn(),
+  downloadEvaluationReport: vi.fn(),
   agentFeedback: vi.fn(),
   agentProposals: vi.fn(),
   agentAccept: vi.fn(),
@@ -267,4 +269,22 @@ describe('agent store', () => {
     await store.retry();
     expect(service.agentChat).toHaveBeenCalledWith(expect.objectContaining({ image_id: 'img', box_id: '0' }));
   });
+  it('routes evaluation chat and retry without a session or image, and sends feedback as session zero', async () => {
+    const store = useAgent();
+    await store.bind('evaluation');
+    expect(service.agentProposals).not.toHaveBeenCalled();
+    service.evaluationChat.mockResolvedValue({ status: 'ok', request_id: 'eval-1', reply: 'Lỗi cài' });
+    await store.send({ sessionId: 'evaluation', message: 'Recall?', imageId: 'ignored' });
+    expect(service.evaluationChat).toHaveBeenCalledWith({ message: 'Recall?' });
+    expect(service.agentChat).not.toHaveBeenCalled();
+    await store.retry();
+    expect(service.evaluationChat).toHaveBeenLastCalledWith({ message: 'Recall?', history_request_ids: ['eval-1'] });
+    await store.feedback(true);
+    expect(service.agentFeedback).toHaveBeenCalledWith({ session_id: 0, request_id: 'eval-1', helpful: true, comment: '' });
+    await store.bind(5);
+    expect(service.agentProposals).toHaveBeenCalledWith(5);
+    await store.bind('evaluation');
+    expect(store.messages.filter(m => m.role === 'assistant')).toHaveLength(2);
+  });
+
 });

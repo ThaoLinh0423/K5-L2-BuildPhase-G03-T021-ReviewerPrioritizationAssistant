@@ -20,6 +20,8 @@ vi.mock('../services/api', () => ({
 vi.mock('../services/agent', () => ({
   agentHealth: vi.fn(),
   agentChat: vi.fn(),
+  evaluationChat: vi.fn(),
+  downloadEvaluationReport: vi.fn(),
   agentFeedback: vi.fn(),
   agentProposals: vi.fn(),
   agentAccept: vi.fn(),
@@ -262,4 +264,19 @@ describe('Workspace agent mutation race protection', () => {
     expect(review.save).toHaveBeenCalledOnce();
     expect(review.save).toHaveBeenCalledWith(expect.objectContaining({ image_id: 'img-1', review_status: 'edited' }));
   });
+  it('sends rounded elapsed duration only for a proposal on the open image', async () => {
+    vi.spyOn(ElMessageBox, 'confirm').mockResolvedValue('confirm');
+    agentService.agentAccept.mockResolvedValue({ result: {} });
+    const { wrapper } = await mountWorkspace(['img-1', 'img-2']);
+    await wrapper.find('.trigger-accept').trigger('click');
+    await flushPromises();
+    expect(agentService.agentAccept).toHaveBeenLastCalledWith(9, 5, expect.any(Number));
+    const duration = agentService.agentAccept.mock.calls.at(-1)[2];
+    expect(Number.isInteger(duration)).toBe(true);
+    const panel = wrapper.findComponent('.stub-panel');
+    panel.vm.$emit('accept', { id: 10, image_id: 'img-2', box_id: '0' });
+    await flushPromises();
+    expect(agentService.agentAccept).toHaveBeenLastCalledWith(10, 5, undefined);
+  });
+
 });

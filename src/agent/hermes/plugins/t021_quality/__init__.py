@@ -98,6 +98,26 @@ TOOL_SPECS: list[dict[str, Any]] = [
     },
 ]
 
+TOOL_SPECS.extend([
+    {
+        "name": name,
+        "description": description,
+        "parameters": {
+            "type": "object",
+            "properties": {"context_token": {"type": "string"}, **properties},
+            "required": ["context_token"],
+            "additionalProperties": False,
+        },
+    }
+    for name, description, properties in (
+        ("evaluation_results", "Use for measured test recall, lift, baselines, error types, safety, explanation precision and leakage. Injected errors are an upper bound; distinguish event from image recall.", {"topic": {"type": "string", "enum": ["overview", "recall", "error_types", "safety", "explanation", "leakage"]}}),
+        ("economic_tradeoff", "Use for caught or missed errors, review hours and savings on the whole test queue. State assumptions; supply at most one percentage or hours budget. Never assume pilot times.", {**{key: {"type": ["number", "null"]} for key in ("budget_percent", "budget_hours", "error_rate_percent", "seconds_clean", "seconds_error")}, "image_count": {"type": ["integer", "null"]}, "ranking": {"type": "string", "enum": ["risk", "safety", "baseline3", "baseline2", "random"]}}),
+        ("audit_progress", "Use for audit agreement, Kappa, disagreements and error totals from hai phiếu TV5 và TV1 nhóm đã chốt; make no claim about who scored or how. Agreement and totals are hidden until both original-label sheets are complete. Complete consensus provides error images/total, real-error image recall@20%, image lift and event recall@20%. Judge the image KPI only from kpi_real_recall20_ge_40pct and kpi_real_lift20_ge_2x, never event recall. Without consensus, real-error detection rate is unavailable; never estimate it. Ranks used planted-error labels, biasing rank-based real-error recall. Never reveal model evidence or planted-error hints for an individual audit image.", {"disagreement_limit": {"type": "integer", "minimum": 1, "maximum": 250}}),
+        ("pilot_progress", "Use for six crossover sessions, missing timing logs, measured medians and IQR. Initial observation only; Luna must stay off during pilot.", {}),
+        ("evaluation_report", "Use to prepare the deterministic Vietnamese TV5 report draft with separate injected-error and real-error columns. Summarize briefly and point to the download button, never paste the full report. Slides and demos are out of scope.", {}),
+    )
+])
+
 TOOL_ALLOWED_ARGS: dict[str, set[str]] = {
     spec["name"]: set(spec["parameters"]["properties"].keys()) for spec in TOOL_SPECS
 }

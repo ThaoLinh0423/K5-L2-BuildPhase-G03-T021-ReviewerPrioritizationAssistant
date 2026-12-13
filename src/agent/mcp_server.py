@@ -15,6 +15,7 @@ from .context import (
     build_demo_context,
     fetch_java_snapshot,
 )
+from .evaluation_tools import preload_dependencies
 from .loader import QueueData, QueueLoadError, load_queue, queue_digest
 from .tools import AgentTools, ToolInputError
 from .tracing import report_tool
@@ -48,10 +49,10 @@ def _execute(name: str, context_token: str, arguments: dict[str, Any]) -> dict[s
     started = time.monotonic()
     try:
         scoped = _resolve_mcp_context(context_token)
-        engine = AgentTools(queue=_queue(), context=scoped)
+        engine = AgentTools(queue=None if scoped.scope == "evaluation" else _queue(), context=scoped)
         result = engine.run(name, arguments)
         latency = int((time.monotonic() - started) * 1000)
-        if scoped.scope == "session":
+        if scoped.scope in {"session", "evaluation"}:
             report_tool(name, arguments, result, None, context_token=context_token, latency_ms=latency)
         return result
     except ContextError as exc:
@@ -144,10 +145,48 @@ def generate_report(
     )
 
 
+@mcp.tool()
+def evaluation_results(context_token: str, topic: str = "overview") -> dict[str, Any]:
+    return _execute("evaluation_results", context_token, {"topic": topic})
+
+
+@mcp.tool()
+def economic_tradeoff(
+    context_token: str,
+    budget_percent: float | None = None,
+    budget_hours: float | None = None,
+    ranking: str = "risk",
+    image_count: int | None = None,
+    error_rate_percent: float | None = None,
+    seconds_clean: float | None = None,
+    seconds_error: float | None = None,
+) -> dict[str, Any]:
+    return _execute("economic_tradeoff", context_token, {"budget_percent": budget_percent, "budget_hours": budget_hours, "ranking": ranking, "image_count": image_count, "error_rate_percent": error_rate_percent, "seconds_clean": seconds_clean, "seconds_error": seconds_error})
+
+
+@mcp.tool()
+def audit_progress(context_token: str, disagreement_limit: int = 20) -> dict[str, Any]:
+    return _execute("audit_progress", context_token, {"disagreement_limit": disagreement_limit})
+
+
+@mcp.tool()
+def pilot_progress(context_token: str) -> dict[str, Any]:
+    return _execute("pilot_progress", context_token, {})
+
+
+@mcp.tool()
+def evaluation_report(context_token: str) -> dict[str, Any]:
+    return _execute("evaluation_report", context_token, {})
+
+
 def main() -> None:
     try:
         queue_digest(_queue())
     except QueueLoadError:
+        pass
+    try:
+        preload_dependencies()
+    except Exception:
         pass
     mcp.run(transport="stdio")
 

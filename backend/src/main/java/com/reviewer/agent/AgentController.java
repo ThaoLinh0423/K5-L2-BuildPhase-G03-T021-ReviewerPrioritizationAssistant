@@ -24,6 +24,21 @@ public class AgentController {
   return service.chat(request);
  }
 
+ @PostMapping("/api/v1/agent/evaluation/chat")
+ public Map<String, Object> evaluationChat(@Valid @RequestBody AgentEvaluationChatRequest request) {
+  return service.evaluationChat(request);
+ }
+
+ @GetMapping("/api/v1/agent/evaluation/overview")
+ public Map<String, Object> evaluationOverview() {
+  return service.evaluationOverview();
+ }
+
+ @GetMapping("/api/v1/agent/evaluation/report")
+ public Map<String, Object> evaluationReport() {
+  return service.evaluationReport();
+ }
+
  @PostMapping("/api/v1/agent/feedback")
  public Map<String, Object> feedback(@Valid @RequestBody AgentFeedbackRequest request) {
   return service.feedback(request);
@@ -35,8 +50,8 @@ public class AgentController {
  }
 
  @PostMapping("/api/v1/agent/proposals/{id}/accept")
- public Map<String, Object> accept(@PathVariable Long id, @Valid @RequestBody AgentSessionRequest request) {
-  return service.acceptProposal(id, request.sessionId());
+ public Map<String, Object> accept(@PathVariable Long id, @Valid @RequestBody AgentAcceptRequest request) {
+  return service.acceptProposal(id, request.sessionId(), request.durationMs());
  }
 
  @PostMapping("/api/v1/agent/proposals/{id}/reject")

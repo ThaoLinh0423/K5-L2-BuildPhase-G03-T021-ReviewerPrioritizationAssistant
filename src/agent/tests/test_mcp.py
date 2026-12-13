@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import sys
@@ -14,12 +15,12 @@ from mcp.client.stdio import stdio_client
 
 ROOT = Path(__file__).resolve().parents[3]
 SRC = ROOT / "src"
-TOOL_NAMES = {"explain_risk", "audit_dataset", "optimize_budget", "suggest_correction", "generate_report"}
+TOOL_NAMES = {"explain_risk", "audit_dataset", "optimize_budget", "suggest_correction", "generate_report", "evaluation_results", "economic_tradeoff", "audit_progress", "pilot_progress", "evaluation_report"}
 VALID_TOKEN = "mcpScopedCapabilityToken1234567890"
 EXPIRED_TOKEN = "mcpExpiredCapabilityToken123456789"
 
 
-def _start_snapshot_server(allowed_ids: list[str]):
+def _start_snapshot_server(allowed_ids: list[str], *, snapshot: dict | None = None):
     state = {"traces": []}
 
     class Handler(BaseHTTPRequestHandler):
@@ -47,7 +48,7 @@ def _start_snapshot_server(allowed_ids: list[str]):
                 return
             self._send(
                 200,
-                {
+                snapshot if snapshot is not None else {
                     "session_id": "11",
                     "queue_version": "q-real",
                     "blind": False,
@@ -123,6 +124,45 @@ async def test_mcp_discovery_and_scoped_execution():
                 assert expired_payload["code"] == "capability_invalid_or_expired"
 
                 assert len(state["traces"]) >= 2
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+@pytest.mark.asyncio
+async def test_mcp_evaluation_tools_respond_over_stdio():
+    server, state = _start_snapshot_server([], snapshot={"scope": "evaluation"})
+    try:
+        env = {
+            **os.environ,
+            "PYTHONPATH": str(SRC),
+            "T021_INTERNAL_URL": f"http://127.0.0.1:{server.server_port}",
+            "T021_INTERNAL_KEY": "mcp-svc-key",
+            "T021_STANDALONE_DEMO": "0",
+            "T021_RESULTS_DIR": str(ROOT / "results"),
+        }
+        params = StdioServerParameters(command=sys.executable, args=["-m", "agent.mcp_server"], cwd=str(SRC), env=env)
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                await asyncio.wait_for(session.initialize(), timeout=20)
+                for tool, arguments in (
+                    ("evaluation_results", {}),
+                    ("economic_tradeoff", {"budget_percent": 20}),
+                    ("audit_progress", {}),
+                    ("pilot_progress", {}),
+                    ("evaluation_report", {}),
+                ):
+                    response = await asyncio.wait_for(session.call_tool(tool, {"context_token": VALID_TOKEN, **arguments}), timeout=20)
+                    assert not response.isError
+                    payload = json.loads(response.content[0].text)
+                    assert payload["status"] == "ok", payload
+                    if tool == "economic_tradeoff":
+                        assert payload["caught_errors_pct"] == 60.02
+                response = await asyncio.wait_for(session.call_tool("audit_dataset", {"context_token": VALID_TOKEN}), timeout=20)
+                payload = json.loads(response.content[0].text)
+                assert payload["status"] == "rejected"
+                assert payload["code"] == "session_required"
+                assert len(state["traces"]) == 6
     finally:
         server.shutdown()
         server.server_close()

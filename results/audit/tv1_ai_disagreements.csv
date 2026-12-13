@@ -1,112 +1,40 @@
 blind_order,image_id,tv5_has_error,tv1_has_error,tv5_primary_type,tv1_primary_type,tv5_notes,tv1_notes
-2,31b8e096-7555b48b,0,1,OK,MISSING,,[AI] Xe đen sát mép phải bị gán traffic_sign thay vì car. Thiếu biển trắng trên cột cạnh hàng rào bên phải.
-5,40b137b3-ce0a3cf4,0,1,OK,MISSING,,"[AI] Thiếu person trên lối đi sát dải cỏ bên phải, cạnh vật màu vàng."
-6,9530facd-cbd5c2dc,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign cho biển đỏ có mũi tên trên cột bên phải, dưới băng dọc màu xanh."
-7,a4da1b82-8d989aa1,0,1,OK,MISSING,,[AI] Thiếu traffic_sign cho mặt sau biển hình thoi giữa công nhân áo cam và xe tải lớn.
-10,4243e817-fc680034,0,1,OK,EXTRA,,"[AI] Khung traffic_sign phía trái, trên xe màu vàng nhạt, bao biển hiệu AUTO của cửa hàng."
-11,6f2dadc9-7a96eaf6,0,1,OK,MISSING,,[AI] Thiếu car cho ô tô tối màu lộ đuôi giữa xe đỏ và xe tải thùng xanh bên phải.
-12,33af9f8a-e3e28193,0,1,OK,CLASS,,"[AI] Xe bạc đang qua giao lộ bên trái và ba đèn cho người đi bộ (hai bên trái, một bên phải) bị gán traffic_sign."
-16,847da815-8a56e9f0,0,1,OK,MISSING,,[AI] Thiếu traffic_light ở hộp đèn dành cho người đi bộ trên cột dưới biển tên đường bên phải.
-19,7aa76588-931a1926,0,1,OK,MISSING,,[AI] Đèn bộ hành đỏ bên phải dưới biển mũi tên mang nhãn motorcycle. Thiếu đèn đỏ bên trái phía trên xe đỗ.
-22,bd355fcc-c7aa3ca3,0,1,OK,MISSING,,[AI] Thiếu traffic_sign cho biển trắng gắn trên cột phía trên đuôi xe bán tải đỏ bên trái.
-23,80af9d8e-f2410385,0,1,OK,EXTRA,,"[AI] Hai khung traffic_light cùng bắt đầu tại (673,203) bao trùng đầu đèn xanh bên phải."
-24,0dfe4bc6-6ea308f5,0,1,OK,MISSING,,"[AI] Thiếu hai traffic_light trên cần đèn ngang ở xa bên phải, phía trên đuôi trái xe xanh dương."
-25,a6327011-2d51b408,0,1,OK,MISSING,,"[AI] Thiếu person cho người mặc áo xanh đứng trên vỉa hè trái giữa hai ô tô, dưới biển exhale."
-26,020cc8f8-8b679d0b,0,1,OK,CLASS,,[AI] Hai biển tên đường sát mép trái bị gán traffic_light. Đèn xanh trên cột bên trái bị gán traffic_sign.
-27,1167d3e6-3c5983a2,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign cho biển mũi tên một chiều phía trên đèn bộ hành, dưới giàn giáo bên phải."
-31,c31e94f0-25b5a72f,0,1,OK,MISSING,,[AI] Thiếu car cho xe bật đèn pha giữa xe ngược chiều ngoài cùng có khung và đuôi SUV ở giữa.
-32,5835a86f-a977e356,0,1,OK,MISSING,,"[AI] Thiếu biển trên đảo ở góc trên trái. Khung car tại (927,336) bao đèn bộ hành màu đỏ bên phải."
-34,8cc99f48-20545610,0,1,OK,MISSING,,"[AI] Thiếu ba traffic_sign cho ba biển tạm chân chữ A màu trắng đỏ dọc vỉa hè phải, cạnh xe van trắng."
-35,1de8e6d4-110f2781,0,1,OK,CLASS,,[AI] Biển tên đường Elton St treo cạnh đèn xanh bị gán car thay vì traffic_sign.
-36,c0020346-d539abe5,0,1,OK,MISSING,,[AI] Thiếu traffic_light cho đèn vàng treo trên cần cong dưới cầu vượt bên trái.
-40,567dc284-0089eb4e,0,1,OK,MISSING,,"[AI] Thiếu hai traffic_light màu xanh phía trên giao lộ, hai bên trục giữa làn đường ướt."
-43,58bcc213-6cf6f0c3,0,1,OK,CLASS,,"[AI] Năm biển mang nhãn traffic_light gồm biển cam hình thoi, biển cấm đi bộ, hai biển cùng cột bên dưới và biển DO NOT ENTER."
-44,ad30959a-b520db17,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign cho biển tên đường nằm ngang ngay bên phải đèn xanh, dưới mái che đỏ."
-45,64135562-0f6a422e,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign cho biển LOCAL có mũi tên thẳng phía trên biển cấm rẽ trái, gần mép trên."
-47,33f1d88c-5356807a,0,1,OK,EXTRA,,[AI] Ô tô đen dưới cầu giữa xe van trắng và xe bạc bị chia thành ba khung car nhỏ quanh đèn hậu và biển số.
-48,324424ef-eab6a346,0,1,OK,MISSING,,[AI] Thiếu car cho đầu xe ở góc dưới phải. Người đi trên vỉa hè sau SUV đen bị gán rider thay vì person.
-51,639e59d6-fd978cf7,0,1,OK,MISSING,,"[AI] Thiếu biển cảnh báo màu vàng ở lề phải, ngay bên trái đèn đỏ nhỏ phía trên người áo sáng."
-55,3d42f6f5-959253b8,0,1,OK,MISSING,,"[AI] Thiếu hai đầu đèn tín hiệu trên nền tường vàng đối diện, gần góc nhà giữa hai cụm đèn xanh."
-56,2ba02eed-a272ffd7,0,1,OK,MISSING,,[AI] Thiếu biển tên đường xanh nhỏ ngay sát bên phải đèn đếm ngược cho người đi bộ.
-60,03112119-f95037cc,0,1,OK,MISSING,,[AI] Thiếu ba đèn xanh gần tâm ảnh ở giao lộ phía trước và mặt sau biển tròn phía trên xe đen bên phải.
-61,7672e8f1-1d3ec486,0,1,OK,CLASS,,"[AI] Biển tên đường ngang bên phải tại (960,215) và ô tô trắng thứ hai bên trái lần lượt bị gán car và truck."
-65,622af22a-a98ff126,0,1,OK,MISSING,,"[AI] Thiếu hai đèn tín hiệu ngoài xa, một bên trái xe đen và một cạnh biển tên đường, cùng biển trạm xe buýt dưới cờ PS1."
-66,ac39d23e-df628124,0,1,OK,MISSING,,[AI] Thiếu traffic_sign cho biển trắng trên cột bên trái phía trên dãy ô tô đỗ.
-68,4414a470-c5a7db50,0,1,OK,MISSING,,"[AI] Thiếu car cho xe có đôi đèn pha sáng ở phía đối diện gần lề trái, bên phải bảng sáng."
-71,8edb33ee-ec1bc2e0,0,1,OK,MISSING,,[AI] Xe buýt đỏ trắng sát mép trái bị gán traffic_light. Thiếu đèn bộ hành phía dưới cụm đèn cạnh tường gạch phải.
-77,74d9b60c-02029d26,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign cho biển vàng trên dầm cầu, ngay bên trái đèn xanh gần nhất."
-80,2e51558a-cc87346e,0,1,OK,LOOSE,,"[AI] Khung car của xe trắng mép phải kéo xuống tận y=694, chồng sâu lên bảng táp lô dưới thân xe."
-84,56c01aac-02ef346f,0,1,OK,MISSING,,"[AI] Thiếu person cho người mặc đồ xanh đậm tại x≈618, giữa người áo sáng và người áo tối trên vỉa hè phải."
-86,0e715bd0-509ed37b,0,1,OK,LOOSE,,"[AI] Khung person cạnh đuôi xe đỏ bên phải dừng ở y=374, cắt cả hai cẳng chân tới khoảng y=390."
-93,68c11534-b5f578ca,0,1,OK,CLASS,,[AI] Xe hai bánh dưới rider bên phải bị gán car. Xe buýt có dãy cửa sổ và bảng tuyến sau đuôi ở giữa bị gán truck.
-101,5123dde0-c273e0b4,0,1,OK,MISSING,,"[AI] Thiếu hai traffic_sign xếp dọc trên cột sát mép phải, gồm biển cấm đỗ và biển đỗ hai giờ."
-105,18ca3d6f-294d3c46,0,1,OK,CLASS,,[AI] Người đứng trước cửa đỏ bên phải bị gán traffic_light. Đèn có biểu tượng người đi bộ cạnh cầu thang lại gán traffic_sign.
-106,9feb388a-0256b69c,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign quy định đỗ xe màu đỏ trắng trên cột sát tường gạch bên phải, trên bảng xanh nhỏ."
-110,07006b61-9e46ac40,0,1,OK,CLASS,,"[AI] Xe mô tô xanh dựng sát vỉa hè bên phải bị gán bicycle, thấy rõ đầu xe và lốp trước bản rộng."
-111,75316b56-87b8bad0,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign màu đỏ trắng trên cột dưới biển tên đường xanh bên phải, ngay cạnh xe công trình."
-113,8a66c6a0-cbe85a0b,0,1,OK,MISSING,,[AI] Thiếu đèn cho người đi bộ trên xe đen bên trái. Xe cảnh sát giữa đường bị gán truck. Khung person ở gầm xe đen chỉ bao bóng tối.
-114,950b068f-4078d28d,0,1,OK,CLASS,,[AI] Xe giao hàng UPS bên trái bị gán bus. Hai SUV đỗ nối tiếp cạnh xe UPS bị gán truck thay vì car.
-117,b1415b53-2635aac5,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign ở góc giao bên trái, thấy rõ mặt sau hình chữ nhật trên cột trước tường đỏ."
-120,bba4ee51-616d23a7,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign tên đường ANZA ở sát mép trái, phía trên xe bạc đỗ trên dốc."
-122,b9fdf8bf-42564342,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign hình thoi nhìn từ phía sau, ngay trên góc trái xe buýt ở lối lên cầu."
-124,85fe51b4-a0a56f88,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign dạng bảng ngang sáng màu sát bên phải đèn xanh ở xa, khoảng x=600, y=286."
-125,7d40cbe6-fb4d1d31,0,1,OK,CLASS,,[AI] Xe ba bánh mui xanh bên phải bị gán car. Thừa traffic_sign trên băng rôn đỏ trắng ở cột đèn phía trên xe.
-126,fe1d74f0-5cdc4057,0,1,OK,MISSING,,[AI] Thiếu traffic_light treo xa ở x=245. Khung person trước xe xám chỉ bao tấm bảng dựng nghiêng. Áp phích MoMA PS1 bị khoanh traffic_sign.
-128,8abafb30-49e9c445,0,1,OK,EXTRA,,"[AI] Thừa car kích thước 3 × 9 px ở x=560, y=581, chỉ có ánh sáng phản chiếu trên nắp ca-pô."
-131,a86fe96d-b6992f8d,0,1,OK,MISSING,,[AI] Đèn xanh sát đuôi trái xe bạc chưa được khoanh. Đèn xanh ở x=417 bên kia đường lại bị gán car.
-137,b4b09f5b-11633a17,0,1,OK,CLASS,,"[AI] Xe buýt màu trắng phía trước bên phải có kính sau và màn hình tuyến, bị gán truck thay vì bus."
-140,c1e10ddc-10a024c6,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign nhỏ màu đỏ trắng trên cột sát nhà trắng, ngay bên trái biển STOP phía phải."
-141,5ac4492b-364c1eb2,0,1,OK,MISSING,,[AI] Thiếu traffic_sign đỏ trắng phía trên dãy xe đạp bên phải và một traffic_light xanh treo xa bên trái ở x=665.
-143,4d031767-73b062a9,0,1,OK,MISSING,,"[AI] Thiếu truck cho thùng xe lớn có đuôi mở màu đen ở cuối đường, sau ô tô đen lệch trái, x≈405."
-145,9530facd-8d0c8913,0,1,OK,CLASS,,[AI] Xe bán kem trắng xanh có hình kem bị gán bus thay vì truck. Khung traffic_sign sát bên trái xe bao gương chiếu hậu dưới.
-147,59c6f095-9de9e614,0,1,OK,CLASS,,"[AI] Hai ô tô ngược chiều, xe đen sát mép trái và xe đỏ sau thân cây, đều bị gán traffic_sign thay vì car."
-153,60b1e4f3-05667801,0,1,OK,MISSING,,"[AI] Thiếu traffic_light ở cột biển W 47 St bên phải. Khung car dưới giữa ảnh cắt mất cả nóc và kính sau xe xám, bắt đầu ở y=645 thay vì khoảng 610."
-154,b11d3a0d-e3c248c9,0,1,OK,MISSING,,"[AI] Thiếu traffic_light đang đỏ dưới cầu, ngay trên biển cấm ở x=310, và car màu đen lộ phía trái đuôi xe tải."
-156,b8b9ffae-d3cb2bbd,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign tên đường xanh phía trái trên tường có tranh vẽ, x≈400. Xe van chở thiết bị SunPower bị gán bus."
-161,a011f8a6-3fb504f1,0,1,OK,EXTRA,,"[AI] Khung bus tại (389, 302, 424, 319) bao biển mái hiên màu vàng của cửa hàng ở cuối đường, không có xe buýt."
-162,a16daafe-01fc534b,0,1,OK,CLASS,,"[AI] Xe buýt trường học màu vàng thứ hai đỗ sau xe buýt đầu bên phải bị gán car thay vì bus tại (758, 277, 780, 320); thừa một khung car trùng lặp trên cùng ô tô ở xa gần dải phân cách (678, 278, 694, 298 và 681, 278, 695, 296)."
-163,7b6b5ad6-69575bf7,0,1,OK,CLASS,,"[AI] Xe nâng cần công trình màu cam cỡ lớn bên phải (803, 180, 896, 327) bị gán car thay vì truck."
-164,48ad9d98-3416dd20,0,1,OK,MISSING,,"[AI] Thiếu khung traffic_sign cho biển chữ P màu trắng trên cột bên phải phía trên xe đỏ, gắn trước hộp đèn bộ hành tại (746, 247)."
-170,72fe8eee-d0d3e28f,0,1,OK,MISSING,,[AI] Thiếu traffic_sign cho hai biển hình thoi màu cam hai bên đường trước tòa nhà xanh.
-172,b7a9b166-a7b6abec,0,1,OK,EXTRA,,"[AI] Khung car ở x720–785, y223–226 chỉ là một dải trên nóc xe bên phải, xe phía dưới đã có khung riêng."
-173,9e72ee83-de1392cf,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign cho biển trắng trên cọc ngay sau bụi cây trái, phía bên phải biển STOP."
-174,444bd1cc-7d5dfab3,0,1,OK,EXTRA,,"[AI] Thừa khung person 15 × 6 px phía trên đầu người xách túi ở bên trái, người này đã có khung trọn thân."
-175,58b5120e-e82a65e4,0,1,OK,CLASS,,"[AI] Xe tải thùng ngược chiều bên trái bị gán car, phần chữ trên thùng còn bị khoanh thành traffic_sign."
-176,1ada0a2f-a5f3d2a6,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign cho biển có hình xe đạp ở mép trên, cùng cột với biển đỏ gần đèn đi bộ."
-177,80af9d8e-35b2f01f,0,1,OK,MISSING,,[AI] Thiếu person bên hàng rào sau xe đen sát phải và traffic_sign trắng đỏ sát đèn đi bộ bên phải.
-179,8641f2f1-94e9a441,0,1,OK,MISSING,,[AI] Thiếu car cho xe van trắng sau ô tô đen bên trái và traffic_light treo phía xa giữa phố.
-180,908545b7-aebc873a,0,1,OK,MISSING,,[AI] Thiếu truck cho thùng xe trắng có chữ Keystone sát lề trái sau taxi vàng.
-181,06ce2498-6092fb43,0,1,OK,MISSING,,[AI] Thiếu traffic_sign cho biển tên phố nằm ngang bên phải cột đèn cạnh hàng cây.
-182,01ad8d8a-49bb0c93,0,1,OK,MISSING,,"[AI] Thiếu biển vàng và hai đèn tín hiệu cho người đi bộ trên cột bên trái, ngay dưới biển tên đường."
-185,05a45cbf-ffa8ddde,0,1,OK,CLASS,,"[AI] Xe buýt có bảng tuyến sáng ở mép phải bị gán truck, hai khung traffic_sign phía trên khoanh vào cửa sổ tòa nhà."
-191,328e2c2d-0b1d0e47,0,1,OK,MISSING,,[AI] Thiếu truck cho xe thùng cao sau SUV giữa ảnh và traffic_sign cho biển đỏ trắng trên cột sát giàn giáo trái.
-193,3740cd4f-166cea70,0,1,OK,MISSING,,[AI] Thiếu traffic_light cho đèn xanh trên cột giữa dải phân cách ngay phía trên xe buýt trắng.
-194,7eb315b6-98a543cf,0,1,OK,EXTRA,,[AI] Biển tên phố xanh phía trên bên phải bị gán hai khung traffic_sign gần như trùng nhau.
-195,bec7b5c0-43e0242a,0,1,OK,MISSING,,"[AI] Thiếu car cho xe bị cắt ở mép trái sát chân cột xanh, toa xe điện xanh kem trên đường ray bị gán bus."
-198,5eb295ee-925a32da,0,1,OK,MISSING,,[AI] Thiếu biển trắng dưới đèn xanh sát trái và đèn đi bộ màu cam phía trên taxi vàng bên phải.
-200,b5b94ff0-c8b06edc,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign cho biển trắng đỏ trên cột dọc vỉa hè, phía trên chiếc SUV bạc đỗ ở xa."
-201,1fb2e080-d1c8a8d4,0,1,OK,MISSING,,[AI] Thiếu traffic_sign cho biển hướng dẫn đỗ xe màu trắng ghi “WHEN PARKING” ở giữa bãi.
-202,3fb5dd12-b63b23c9,0,1,OK,MISSING,,"[AI] Thiếu khung car riêng cho ô tô xám đỗ trước xe van trắng bên phải, dưới biển làn xe buýt."
-205,0ddb2323-49cf0d76,0,1,OK,MISSING,,"[AI] Thiếu khung cho phần đuôi xe trắng bị cắt ở mép trái, trước cửa hàng Subway."
-206,5144bd14-45e13e1c,0,1,OK,CLASS,,[AI] Xe bán tải đen có thùng hở bên trái SUV trắng bị gán car thay vì truck.
-207,1cf83ba4-706277ba,0,1,OK,MISSING,,[AI] Thiếu hai biển cấm đỗ trắng đỏ ở hai bên đầu phố và hai biển tên phố màu xanh ở giao lộ xa hơn.
-208,8c57f037-a694761f,0,1,OK,MISSING,,[AI] Thiếu biển NO STOPPING phía trên bên phải và hai biển cấm đi ngược chiều màu đỏ bên trái xe Hyundai.
-210,2daed639-040b9c19,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign cho mặt sau biển trên cọc ngay bên phải cột điện, trước mái hiên sọc."
-211,ae6efa29-eeb94ba4,0,1,OK,MISSING,,"[AI] Thiếu car cho xe bật đèn pha ngay sau ô tô trắng ngược chiều bên trái, thừa car trên vỉa hè cạnh hai người áo trắng."
-213,bd956549-140a4edf,0,1,OK,MISSING,,"[AI] Thiếu traffic_sign cho biển trắng trên cột bên trái, ngay dưới biển dài phía trên xe bán tải."
-214,c85416bd-b4812a0c,0,1,OK,EXTRA,,"[AI] Thừa khung car 3 × 9 px trên mặt đường trống, sát vạch trắng phía dưới biển công trường."
-215,a88bcdcd-69ef03dd,0,1,OK,MISSING,,"[AI] Thiếu traffic_light cho đèn xanh treo dưới cầu sắt, ngay trên biển giới hạn chiều cao màu vàng."
-216,7899f781-c6b28645,0,1,OK,MISSING,,"[AI] Thiếu biển mũi tên trên đèn xanh bên phải và biển đỏ trắng sau người đi bộ, hai khung traffic_sign dưới đèn đi bộ khoanh hộp thiết bị."
-219,31f10ac7-85044870,0,1,OK,EXTRA,,"[AI] Thừa hai khung traffic_light tại x236–272 ngay dưới biển một chiều bên trái, vị trí này chỉ có tường gạch."
-220,5c295b82-0d89bbb6,0,1,OK,CLASS,,"[AI] Biển cam trên biển 139 bị gán traffic_light, bảng quảng cáo sau cột này bị khoanh thành traffic_sign."
-221,3b53f269-cb870838,0,1,OK,MISSING,,[AI] Thiếu hai biển WRONG WAY hai bên và bảng điện tử ngang phía xa trên đường cao tốc.
-225,2f25bb45-334788cc,0,1,OK,EXTRA,,"[AI] Thừa một khung car trùng lặp trên cùng ô tô tối màu phía xa bên trái sau xe tải UPS (164, 268, 202, 300 và 167, 266, 206, 299)."
-227,489cb51f-29ccde4b,0,1,OK,CLASS,,"[AI] Đèn tín hiệu cho người đi bộ màu cam bên phải, ngay dưới mái hiên quán Per Lei (1217, 253, 1236, 288), bị gán traffic_sign thay vì traffic_light."
-231,b1d7b3ac-0bdb47dc,0,1,OK,EXTRA,,"[AI] Khung car tại (755, 365, 796, 382) bên phải, cạnh người đi bộ, chỉ bao bồn cây và bờ tường đá thấp trên vỉa hè, không có ô tô."
-233,a8505e0f-d1ce4b28,0,1,OK,EXTRA,,"[AI] Khung traffic_sign tại (979, 407, 1021, 435) bao biển quảng cáo màu xanh 'TOP DOLLAR PAID' trên mặt tiền tiệm cầm đồ bên phải, không phải biển giao thông."
-235,40c206d3-13f6f22c,0,1,OK,EXTRA,,"[AI] Khung car lớn tại (228, 432, 394, 542) chỉ bao vùng lóa nắng và mặt đường trống dưới ánh phản chiếu kính lái, không có xe."
-237,863c064e-28571271,0,1,OK,MISSING,,"[AI] Thiếu khung traffic_sign cho biển mũi tên một chiều đen trắng phía trên xe tải van bạc bên phải, ngay dưới biển xanh vàng tại (826, 213, 860, 225)."
-240,9a4c314c-f21397c4,0,1,OK,MISSING,,"[AI] Thiếu khung person cho người điều tiết giao thông mặc áo phản quang đội mũ trắng đứng sau cọc cam ở làn phải (x≈780, y≈370); xe tải thùng trắng cạnh taxi vàng phía trước (432, 289, 559, 488) bị gán car thay vì truck."
-242,11502c6d-b66f8ffa,0,1,OK,CLASS,,"[AI] Xe kéo bán đồ ăn vỉa hè đậu sát mép trái (3, 2, 206, 655) bị gán bus thay vì truck."
-246,1b02f4f3-7dfe3de4,0,1,OK,MISSING,,"[AI] Thiếu khung bus cho xe buýt đô thị trắng xanh có bảng tuyến cam 'LIMITED' chạy phía sau xe SUV bạc ở làn bên trái (x≈40..280, y≈220..320)."
-248,13d47839-d6add655,0,1,OK,CLASS,,"[AI] Hai khung truck bên trái (152, 197, 225, 262 và 97, 191, 157, 211) gán nhầm lên xe buýt trường học màu vàng thay vì bus; khung car phía sau cảnh sát bên phải (1207, 232, 1240, 343) kéo dài quá đáy thân xe tới y=343."
+10,4243e817-fc680034,0,1,OK,EXTRA,No definite error in visible original boxes.,#21 gán car cho thùng rác sát hàng rào phải
+14,7d2c3396-c197656a,0,1,OK,MISSING,No definite error in visible original boxes.,Thiếu người áo sọc trên vỉa hè sát mép phải
+26,020cc8f8-8b679d0b,0,1,OK,MISSING,No definite error in visible original boxes.,"Dãy xe đạp xanh bên phải thiếu khung, phân biệt được ít nhất 8 xe"
+34,8cc99f48-20545610,0,1,OK,MISSING,No definite error in visible original boxes.,Thiếu hai biển hạn chế đỗ tạm thời trên giá bên phải
+40,567dc284-0089eb4e,0,1,OK,MISSING,No definite error; severe nighttime blur prevents firm identification of distant light blobs or sidewalk silhouettes.,Thiếu hai đèn xanh và ô tô có đèn hậu đỏ bên phải xe #2
+57,472815e4-616d7138,0,1,OK,CLASS,No definite error; utility/recreational vehicle taxonomy is not resolved confidently from this view.,#4 gán biển báo cho cụm đèn tín hiệu sát mép phải trên đèn đi bộ
+62,834e32d4-797c5a80,0,1,OK,CLASS,No definite error in visible original boxes.,#15 xe tải thùng trắng đầu xanh phía trái gán car
+65,622af22a-a98ff126,0,1,OK,MISSING,No definite error in visible original boxes.,Thiếu biển trạm xe buýt trên cột cạnh xe tải phải
+82,3927fe20-e96329f5,0,1,OK,MISSING,No definite error in visible original boxes.,"Thiếu ô tô tối màu đỗ sát tường bên kia đường, bên phải người đi bộ"
+90,3e6c7988-13461d9d,0,1,OK,MISSING,No definite error in visible original boxes.,Thiếu biển đỗ xe nhỏ cạnh tường bên phải phía trên #11
+91,7abc9a80-8d07d2de,0,1,OK,MISSING,No definite error in visible original boxes.,Thiếu hai người ngồi sau hàng rào giữa #12 và xe trắng
+100,3ea9f3fe-c1ed2d21,0,1,OK,MISSING,No definite error in visible original boxes.,"Thiếu hai người sau lan can trên trái, sát phải #13 và #14"
+105,18ca3d6f-294d3c46,1,1,CLASS,MISSING,"Box 6 traffic light encloses a standing pedestrian on the right sidewalk near (1074,352). Change to person.","#7 người bên phải gán traffic light, thiếu ô tô đỗ phía trái sau #1"
+106,9feb388a-0256b69c,0,1,OK,MISSING,No definite error in visible original boxes.,Thiếu biển đỗ xe trên cột bên phải và ô tô xa sau xe đạp #16
+110,07006b61-9e46ac40,1,0,CLASS,OK,Box 2 bicycle at the right curb encloses a green motorcycle with front fairing and mirrors. Relabel motorcycle.,
+114,950b068f-4078d28d,0,1,OK,CLASS,No definite error in visible original boxes.,"#14 xe tải UPS gán bus, #4 và #5 ô tô con phía trước gán truck"
+118,10c8f3c5-d49ebc5f,0,1,OK,MISSING,No definite error in visible original boxes.,Thiếu người trong hốc cửa sau hai người sát mép trái
+126,fe1d74f0-5cdc4057,0,1,OK,MISSING,No definite error in visible original boxes.,"Thiếu hai đèn tín hiệu treo xa trước mặt, #1 là quảng cáo MoMA"
+128,8abafb30-49e9c445,1,0,EXTRA,OK,"Remove car box 0 at (560,581)-(563,590). It marks a reflection on the camera vehicle hood.",
+132,6e24ce30-ed58e33b,0,1,OK,MISSING,No definite error in visible original boxes.,Thiếu hai ô tô phía sau bán tải trắng bên trái
+137,b4b09f5b-11633a17,1,0,CLASS,OK,Box 3 truck ahead to the right of the minivan shows a city bus with a rear route display. Relabel bus.,
+142,9402ef41-92965608,0,1,OK,MISSING,No definite error in visible original boxes.,"Thiếu người đứng cạnh cửa hàng sáng bên trái, bên phải #7"
+148,0493b187-7be8efea,0,1,OK,MISSING,No definite error in visible original boxes.,Thiếu biển đỗ xe có số 2 trên cột phía trên ô tô gần nhất bên phải
+150,1ce7f845-61794103,0,1,OK,CLASS,No definite error in visible original boxes.,#17 xe buýt trường học màu vàng gán car và #21 ô tô mở cốp gán truck
+156,b8b9ffae-d3cb2bbd,1,0,CLASS,OK,Box 15 bus covers a blue SunPower service cargo van with roof rack and solid rear doors. Use truck for this high-roof commercial van.,
+170,72fe8eee-d0d3e28f,1,0,MISSING,OK,"Add the orange diamond warning sign just left of signal 1, around (425,354).",
+174,444bd1cc-7d5dfab3,1,0,EXTRA,OK,"Person box 3 at (327,372)-(342,378) marks a narrow background patch above the crossing pedestrian already in box 2. Remove box 3.",
+175,58b5120e-e82a65e4,0,1,OK,CLASS,No definite error in visible original boxes.,#6 đèn tín hiệu phía trên bên phải gán traffic sign
+177,80af9d8e-35b2f01f,0,1,OK,MISSING,No definite error in visible original boxes.,Thiếu biển quy định đỗ xe ngay bên trái đèn #20
+179,8641f2f1-94e9a441,0,1,OK,MISSING,Indistinct silhouettes beside distant bus. No definite error.,Thiếu đèn tín hiệu xa ở ngã tư phía trên ô tô #1
+184,7ce62224-601400f1,0,1,OK,MISSING,Left sidewalk details too dark to separate additional pedestrians.,Thiếu người áo sáng cạnh gốc cây bên trái giữa #6 và #3
+203,639029db-6088438b,1,0,MISSING,OK,"Add the circular bus stop sign on the pole immediately right of signal 8, near (260,341).",
+211,ae6efa29-eeb94ba4,0,1,OK,EXTRA,No definite error in visible original boxes.,#23 gán car cho vật nhỏ trên vỉa hè dưới biển tiệm bên trái
+220,5c295b82-0d89bbb6,1,1,CLASS,EXTRA,Box 5 traffic light covers the orange panel above route 1-9. Change to traffic sign. Remove sign box 8 around the advertising billboard behind the pole.,#9 gán traffic sign cho bảng quảng cáo bên trái
+221,3b53f269-cb870838,0,1,OK,MISSING,The two blue Wrong Way panels appear to be billboards. Traffic control purpose uncertain.,Thiếu hai bảng WRONG WAY hai bên đường
+223,79062d5b-4935cc23,1,0,MISSING,OK,"Add parking restriction plate beside the red arrow signal on the left at (150,244)-(163,265).",
+228,896a625b-1177730f,0,1,OK,MISSING,No definite error in visible original boxes.,Thiếu đầu ô tô tối màu bị cắt ở góc dưới trái trước xe trắng
+231,b1d7b3ac-0bdb47dc,1,0,MISSING,OK,"Add white car behind the roadside posts between person boxes 16 and 15 at (680,370)-(726,402).",
+242,11502c6d-b66f8ffa,1,1,CLASS,MISSING,Box 11 bus at the left edge covers a wheeled food vending cart with menu panels. Incorrect bus class.,"Thiếu biển trạm xe buýt bên phải, #12 xe bán thức ăn bị gán bus"

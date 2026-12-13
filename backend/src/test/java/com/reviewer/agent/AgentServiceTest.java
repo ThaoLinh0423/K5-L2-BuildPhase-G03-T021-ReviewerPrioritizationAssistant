@@ -22,8 +22,14 @@ import com.reviewer.service.ReviewService;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -591,7 +597,7 @@ class AgentServiceTest {
   existing.confirmedErrors = "[{\"code\":\"MISSING\",\"box_id\":\"manual-9\"}]";
   when(results.findBySessionIdAndImageId(5L, "aaaaaaaa-11111111")).thenReturn(Optional.of(existing));
   when(review.detail(5L, "aaaaaaaa-11111111")).thenReturn(image);
-  String validHash = service.computeSnapshotHash(5L, "aaaaaaaa-11111111", "0");
+  String validHash = service.computeSnapshotHash(5L, "aaaaaaaa-11111111");
   AgentProposal proposal = proposal(validHash);
   when(proposals.findByIdAndUserId(9L, 7L)).thenReturn(Optional.of(proposal));
   when(review.save(eq(5L), any())).thenReturn(Map.of("image_id", "aaaaaaaa-11111111"));
@@ -613,7 +619,7 @@ class AgentServiceTest {
   assertEquals(HttpStatus.CONFLICT, repeat.getStatusCode());
   assertEquals("proposal_already_decided", repeat.getReason());
 
-  AgentProposal missingTarget = proposal(service.computeSnapshotHash(5L, "aaaaaaaa-11111111", "1"));
+  AgentProposal missingTarget = proposal(service.computeSnapshotHash(5L, "aaaaaaaa-11111111"));
   missingTarget.id = 10L;
   missingTarget.boxId = "1";
   missingTarget.action = "REMOVE_BOX";
@@ -622,6 +628,72 @@ class AgentServiceTest {
   ResponseStatusException noOp = assertThrows(ResponseStatusException.class, () -> service.acceptProposal(10L, 5L));
   assertEquals(HttpStatus.CONFLICT, noOp.getStatusCode());
   assertEquals("proposal_target_missing", noOp.getReason());
+ }
+
+ @ParameterizedTest
+ @ValueSource(booleans = {false, true})
+ void siblingAcceptsPreserveBothChangesAndOutsideEditsRemainStale(boolean outsideEdit) {
+  ReviewResult stored = new ReviewResult();
+  stored.sessionId = 5L;
+  stored.imageId = "aaaaaaaa-11111111";
+  stored.reviewStatus = ReviewStatus.CONFIRMED;
+  stored.durationMs = 8500L;
+  stored.correctedLabels = queue.original(image).toString();
+  stored.confirmedErrors = "[]";
+  when(results.findBySessionIdAndImageId(5L, stored.imageId)).thenReturn(Optional.of(stored));
+  when(review.save(eq(5L), any())).thenAnswer(inv -> {
+   ResultRequest request = inv.getArgument(1);
+   stored.reviewStatus = request.reviewStatus();
+   stored.durationMs = request.durationMs();
+   stored.correctedLabels = request.correctedLabels().toString();
+   stored.confirmedErrors = request.confirmedErrors().toString();
+   return Map.of("image_id", stored.imageId);
+  });
+  String initialHash = service.computeSnapshotHash(5L, stored.imageId);
+  AgentProposal first = proposal(initialHash);
+  AgentProposal second = proposal(initialHash);
+  second.id = 10L;
+  second.boxId = "1";
+  second.action = "REMOVE_BOX";
+  second.proposedLabels = "[]";
+  when(proposals.findByIdAndUserId(9L, 7L)).thenReturn(Optional.of(first));
+  when(proposals.findByIdAndUserId(10L, 7L)).thenReturn(Optional.of(second));
+  when(proposals.updatePendingSiblingSnapshotHashes(eq(5L), eq(7L), eq(stored.imageId), eq("v1"), eq(initialHash), eq("0"), anyString()))
+   .thenAnswer(inv -> {
+    second.snapshotHash = inv.getArgument(6);
+    return 1;
+   });
+
+  assertEquals("ok", service.acceptProposal(9L, 5L).get("status"));
+  String updatedHash = service.computeSnapshotHash(5L, stored.imageId);
+  assertNotEquals(initialHash, updatedHash);
+  assertEquals(updatedHash, second.snapshotHash);
+  assertEquals("ACCEPTED", first.status);
+  assertEquals("PENDING", second.status);
+
+  if (outsideEdit) {
+   stored.correctedLabels = "[]";
+   assertNotEquals(updatedHash, service.computeSnapshotHash(5L, stored.imageId));
+   ResponseStatusException stale = assertThrows(ResponseStatusException.class, () -> service.acceptProposal(10L, 5L));
+   assertEquals(HttpStatus.CONFLICT, stale.getStatusCode());
+   assertEquals("proposal_stale", stale.getReason());
+   assertEquals("PENDING", second.status);
+   verify(review, times(1)).save(eq(5L), any());
+   verify(proposals, times(1)).updatePendingSiblingSnapshotHashes(anyLong(), anyLong(), anyString(), anyString(), anyString(), anyString(), anyString());
+  } else {
+   assertEquals("ok", service.acceptProposal(10L, 5L).get("status"));
+   assertEquals("ACCEPTED", second.status);
+   ArgumentCaptor<ResultRequest> saved = ArgumentCaptor.forClass(ResultRequest.class);
+   verify(review, times(2)).save(eq(5L), saved.capture());
+   ResultRequest secondSave = saved.getAllValues().get(1);
+   assertEquals(1, secondSave.correctedLabels().size());
+   assertEquals("0", secondSave.correctedLabels().get(0).path("box_id").asText());
+   assertEquals("truck", secondSave.correctedLabels().get(0).path("category").asText());
+   assertEquals(2, secondSave.confirmedErrors().size());
+   assertEquals("CLASS", secondSave.confirmedErrors().get(0).path("code").asText());
+   assertEquals("EXTRA", secondSave.confirmedErrors().get(1).path("code").asText());
+   verify(proposals).updatePendingSiblingSnapshotHashes(5L, 7L, stored.imageId, "v1", updatedHash, "1", service.computeSnapshotHash(5L, stored.imageId));
+  }
  }
 
  @Test
@@ -640,7 +712,7 @@ class AgentServiceTest {
   when(results.findBySessionIdAndImageId(5L, "aaaaaaaa-11111111")).thenReturn(Optional.of(zeroDuration));
   when(proposals.findFirstBySessionIdAndUserIdAndBaseHashAndSnapshotHashAndStatus(anyLong(), anyLong(), anyString(), anyString(), eq("PENDING"))).thenReturn(Optional.empty());
 
-  String snap = service.computeSnapshotHash(5L, "aaaaaaaa-11111111", "0");
+  String snap = service.computeSnapshotHash(5L, "aaaaaaaa-11111111");
   AgentCapabilityStore.Grant grant = capabilities.issue(5L, 7L, "v1", "aaaaaaaa-11111111", "0", "req-internal", Set.of("aaaaaaaa-11111111"), snap, zeroDuration.correctedLabels, 60);
 
   Map<String, Object> snapshot = service.snapshot("test-service-key", grant.token());
@@ -674,7 +746,7 @@ class AgentServiceTest {
  @Test
  void staleOrDecidedProposalCanBeRegenerated() {
   when(proposals.findFirstBySessionIdAndUserIdAndBaseHashAndSnapshotHashAndStatus(eq(5L), eq(7L), eq("base-regen"), anyString(), eq("PENDING"))).thenReturn(Optional.empty());
-  String snap = service.computeSnapshotHash(5L, "aaaaaaaa-11111111", "0");
+  String snap = service.computeSnapshotHash(5L, "aaaaaaaa-11111111");
   String preLabels = "[{\"box_id\":\"0\",\"category\":\"car\",\"coordinates\":[0.1,0.1,0.2,0.2]}]";
   AgentCapabilityStore.Grant grant = capabilities.issue(5L, 7L, "v1", "aaaaaaaa-11111111", "0", "req-regen", Set.of("aaaaaaaa-11111111"), snap, preLabels, 60);
   List<Map<String, Object>> created = service.persistProposal(grant, Map.of(
@@ -859,6 +931,355 @@ class AgentServiceTest {
   row.message = message;
   row.response = response;
   return row;
+ }
+
+ @ParameterizedTest
+ @NullSource
+ @ValueSource(strings = {"1"})
+ void liveProposalForUnselectedBoxCanBeAccepted(String selectedBox) {
+  properties.setMode("hermes");
+  when(hermes.configured()).thenReturn(true);
+  when(review.detail(5L, "aaaaaaaa-11111111")).thenReturn(image);
+  List<AgentProposal> stored = new ArrayList<>();
+  when(proposals.save(any(AgentProposal.class))).thenAnswer(inv -> {
+   AgentProposal row = inv.getArgument(0);
+   row.id = 42L;
+   stored.add(row);
+   return row;
+  });
+  when(hermes.chat(anyString(), eq(7L), eq(5L), anyString(), anyString())).thenAnswer(inv -> {
+   String token = ((String) inv.getArgument(3)).substring("ctx:".length());
+   AgentCapabilityStore.Grant grant = capabilities.require(token);
+   assertEquals(selectedBox, grant.boxId());
+   assertEquals(service.computeSnapshotHash(5L, "aaaaaaaa-11111111"), grant.snapshotHash());
+   service.trace("test-service-key", Map.of(
+    "context_token", token, "request_id", inv.getArgument(0), "tool", "suggest_correction",
+    "result", Map.of(
+     "status", "ok", "image_id", "aaaaaaaa-11111111", "box_id", "0", "base_hash", "unselected-base",
+     "proposal", Map.of("action", "CHANGE_CLASS", "target_box_id", "0",
+      "label", Map.of("box_id", "0", "category", "truck", "coordinates", List.of(0.1, 0.1, 0.2, 0.2)))
+    )
+   ));
+   return "Proposal ready";
+  });
+  Map<String, Object> response = service.chat(new AgentChatRequest(5L, "Suggest a correction", "aaaaaaaa-11111111", selectedBox, null));
+  assertEquals("ok", response.get("status"));
+  assertEquals(1, ((List<?>) response.get("proposals")).size());
+  assertEquals(1, stored.size());
+  AgentProposal created = stored.get(0);
+  when(proposals.findByIdAndUserId(42L, 7L)).thenReturn(Optional.of(created));
+  when(review.save(eq(5L), any())).thenReturn(Map.of("image_id", "aaaaaaaa-11111111"));
+  assertEquals("ok", service.acceptProposal(42L, 5L).get("status"));
+  assertEquals("ACCEPTED", created.status);
+  ArgumentCaptor<ResultRequest> saved = ArgumentCaptor.forClass(ResultRequest.class);
+  verify(review).save(eq(5L), saved.capture());
+  assertEquals("truck", saved.getValue().correctedLabels().get(0).path("category").asText());
+  assertEquals(2, saved.getValue().correctedLabels().size());
+ }
+
+ @Test
+ void proposalForAnotherImageIsRejectedEvenWithinScope() {
+  AgentCapabilityStore.Grant grant = capabilities.issue(5L, 7L, "v1", "bbbbbbbb-22222222", null, "req-other",
+   Set.of("aaaaaaaa-11111111", "bbbbbbbb-22222222"), "snapshot", "[]", 60);
+  assertTrue(service.persistProposal(grant, Map.of(
+   "status", "ok", "image_id", "aaaaaaaa-11111111", "box_id", "0", "base_hash", "other-base",
+   "proposal", Map.of("action", "CHANGE_CLASS", "target_box_id", "0",
+    "label", Map.of("box_id", "0", "category", "truck", "coordinates", List.of(0.1, 0.1, 0.2, 0.2)))
+  )).isEmpty());
+  verify(proposals, never()).save(any());
+ }
+
+ @ParameterizedTest
+ @ValueSource(strings = {"3", "agent-3"})
+ void addProposalRejectsAlreadyAcceptedBoxIds(String existingId) {
+  ObjectNode missing = ((ArrayNode) image.path("boxes")).addObject();
+  missing.put("box_id", "3").put("status", "MISSING");
+  missing.putObject("predicted").put("category", "person").putArray("coordinates").add(0.1).add(0.2).add(0.3).add(0.6);
+  String labels = "[{\"box_id\":\"" + existingId + "\",\"category\":\"person\",\"coordinates\":[0.1,0.2,0.3,0.6]}]";
+  AgentCapabilityStore.Grant grant = capabilities.issue(5L, 7L, "v1", "aaaaaaaa-11111111", null, "req-add",
+   Set.of("aaaaaaaa-11111111"), "snapshot", labels, 60);
+  assertTrue(service.persistProposal(grant, Map.of(
+   "status", "ok", "image_id", "aaaaaaaa-11111111", "box_id", "3", "base_hash", "add-base",
+   "proposal", Map.of("action", "ADD_BOX", "target_box_id", "3",
+    "label", Map.of("box_id", "agent-3", "category", "person", "coordinates", List.of(0.1, 0.2, 0.3, 0.6)))
+  )).isEmpty());
+  verify(proposals, never()).save(any());
+ }
+
+ @Test
+ void callbackProposalsDeduplicateIdsInFirstSeenOrder() {
+  Map<String, Object> first = Map.of("id", 9L, "action", "CHANGE_CLASS");
+  Map<String, Object> second = Map.of("id", 10L, "action", "EDIT_BOX");
+  callbacks.record("req", new AgentCallbackStore.Entry("suggest_correction", "ok", null, Map.of(), List.of(first), 1, Instant.now()));
+  callbacks.record("req", new AgentCallbackStore.Entry("suggest_correction", "ok", null, Map.of(), List.of(first, second, Map.of("id", "9")), 1, Instant.now()));
+  assertEquals(List.of(first, second), callbacks.proposals("req"));
+ }
+
+ @Test
+ void snapshotStillCoversQueueImageReviewLabelsAndErrors() {
+  String original = service.computeSnapshotHash(5L, "aaaaaaaa-11111111");
+  when(queue.version()).thenReturn("v2");
+  assertNotEquals(original, service.computeSnapshotHash(5L, "aaaaaaaa-11111111"));
+  when(queue.version()).thenReturn("v1");
+  assertNotEquals(original, service.computeSnapshotHash(5L, "bbbbbbbb-22222222"));
+  ReviewResult saved = new ReviewResult();
+  saved.reviewStatus = ReviewStatus.CONFIRMED;
+  saved.correctedLabels = queue.original(image).toString();
+  saved.confirmedErrors = "[]";
+  when(results.findBySessionIdAndImageId(5L, "aaaaaaaa-11111111")).thenReturn(Optional.of(saved));
+  String confirmed = service.computeSnapshotHash(5L, "aaaaaaaa-11111111");
+  assertNotEquals(original, confirmed);
+  saved.confirmedErrors = "[{\"code\":\"EXTRA\",\"box_id\":\"1\"}]";
+  assertNotEquals(confirmed, service.computeSnapshotHash(5L, "aaaaaaaa-11111111"));
+  saved.confirmedErrors = "[]";
+  saved.correctedLabels = "[]";
+  assertNotEquals(confirmed, service.computeSnapshotHash(5L, "aaaaaaaa-11111111"));
+ }
+
+ @ParameterizedTest
+ @ValueSource(strings = {"USER", "ADMIN"})
+ void evaluationChatUsesEmptyScopeAndAuditsWithoutSession(String role) {
+  user.role = role;
+  when(python.call(eq("audit_progress"), anyMap(), anyString(), anyString(), eq(Map.of("scope", "evaluation"))))
+   .thenAnswer(inv -> {
+    AgentCapabilityStore.Grant grant = capabilities.require(inv.getArgument(2));
+    assertEquals(0L, grant.sessionId());
+    assertTrue(grant.allowedImageIds().isEmpty());
+    assertEquals(Map.of("scope", "evaluation"), service.snapshot("test-service-key", grant.token()));
+    return Map.of("status", "ok", "result", Map.of("status", "ok", "next_step", "finish_reviews"));
+   });
+  Map<String, Object> response = service.evaluationChat(new AgentEvaluationChatRequest("Tiến độ audit", null));
+  assertEquals("ok", response.get("status"));
+  ArgumentCaptor<AgentAudit> saved = ArgumentCaptor.forClass(AgentAudit.class);
+  verify(audits).save(saved.capture());
+  assertEquals(0L, saved.getValue().sessionId);
+  assertEquals(user.id, saved.getValue().userId);
+  verifyNoInteractions(review, proposals);
+ }
+
+ @Test
+ void evaluationTraceOnlyAcceptsEvaluationToolsAndNeverWritesProposals() {
+  AgentCapabilityStore.Grant grant = capabilities.issue(0L, 7L, "", null, null, "evaluation-request", Set.of(), null, null, 60);
+  Map<String, Object> body = new LinkedHashMap<>();
+  body.put("context_token", grant.token());
+  body.put("tool", "suggest_correction");
+  body.put("result", Map.of("status", "ok", "proposal", Map.of("action", "ADD_BOX")));
+  assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class, () -> service.trace("test-service-key", body)).getStatusCode());
+  body.put("tool", "evaluation_results");
+  assertEquals(true, service.trace("test-service-key", body).get("accepted"));
+  verifyNoInteractions(proposals, sessions, results);
+  assertTrue(service.persistProposal(grant, Map.of("status", "ok")).isEmpty());
+ }
+
+ @ParameterizedTest
+ @ValueSource(strings = {"USER", "ADMIN"})
+ void evaluationFeedbackRequiresOwnedAudit(String role) {
+  user.role = role;
+  AgentFeedbackRequest request = new AgentFeedbackRequest(0L, "evaluation-request", true, "");
+  assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class, () -> service.feedback(request)).getStatusCode());
+  verify(feedbacks, never()).save(any());
+  when(audits.existsByRequestIdAndSessionIdAndUserId("evaluation-request", 0L, 7L)).thenReturn(true);
+  assertEquals("ok", service.feedback(request).get("status"));
+  verifyNoInteractions(review);
+ }
+
+ @Test
+ void evaluationOverviewKeepsHealthyPartsWhenOneFailsAndReportIsDeterministic() {
+  when(python.call(anyString(), anyMap(), anyString(), anyString(), eq(Map.of("scope", "evaluation"))))
+   .thenAnswer(inv -> {
+    if ("pilot_progress".equals(inv.getArgument(0))) throw new AgentUnavailableException("agent_timeout");
+    return Map.of("status", "ok", "result", Map.of("status", "ok", "tool", inv.getArgument(0)));
+   });
+  Map<String, Object> overview = service.evaluationOverview();
+  assertEquals(6, overview.size());
+  assertEquals("unavailable", ((Map<?, ?>) overview.get("pilot")).get("status"));
+  assertEquals("ok", ((Map<?, ?>) overview.get("audit")).get("status"));
+  assertEquals("ok", service.evaluationReport().get("status"));
+  verifyNoInteractions(hermes, review, proposals);
+ }
+
+ @Test
+ void evaluationHistoryIsLimitedToUserAndSentinelSessionAndRequiresEvidence() {
+  properties.setMode("hermes");
+  when(hermes.configured()).thenReturn(true);
+  when(hermes.buildEvaluationContext(anyString())).thenReturn("evaluation context");
+  when(audits.findByRequestIdInAndSessionIdAndUserIdOrderByIdAsc(anyList(), eq(0L), eq(7L))).thenReturn(List.of());
+  when(hermes.chat(anyString(), eq(7L), eq(0L), eq("evaluation context"), anyString())).thenReturn("ungrounded number");
+  Map<String, Object> response = service.evaluationChat(new AgentEvaluationChatRequest("Recall?", List.of("other-user", "session-5")));
+  assertEquals("hermes_no_tool_evidence", response.get("code"));
+  verify(audits).findByRequestIdInAndSessionIdAndUserIdOrderByIdAsc(List.of("other-user", "session-5"), 0L, 7L);
+  verifyNoInteractions(review);
+ }
+
+ @Test
+ void evaluationKeywordSelectionAndHours() {
+  assertEquals("evaluation_results", service.selectEvaluationTool("So sánh baseline recall").get("tool"));
+  assertEquals("audit_progress", service.selectEvaluationTool("Kappa bất đồng").get("tool"));
+  assertEquals("pilot_progress", service.selectEvaluationTool("pilot bấm giờ").get("tool"));
+  assertEquals("evaluation_report", service.selectEvaluationTool("Soạn báo cáo").get("tool"));
+  assertEquals(Map.of("budget_hours", 2.5, "ranking", "risk"), service.selectEvaluationTool("Tiết kiệm 2,5 giờ").get("arguments"));
+  assertEquals(Map.of("budget_percent", 20.0, "ranking", "risk"), service.selectEvaluationTool("Bắt được bao nhiêu lỗi ở 20%?").get("arguments"));
+ }
+
+ @ParameterizedTest
+ @ValueSource(strings = {"ok", "insufficient_evidence"})
+ void liveKeepsSuccessfulReportAfterLaterToolOnlyForCurrentRequest(String reportStatus) {
+  properties.setMode("hermes");
+  when(hermes.configured()).thenReturn(true);
+  when(hermes.buildEvaluationContext(anyString())).thenReturn("evaluation context");
+  Map<String, Object> report = Map.of("status", reportStatus, "report_markdown", "# TV5", "file_name", "bao-cao-tv5-nhap.md");
+  Map<String, Object> later = Map.of("status", "insufficient_evidence", "limitations", List.of("later warning"));
+  callbacks.record("another-request", new AgentCallbackStore.Entry("evaluation_report", "ok", "", report, List.of(), 1L, Instant.now()));
+  when(hermes.chat(anyString(), eq(7L), eq(0L), anyString(), anyString())).thenAnswer(inv -> {
+   String requestId = inv.getArgument(0);
+   callbacks.record(requestId, new AgentCallbackStore.Entry("evaluation_report", reportStatus, "", report, List.of(), 1L, Instant.now()));
+   callbacks.record(requestId, new AgentCallbackStore.Entry("audit_progress", "insufficient_evidence", "", later, List.of(), 1L, Instant.now()));
+   return "Bạn có thể tải nháp báo cáo.";
+  });
+  Map<String, Object> response = service.evaluationChat(new AgentEvaluationChatRequest("Soạn báo cáo", null));
+  assertEquals("ok".equals(reportStatus) ? "evaluation_report" : "audit_progress", response.get("tool"));
+  assertEquals("ok".equals(reportStatus) ? report : later, response.get("result"));
+  assertEquals("insufficient_evidence", response.get("status"));
+  assertEquals(List.of("later warning"), response.get("warnings"));
+ }
+
+ @ParameterizedTest
+ @NullSource
+ @ValueSource(longs = {0L, 12000L, 86400000L})
+ void acceptDurationForPreviouslyUnsavedImage(Long duration) {
+  AgentProposal proposal = proposal(service.computeSnapshotHash(5L, "aaaaaaaa-11111111"));
+  when(proposals.findByIdAndUserId(9L, 7L)).thenReturn(Optional.of(proposal));
+  when(review.save(eq(5L), any())).thenReturn(Map.of());
+  service.acceptProposal(9L, 5L, duration);
+  ArgumentCaptor<ResultRequest> saved = ArgumentCaptor.forClass(ResultRequest.class);
+  verify(review).save(eq(5L), saved.capture());
+  assertEquals(duration == null ? 0L : duration, saved.getValue().durationMs());
+ }
+
+ @ParameterizedTest
+ @ValueSource(longs = {-1L, 86400001L})
+ void rejectsInvalidAcceptDuration(Long duration) {
+  assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class, () -> service.acceptProposal(9L, 5L, duration)).getStatusCode());
+  verify(review, never()).save(anyLong(), any());
+ }
+
+ @Test
+ void acceptKeepsLongerSavedDuration() {
+  ReviewResult existing = new ReviewResult();
+  existing.reviewStatus = ReviewStatus.EDITED;
+  existing.correctedLabels = queue.original(image).toString();
+  existing.confirmedErrors = "[]";
+  existing.durationMs = 20000L;
+  when(results.findBySessionIdAndImageId(5L, "aaaaaaaa-11111111")).thenReturn(Optional.of(existing));
+  AgentProposal proposal = proposal(service.computeSnapshotHash(5L, "aaaaaaaa-11111111"));
+  when(proposals.findByIdAndUserId(9L, 7L)).thenReturn(Optional.of(proposal));
+  when(review.save(eq(5L), any())).thenReturn(Map.of());
+  service.acceptProposal(9L, 5L, 12000L);
+  ArgumentCaptor<ResultRequest> saved = ArgumentCaptor.forClass(ResultRequest.class);
+  verify(review).save(eq(5L), saved.capture());
+  assertEquals(20000L, saved.getValue().durationMs());
+ }
+
+ static Stream<Arguments> dataFreeReplyCases() {
+  Stream<Arguments> social = List.of(
+   "xin chào", "chào", "hello", "hi", "help", "hướng dẫn", "cảm ơn", "cám ơn", "cam on", "thank you", "thanks",
+   "tạm biệt", "tam biet", "bye", "ok", "oke", "được rồi", "duoc roi", "\"CẢM ƠN, LUNA NHÉ!!!\"", "OK bạn nhé…",
+   "Luna, thank you!", "tạm biệt bạn nhé", "bạn là ai", "ban la ai?", "bạn làm được gì", "ban lam duoc gi",
+   "Luna làm được gì?", "luna lam duoc gi", "làm slide giúp mình", "soạn kịch bản demo", "lam slide giup minh",
+   "làm bài thuyết trình", "tạo PowerPoint", "make me a presentation", "write a demo script"
+  ).stream().flatMap(message -> Stream.of(
+   Arguments.of(message, "Luna hỗ trợ TV1, TV5 với T021 trên BDD100K.", true),
+   Arguments.of(message, "Có 2 ảnh cần kiểm tra.", false)
+  ));
+  Stream<Arguments> other = Stream.of(
+   Arguments.of("ok, ảnh này có bao nhiêu lỗi", "Luna cần kiểm tra ảnh này.", false),
+   Arguments.of("cảm ơn, còn ảnh này thì sao", "Luna sẽ kiểm tra ảnh.", false),
+   Arguments.of("xin chào, recall bao nhiêu", "Luna chưa có số đo.", false),
+   Arguments.of("bạn là ai và ảnh này có lỗi không", "Luna cần dữ liệu.", false),
+   Arguments.of("Ảnh này có bao nhiêu lỗi?", "Chưa có dữ liệu.", false),
+   Arguments.of("Tiến độ audit", "Luna chưa có dữ liệu.", false),
+   Arguments.of("soạn slide với Recall@20%", "Recall là 60.02%.", false),
+   Arguments.of("soạn slide với Recall@20%", "Luna không làm slide.", true),
+   Arguments.of("cảm ơn", "TV15 có kết quả.", false),
+   Arguments.of("thanks", "BDD100K2 đã sẵn sàng.", false),
+   Arguments.of("ok", "Có ٢ ảnh.", false),
+   Arguments.of("bạn làm được gì", "Luna hỗ trợ tv1, tv5 với t021 trên bdd100k.", true)
+  );
+  return Stream.concat(social, other).flatMap(row -> {
+   Object[] values = row.get();
+   return Stream.of(Arguments.of(false, values[0], values[1], values[2]), Arguments.of(true, values[0], values[1], values[2]));
+  });
+ }
+
+ @ParameterizedTest
+ @MethodSource("dataFreeReplyCases")
+ void liveAllowsOnlyDataFreeRepliesWithoutEvidence(boolean evaluation, String message, String reply, boolean allowed) {
+  properties.setMode("hermes");
+  when(hermes.configured()).thenReturn(true);
+  when(hermes.buildEvaluationContext(anyString())).thenReturn("evaluation context");
+  when(hermes.chat(anyString(), eq(7L), anyLong(), anyString(), anyString())).thenReturn(reply);
+  Map<String, Object> response = evaluation
+   ? service.evaluationChat(new AgentEvaluationChatRequest(message, null))
+   : service.chat(new AgentChatRequest(5L, message, null, null, null));
+  assertEquals(allowed ? "ok" : "insufficient_evidence", response.get("status"));
+  if (allowed) assertEquals(reply, response.get("reply"));
+  else assertEquals("hermes_no_tool_evidence", response.get("code"));
+ }
+
+ @Test
+ void fallbackSafetyComparisonIncludesGroupAndOverallRecall() {
+  Map<String, Object> result = Map.of(
+   "status", "ok",
+   "overall_event_recall20_delta_points", -2.97,
+   "methods", Map.of(
+    "risk", Map.of("event_level", List.of(Map.of("budget_percent", 10), Map.of("budget_percent", 20, "recall_pct", 60.02))),
+    "safety", Map.of("event_level", List.of(Map.of("budget_percent", 10), Map.of("budget_percent", 20, "recall_pct", 57.05)))
+   ),
+   "safety", Map.of("risk", Map.of("critical_recall_pct", Map.of("20", 58.33)), "safety", Map.of("critical_recall_pct", Map.of("20", 75.60)))
+  );
+  when(python.call(eq("evaluation_results"), eq(Map.of("topic", "safety")), anyString(), anyString(), anyMap()))
+   .thenReturn(Map.of("status", "ok", "result", result));
+  Map<String, Object> response = service.evaluationChat(new AgentEvaluationChatRequest("So sánh chế độ an toàn với chuẩn", null));
+  assertEquals("ok", response.get("status"));
+  String reply = String.valueOf(response.get("reply"));
+  for (String expected : List.of("lỗi người đi bộ và người lái xe", "58.33", "75.6", "Recall sự kiện toàn bộ", "60.02", "57.05", "-2.97", "giới hạn trên")) assertTrue(reply.contains(expected), reply);
+ }
+
+ @ParameterizedTest
+ @ValueSource(strings = {"pending", "neither", "recall", "lift", "both"})
+ void fallbackAuditExplainsConsensusImageKpiAndRankBias(String state) {
+  boolean realMetricsAvailable = !"pending".equals(state);
+  boolean recallMet = List.of("recall", "both").contains(state);
+  boolean liftMet = List.of("lift", "both").contains(state);
+  Map<String, Object> result = new LinkedHashMap<>();
+  result.put("status", "ok");
+  result.put("sheets", Map.of(
+   "tv5", Map.of("completed", 250, "total_expected", 250, "error_images", 34, "error_total", 37),
+   "tv1", Map.of("completed", 250, "total_expected", 250, "error_images", 52, "error_total", 85),
+   "consensus", Map.of("exists", realMetricsAvailable, "error_images", 53, "error_total", 78, "total_expected", 250)
+  ));
+  result.put("agreement", Map.of("binary_cohen_kappa", 0.499, "binary_agreement_pct", 85.6, "num_disagreements", 39));
+  result.put("next_step", realMetricsAvailable ? "complete" : "resolve_disagreements");
+  if (realMetricsAvailable) result.put("real_error_metrics", Map.of("n_audited_consensus", 250,
+   "horvitz_thompson_image_recall", Map.of("k_20", .3066), "horvitz_thompson_image_lift", Map.of("k_20", 1.533),
+   "horvitz_thompson_event_recall", Map.of("k_20", .4144), "kpi_real_recall20_ge_40pct", recallMet, "kpi_real_lift20_ge_2x", liftMet));
+  when(python.call(eq("audit_progress"), anyMap(), anyString(), anyString(), anyMap())).thenReturn(Map.of("status", "ok", "result", result));
+  Map<String, Object> response = service.evaluationChat(new AgentEvaluationChatRequest("Kết quả audit thế nào?", null));
+  assertEquals("ok", response.get("status"));
+  String reply = String.valueOf(response.get("reply"));
+  for (String expected : List.of("34 ảnh có lỗi / 37 lỗi", "52 ảnh có lỗi / 85 lỗi", "Kappa nhị phân 0,50", "đồng thuận 85,60%", "39 ảnh bất đồng", "hai phiếu TV5 và TV1 nhóm đã chốt", "Thứ hạng ảnh được tính trên nhãn đã cài lỗi")) assertTrue(reply.contains(expected), reply);
+  assertFalse(reply.contains("Hoàn thành hai lượt chấm hợp lệ"));
+  if (realMetricsAvailable) {
+   for (String expected : List.of("Bảng chốt chung: 53/250 ảnh có lỗi, 78 lỗi", "Recall ảnh lỗi thật @20% 30,66%", "Lift ảnh lỗi thật @20% 1,53", "Recall sự kiện lỗi thật @20% 41,44%", "Recall sự kiện không dùng để đánh giá KPI ảnh", "bảng chốt chung đã hoàn tất")) assertTrue(reply.contains(expected), reply);
+   assertTrue(reply.contains("KPI ảnh @20% (Recall ≥ 40,00%, Lift ≥ 2,00): " + (recallMet && liftMet ? "đạt" : "chưa đạt") + ";"), reply);
+   assertFalse(reply.contains("Tỷ lệ bắt lỗi thật chưa có"));
+   assertFalse(reply.contains("Chưa có bảng chốt chung"));
+   assertFalse(reply.contains("Giải quyết bất đồng"));
+  } else {
+   assertTrue(reply.contains("Tỷ lệ bắt lỗi thật chưa có vì chưa có bảng chốt chung"));
+   assertTrue(reply.contains("Luna không ước lượng chỉ số này"));
+   assertTrue(reply.contains("Giải quyết bất đồng rồi điền bảng chốt chung"));
+  }
  }
 
  private AgentProposal proposal(String snapshotHash) {

@@ -65,6 +65,8 @@ def parse_snapshot_payload(payload: dict[str, Any]) -> ScopedContext:
         raise ContextError("invalid_snapshot", "unavailable")
     if payload.get("blind") is True:
         raise ContextError("blind_session_forbidden", "rejected")
+    if payload.get("scope") == "evaluation":
+        return ScopedContext(scope="evaluation", session_id="0", queue_version=None, allowed_image_ids=())
     raw_allowed = payload.get("allowed_image_ids")
     if not isinstance(raw_allowed, list) or not raw_allowed or not all(isinstance(item, str) and re.fullmatch(IMAGE_ID_PATTERN, item) for item in raw_allowed):
         raise ContextError("invalid_snapshot_scope", "rejected")

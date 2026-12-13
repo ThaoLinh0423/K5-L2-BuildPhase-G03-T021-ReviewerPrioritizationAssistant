@@ -18,6 +18,17 @@ public interface AgentProposalRepository extends JpaRepository<AgentProposal, Lo
  );
  List<AgentProposal> findTop20BySessionIdAndUserIdOrderByIdDesc(Long sessionId, Long userId);
  @Modifying(flushAutomatically = true, clearAutomatically = true)
+ @Query("update AgentProposal p set p.snapshotHash=:updatedHash where p.sessionId=:sessionId and p.userId=:userId and p.imageId=:imageId and p.queueVersion=:queueVersion and p.status='PENDING' and p.snapshotHash=:verifiedHash and p.boxId<>:acceptedBoxId")
+ int updatePendingSiblingSnapshotHashes(
+  @Param("sessionId") Long sessionId,
+  @Param("userId") Long userId,
+  @Param("imageId") String imageId,
+  @Param("queueVersion") String queueVersion,
+  @Param("verifiedHash") String verifiedHash,
+  @Param("acceptedBoxId") String acceptedBoxId,
+  @Param("updatedHash") String updatedHash
+ );
+ @Modifying(flushAutomatically = true, clearAutomatically = true)
  @Query("delete from AgentProposal r where r.sessionId in (select s.id from ReviewSession s where s.taskId=:taskId)")
  void deleteByTaskId(@Param("taskId") Long taskId);
 }
